@@ -8,10 +8,11 @@ export async function proxy(request: NextRequest) {
   // Logged-out visitors never reach admin routes: real HTTP 307
   // before any rendering happens. (Membership for logged-in users
   // is enforced by the admin layout guard + RLS on top of this.)
+  const PUBLIC_ADMIN_PATHS = ["/admin/login", "/admin/reset-password"];
   if (
     !user &&
     pathname.startsWith("/admin") &&
-    pathname !== "/admin/login"
+    !PUBLIC_ADMIN_PATHS.includes(pathname)
   ) {
     const url = request.nextUrl.clone();
     url.pathname = "/admin/login";

@@ -18,6 +18,7 @@ export type MenuItem = {
   is_bestseller: boolean;
   is_available: boolean;
   prep_time_mins: number;
+  tags: string[];
   categories?: { name: string; slug: string } | null;
 };
 

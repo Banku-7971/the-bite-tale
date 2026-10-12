@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Clock, Minus, Plus, Star } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { formatINR, type MenuItem } from "@/lib/dishes";
@@ -26,6 +27,16 @@ export default function DishCard({ item }: { item: MenuItem }) {
   return (
     <article className="group overflow-hidden rounded-2xl border border-white/10 bg-card transition duration-300 hover:-translate-y-1 hover:border-gold/40 hover:shadow-2xl hover:shadow-gold/10">
       <div className="dish-art flex h-36 items-end justify-between p-3">
+        {item.image_url && (
+          <Image
+            src={item.image_url}
+            alt={item.name}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover"
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-night/70 via-transparent to-transparent" />
         <div className="relative z-10 flex gap-2">
           <VegMark veg={item.is_veg} />
           {item.is_bestseller && (
@@ -51,6 +62,15 @@ export default function DishCard({ item }: { item: MenuItem }) {
         <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-sand/65">
           {item.description}
         </p>
+        {(item.tags ?? []).length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {(item.tags ?? []).slice(0, 3).map((t) => (
+              <span key={t} className="rounded-full bg-cream/10 px-2.5 py-0.5 text-[11px] font-semibold text-sand/75">
+                {t}
+              </span>
+            ))}
+          </div>
+        )}
         <div className="mt-3 flex items-center justify-between">
           <span className="flex items-center gap-1.5 text-xs text-sand/55">
             <Clock className="h-3.5 w-3.5" /> {item.prep_time_mins} mins

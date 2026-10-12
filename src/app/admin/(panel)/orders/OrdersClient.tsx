@@ -1,0 +1,145 @@
+"use client";
+
+import { useMemo, useState, useTransition } from "react";
+import { ChevronDown, Loader2, Phone } from "lucide-react";
+import { formatINR } from "@/lib/dishes";
+import { updateOrderStatus } from "./actions";
+
+export type AdminOrder = {
+  id: string;
+  customer_name: string;
+  customer_phone: string;
+  address: string;
+  total_inr: number;
+  payment_method: string;
+  status: string;
+  created_at: string;
+  items: { item_name: string; qty: number; unit_price_inr: number }[];
+};
+
+const FILTERS = ["all", "placed", "preparing", "out_for_delivery", "delivered", "cancelled"];
+
+const PILL: Record<string, string> = {
+  placed: "bg-gold/15 text-gold",
+  preparing: "bg-chili/15 text-chili",
+  out_for_delivery: "bg-sky-400/15 text-sky-300",
+  delivered: "bg-lime-500/15 text-lime-400",
+  cancelled: "bg-white/10 text-sand/60",
+};
+
+export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
+  const [filter, setFilter] = useState("all");
+  const [open, setOpen] = useState<string | null>(null);
+  const [pendingId, setPendingId] = useState<string | null>(null);
+  const [, startTransition] = useTransition();
+
+  const filtered = useMemo(
+    () => (filter === "all" ? orders : orders.filter((o) => o.status === filter)),
+    [orders, filter]
+  );
+
+  function setStatus(id: string, status: string) {
+    setPendingId(id);
+    startTransition(async () => {
+      await updateOrderStatus(id, status);
+      setPendingId(null);
+    });
+  }
+
+  return (
+    <div>
+      <div className="nice-scroll flex gap-2 overflow-x-auto pb-1">
+        {FILTERS.map((f) => (
+          <button
+            key={f}
+            onClick={() => setFilter(f)}
+            className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold capitalize transition ${
+              filter === f
+                ? "bg-gold text-night"
+                : "border border-white/15 text-sand/70 hover:text-cream"
+            }`}
+          >
+            {f === "all" ? `All (${orders.length})` : f.replaceAll("_", " ")}
+          </button>
+        ))}
+      </div>
+
+      {filtered.length === 0 ? (
+        <p className="mt-6 rounded-2xl border border-dashed border-white/15 p-10 text-center text-sm text-sand/60">
+          No orders in this bucket.
+        </p>
+      ) : (
+        <ul className="mt-4 space-y-3">
+          {filtered.map((o) => (
+            <li key={o.id} className="rounded-2xl border border-white/10 bg-card p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`rounded-full px-3 py-1 text-xs font-bold capitalize ${PILL[o.status] ?? PILL.placed}`}>
+                  {o.status.replaceAll("_", " ")}
+                </span>
+                <span className="text-sm font-bold">{o.customer_name}</span>
+                <a
+                  href={`tel:${o.customer_phone}`}
+                  className="flex items-center gap-1 text-sm text-sand/60 transition hover:text-gold"
+                >
+                  <Phone className="h-3.5 w-3.5" /> {o.customer_phone}
+                </a>
+                <span className="ml-auto font-display text-xl font-bold text-gold">
+                  {formatINR(o.total_inr)}
+                </span>
+              </div>
+
+              <p className="mt-2 text-sm text-sand/65">{o.address}</p>
+              <p className="mt-1 text-xs text-sand/45">
+                #{o.id.slice(0, 8).toUpperCase()} ·{" "}
+                {new Date(o.created_at).toLocaleString("en-IN", {
+                  day: "numeric",
+                  month: "short",
+                  hour: "numeric",
+                  minute: "2-digit",
+                })}{" "}
+                · {o.payment_method.toUpperCase()}
+              </p>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button
+                  onClick={() => setOpen(open === o.id ? null : o.id)}
+                  className="flex items-center gap-1 rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-bold text-sand/70 transition hover:text-cream"
+                >
+                  {o.items.length} items
+                  <ChevronDown className={`h-3.5 w-3.5 transition ${open === o.id ? "rotate-180" : ""}`} />
+                </button>
+                <select
+                  value={o.status}
+                  disabled={pendingId === o.id}
+                  onChange={(e) => setStatus(o.id, e.target.value)}
+                  className="rounded-full border border-gold/40 bg-night px-3.5 py-1.5 text-xs font-bold text-gold outline-none"
+                  aria-label="Update status"
+                >
+                  {FILTERS.slice(1).map((s) => (
+                    <option key={s} value={s}>
+                      → {s.replaceAll("_", " ")}
+                    </option>
+                  ))}
+                </select>
+                {pendingId === o.id && <Loader2 className="h-4 w-4 animate-spin text-gold" />}
+              </div>
+
+              {open === o.id && (
+                <ul className="mt-3 space-y-1.5 border-t border-white/10 pt-3 text-sm">
+                  {o.items.map((it, i) => (
+                    <li key={i} className="flex justify-between gap-3">
+                      <span className="text-sand/80">
+                        <span className="font-bold text-cream">{it.qty}×</span> {it.item_name}
+                      </span>
+                      <span className="font-semibold">{formatINR(it.unit_price_inr * it.qty)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

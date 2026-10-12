@@ -1,0 +1,69 @@
+"use client";
+
+import { useActionState } from "react";
+import { Flame, Loader2, Lock } from "lucide-react";
+import { signIn } from "./actions";
+
+export default function LoginForm() {
+  const [state, action, pending] = useActionState(signIn, { error: null });
+
+  return (
+    <form
+      action={action}
+      className="w-full max-w-sm rounded-3xl border border-white/10 bg-card p-8 shadow-2xl"
+    >
+      <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-gold to-chili">
+        <Flame className="h-6 w-6 text-night" strokeWidth={2.5} />
+      </span>
+      <h1 className="font-display mt-4 text-center text-2xl font-bold">
+        Kitchen Admin
+      </h1>
+      <p className="mt-1 text-center text-sm text-sand/60">
+        Staff only. This page is rate-limited and logged.
+      </p>
+
+      <label className="mt-6 block text-xs font-bold uppercase tracking-wider text-sand/60">
+        Email
+        <input
+          name="email"
+          type="email"
+          required
+          maxLength={120}
+          autoComplete="username"
+          placeholder="you@thebitetale.in"
+          className="mt-1.5 w-full rounded-xl border border-white/15 bg-night px-4 py-3 text-sm font-normal normal-case tracking-normal outline-none transition placeholder:text-sand/35 focus:border-gold/70"
+        />
+      </label>
+      <label className="mt-4 block text-xs font-bold uppercase tracking-wider text-sand/60">
+        Password
+        <input
+          name="password"
+          type="password"
+          required
+          autoComplete="current-password"
+          placeholder="••••••••"
+          className="mt-1.5 w-full rounded-xl border border-white/15 bg-night px-4 py-3 text-sm outline-none transition placeholder:text-sand/35 focus:border-gold/70"
+        />
+      </label>
+
+      {state.error && (
+        <p className="mt-4 rounded-xl border border-chili/50 bg-chili/10 px-4 py-3 text-sm text-chili">
+          {state.error}
+        </p>
+      )}
+
+      <button
+        type="submit"
+        disabled={pending}
+        className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-bold text-night shadow-lg shadow-gold/25 transition hover:bg-cream disabled:opacity-60"
+      >
+        {pending ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
+          <Lock className="h-4 w-4" />
+        )}
+        {pending ? "Checking…" : "Unlock dashboard"}
+      </button>
+    </form>
+  );
+}

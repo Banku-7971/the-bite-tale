@@ -1,0 +1,89 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Flame, ShoppingBag } from "lucide-react";
+import { useCart } from "@/lib/cart";
+
+const LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/shop", label: "Shop" },
+  { href: "/about", label: "About" },
+];
+
+export default function Navbar() {
+  const pathname = usePathname();
+  const { count, openCart } = useCart();
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-night/85 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <Link href="/" className="flex items-center gap-2.5">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-gold to-chili shadow-lg shadow-chili/30">
+            <Flame className="h-5 w-5 text-night" strokeWidth={2.5} />
+          </span>
+          <span className="leading-tight">
+            <span className="font-display block text-lg font-semibold tracking-tight">
+              The Bite Tale
+            </span>
+            <span className="block text-[10px] font-medium uppercase tracking-[0.22em] text-sand/60">
+              Kolkata Cloud Kitchen
+            </span>
+          </span>
+        </Link>
+
+        <nav className="hidden items-center gap-1 sm:flex">
+          {LINKS.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+                pathname === l.href
+                  ? "bg-cream/10 text-cream"
+                  : "text-sand/70 hover:bg-cream/5 hover:text-cream"
+              }`}
+            >
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={openCart}
+            className="relative grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-cream/5 transition hover:bg-cream/10"
+            aria-label="Open cart"
+          >
+            <ShoppingBag className="h-5 w-5" />
+            {count > 0 && (
+              <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-[11px] font-bold text-night">
+                {count}
+              </span>
+            )}
+          </button>
+          <Link
+            href="/shop"
+            className="hidden rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-night shadow-lg shadow-gold/25 transition hover:bg-cream sm:block"
+          >
+            Order Now
+          </Link>
+        </div>
+      </div>
+
+      {/* mobile links */}
+      <nav className="flex items-center justify-center gap-1 border-t border-white/5 px-4 py-2 sm:hidden">
+        {LINKS.map((l) => (
+          <Link
+            key={l.href}
+            href={l.href}
+            className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+              pathname === l.href ? "bg-cream/10 text-cream" : "text-sand/70"
+            }`}
+          >
+            {l.label}
+          </Link>
+        ))}
+      </nav>
+    </header>
+  );
+}

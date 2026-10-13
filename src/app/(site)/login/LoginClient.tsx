@@ -57,7 +57,7 @@ export default function LoginClient() {
       </h1>
       <p className="mt-1 text-center text-sm text-sand/60">
         {step === "email"
-          ? "We email you a 6-digit code — no passwords to remember."
+          ? "We email you a login code — no passwords to remember."
           : `Code sent to ${email}`}
       </p>
 
@@ -93,15 +93,15 @@ export default function LoginClient() {
       ) : (
         <form onSubmit={verify} className="mt-5">
           <label className="block text-xs font-bold uppercase tracking-wider text-sand/60">
-            6-digit code
+            Code from the email
             <input
               inputMode="numeric"
               required
-              maxLength={6}
+              maxLength={10}
               autoComplete="one-time-code"
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-              placeholder="••••••"
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 10))}
+              placeholder="••••••••"
               className={`${inputCls} text-center text-2xl font-black tracking-[0.4em]`}
             />
           </label>

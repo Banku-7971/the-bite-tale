@@ -39,9 +39,9 @@ export async function verifyOtp(
   next: string
 ): Promise<OtpResult> {
   const clean = email.trim().toLowerCase().slice(0, 120);
-  const token = code.replace(/\D/g, "").slice(0, 6);
+  const token = code.replace(/\D/g, "").slice(0, 10);
   if (!validEmail(clean)) return { ok: false, error: "Enter a valid email." };
-  if (token.length !== 6) return { ok: false, error: "Enter the 6-digit code." };
+  if (token.length < 6) return { ok: false, error: "Enter the full code from the email." };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({

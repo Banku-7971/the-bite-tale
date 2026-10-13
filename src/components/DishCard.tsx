@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Clock, Minus, Plus, Star } from "lucide-react";
+import { ArrowRight, Clock, Minus, Plus, Star } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { formatINR, type MenuItem } from "@/lib/dishes";
 
@@ -26,7 +26,7 @@ export default function DishCard({ item }: { item: MenuItem }) {
   const line = lines.find((l) => l.id === item.id);
 
   return (
-    <article className="group overflow-hidden rounded-2xl border border-white/10 bg-card transition duration-300 hover:-translate-y-1 hover:border-gold/40 hover:shadow-2xl hover:shadow-gold/10">
+    <article className="group overflow-hidden rounded-3xl border border-white/10 bg-card shadow-xl shadow-black/20 transition duration-300 hover:-translate-y-1.5 hover:rotate-[0.4deg] hover:border-gold/50 hover:shadow-2xl hover:shadow-gold/15">
       <Link
         href={`/dish/${item.slug}`}
         className="dish-art flex h-36 items-end justify-between p-3"
@@ -38,7 +38,7 @@ export default function DishCard({ item }: { item: MenuItem }) {
             alt={item.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover"
+            className="object-cover transition duration-500 group-hover:scale-105"
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-night/70 via-transparent to-transparent" />
@@ -62,7 +62,7 @@ export default function DishCard({ item }: { item: MenuItem }) {
               {item.name}
             </h3>
           </Link>
-          <p className="whitespace-nowrap text-lg font-bold text-gold">
+          <p className="-rotate-6 whitespace-nowrap rounded-full bg-gold px-3 py-1 text-base font-black text-night shadow-lg shadow-gold/30">
             {formatINR(item.price_inr)}
           </p>
         </div>
@@ -79,10 +79,13 @@ export default function DishCard({ item }: { item: MenuItem }) {
           </div>
         )}
         <div className="mt-3 flex items-center justify-between">
-          <span className="flex items-center gap-1.5 text-xs text-sand/55">
-            <Clock className="h-3.5 w-3.5" /> {item.prep_time_mins} mins
-            {item.categories ? ` · ${item.categories.name}` : ""}
-          </span>
+          <Link
+            href={`/dish/${item.slug}`}
+            className="flex items-center gap-1.5 text-xs font-bold text-sand/55 transition hover:gap-2.5 hover:text-gold"
+          >
+            <Clock className="h-3.5 w-3.5" /> {item.prep_time_mins} mins · full story
+            <ArrowRight className="h-3 w-3" />
+          </Link>
           {!line ? (
             <button
               onClick={() => add(item.id)}

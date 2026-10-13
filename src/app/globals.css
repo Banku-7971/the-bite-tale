@@ -67,6 +67,19 @@ body {
   animation: drift 9s ease-in-out infinite;
 }
 
+/* slow orbit for the hero badge */
+.animate-orbit {
+  animation: orbit 16s linear infinite;
+}
+@keyframes orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* card art patterns per category */
 .dish-art {
   position: relative;

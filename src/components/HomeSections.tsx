@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRef } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -21,10 +22,42 @@ const fadeUp = {
 } as const;
 
 export function Hero({ dishCount, catCount }: { dishCount: number; catCount: number }) {
+  const glowRef = useRef<HTMLDivElement>(null);
+
+  function follow(e: React.MouseEvent<HTMLElement>) {
+    const el = glowRef.current;
+    if (!el) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    el.style.transform = `translate(${e.clientX - rect.left - 250}px, ${e.clientY - rect.top - 250}px)`;
+  }
+
   return (
-    <section className="relative overflow-hidden">
+    <section className="relative overflow-hidden" onMouseMove={follow}>
       <div className="animate-drift pointer-events-none absolute -left-32 top-10 h-96 w-96 rounded-full bg-gold/20 blur-[120px]" />
       <div className="pointer-events-none absolute -right-32 top-64 h-96 w-96 rounded-full bg-chili/20 blur-[120px]" />
+      <div
+        ref={glowRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 top-0 h-[500px] w-[500px] rounded-full opacity-60 blur-[130px]"
+        style={{ background: "radial-gradient(circle, rgba(233,163,25,0.22), transparent 65%)" }}
+      />
+
+      {/* orbiting badge */}
+      <div aria-hidden="true" className="pointer-events-none absolute right-10 top-16 hidden xl:block">
+        <div className="animate-orbit relative grid h-44 w-44 place-items-center">
+          <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full">
+            <defs>
+              <path id="bite-circle" d="M 50,50 m -38,0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0" />
+            </defs>
+            <text className="fill-gold text-[8.2px] font-bold uppercase" style={{ letterSpacing: "0.24em" }}>
+              <textPath href="#bite-circle">fresh · hot · kolkata · the bite tale ·</textPath>
+            </text>
+          </svg>
+          <span className="grid h-16 w-16 place-items-center rounded-full bg-gold shadow-xl shadow-gold/30">
+            <Flame className="h-7 w-7 text-night" strokeWidth={2.5} />
+          </span>
+        </div>
+      </div>
 
       <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-6 sm:pt-24">
         <motion.div

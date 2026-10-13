@@ -12,6 +12,7 @@ import PageTransition from "./PageTransition";
 import FestivalBanner from "./FestivalBanner";
 import FestivalEffects from "./FestivalEffects";
 import FestivalTheme from "./FestivalTheme";
+import EmberField from "./EmberField";
 
 export default function SiteShell({
   menu,
@@ -27,6 +28,7 @@ export default function SiteShell({
   return (
     <CartProvider>
       <FestivalTheme id={festival.id} />
+      <EmberField />
       <FestivalEffects festival={festival} />
       <FestivalBanner festival={festival} />
       <Navbar />

@@ -51,21 +51,61 @@ export default function CartDrawer({ menu, quote }: { menu: MenuItem[]; quote: s
 
             <div className="nice-scroll flex-1 overflow-y-auto p-4">
               {detailed.length === 0 ? (
-                <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
-                  <div className="thali-art" aria-hidden="true">
+                <div className="flex h-full flex-col items-center justify-center gap-3 overflow-y-auto px-6 py-8 text-center">
+                  <p className="speech-bubble rounded-full bg-night px-4 py-1.5 text-sm font-bold text-gold shadow-xl">
+                    ekhono khali?
+                  </p>
+                  <div className="thali-art mt-1" aria-hidden="true">
                     <span className="thali-diya" />
                   </div>
-                  <p className="font-display text-2xl">Khali thali?</p>
+                  <p className="font-display text-3xl font-black leading-tight">
+                    Adda plans tonight?
+                    <br />
+                    Bring food.
+                  </p>
                   <p className="max-w-60 text-sm italic leading-relaxed text-gold/90">
                     “{quote}”
                   </p>
                   <Link
                     href="/shop"
                     onClick={closeCart}
-                    className="mt-1 rounded-full bg-gold px-6 py-2.5 text-sm font-bold text-night shadow-lg shadow-gold/25 transition hover:bg-cream"
+                    className="mt-1 flex items-center gap-2 rounded-full bg-gold px-7 py-3 text-sm font-bold uppercase tracking-wider text-night shadow-xl shadow-gold/25 transition hover:bg-cream"
                   >
-                    Browse menu
+                    Order for adda <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
                   </Link>
+                  <div className="mt-3 flex w-full items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-sand/40">
+                    <span className="h-px flex-1 bg-white/10" />
+                    Or start with
+                    <span className="h-px flex-1 bg-white/10" />
+                  </div>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <Link
+                      href="/shop?best=1"
+                      onClick={closeCart}
+                      className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold text-sand/80 transition hover:border-gold/60 hover:text-gold"
+                    >
+                      House specials
+                    </Link>
+                    <Link
+                      href="/shop?veg=1"
+                      onClick={closeCart}
+                      className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold text-sand/80 transition hover:border-gold/60 hover:text-gold"
+                    >
+                      Veg picks
+                    </Link>
+                    <Link
+                      href="/shop?max=200"
+                      onClick={closeCart}
+                      className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold text-sand/80 transition hover:border-gold/60 hover:text-gold"
+                    >
+                      Under ₹200
+                    </Link>
+                  </div>
+                  <p className="mt-1 text-[10px] font-bold uppercase leading-relaxed tracking-[0.14em] text-sand/35">
+                    Delivering across Kolkata
+                    <br />
+                    Salt Lake · Park Street · Behala &amp; beyond
+                  </p>
                 </div>
               ) : (
                 <ul className="space-y-3">

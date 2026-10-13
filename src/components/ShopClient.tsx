@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Leaf, Search } from "lucide-react";
+import { Leaf, Search, Star, X } from "lucide-react";
 import DishCard from "./DishCard";
 import type { Category, MenuItem } from "@/lib/dishes";
 
@@ -19,43 +19,80 @@ export default function ShopClient({
 
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState(valid.has(requested) ? requested : "all");
-  const [vegOnly, setVegOnly] = useState(false);
+  const [vegOnly, setVegOnly] = useState(params.get("veg") === "1");
+  const [bestOnly, setBestOnly] = useState(params.get("best") === "1");
+  const [maxPrice, setMaxPrice] = useState<number | null>(() => {
+    const m = Number(params.get("max"));
+    return Number.isFinite(m) && m > 0 ? m : null;
+  });
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter((it) => {
       if (cat !== "all" && it.categories?.slug !== cat) return false;
       if (vegOnly && !it.is_veg) return false;
+      if (bestOnly && !it.is_bestseller) return false;
+      if (maxPrice !== null && it.price_inr > maxPrice) return false;
       if (q && !`${it.name} ${it.description}`.toLowerCase().includes(q))
         return false;
       return true;
     });
-  }, [items, cat, vegOnly, query]);
+  }, [items, cat, vegOnly, bestOnly, maxPrice, query]);
+
+  function clearFilters() {
+    setCat("all");
+    setVegOnly(false);
+    setBestOnly(false);
+    setMaxPrice(null);
+    setQuery("");
+  }
 
   return (
     <div>
-      {/* search + veg */}
+      {/* search + filters */}
       <div className="flex flex-col gap-3 sm:flex-row">
         <label className="flex flex-1 items-center gap-2.5 rounded-full border border-white/15 bg-card px-5 py-3 focus-within:border-gold/60">
           <Search className="h-4 w-4 shrink-0 text-sand/50" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search biryani, rolls, chilli chicken…"
+            placeholder="Search rolls, chilli chicken, sondesh…"
             className="w-full bg-transparent text-sm outline-none placeholder:text-sand/40"
             maxLength={60}
           />
         </label>
-        <button
-          onClick={() => setVegOnly((v) => !v)}
-          className={`flex items-center gap-2 rounded-full border px-5 py-3 text-sm font-bold transition ${
-            vegOnly
-              ? "border-leaf bg-leaf/20 text-cream"
-              : "border-white/15 bg-card text-sand/70 hover:border-leaf/60"
-          }`}
-        >
-          <Leaf className="h-4 w-4" /> Veg only
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => setVegOnly((v) => !v)}
+            className={`flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-bold transition ${
+              vegOnly
+                ? "border-leaf bg-leaf/20 text-cream"
+                : "border-white/15 bg-card text-sand/70 hover:border-leaf/60"
+            }`}
+          >
+            <Leaf className="h-4 w-4" /> Veg
+          </button>
+          <button
+            onClick={() => setBestOnly((v) => !v)}
+            className={`flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-bold transition ${
+              bestOnly
+                ? "border-gold bg-gold/15 text-gold"
+                : "border-white/15 bg-card text-sand/70 hover:border-gold/50"
+            }`}
+          >
+            <Star className="h-4 w-4" /> Specials
+          </button>
+          <button
+            onClick={() => setMaxPrice((m) => (m === null ? 200 : null))}
+            className={`rounded-full border px-4 py-3 text-sm font-bold transition ${
+              maxPrice !== null
+                ? "border-gold bg-gold/15 text-gold"
+                : "border-white/15 bg-card text-sand/70 hover:border-gold/50"
+            }`}
+          >
+            Under ₹200
+          </button>
+        </div>
       </div>
 
       {/* categories */}
@@ -75,11 +112,21 @@ export default function ShopClient({
         ))}
       </div>
 
-      <p className="mt-6 text-sm text-sand/55">
-        Showing{" "}
-        <span className="font-bold text-cream">{filtered.length}</span> of{" "}
-        {items.length} dishes
-      </p>
+      <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-sand/55">
+        <p>
+          Showing{" "}
+          <span className="font-bold text-cream">{filtered.length}</span> of{" "}
+          {items.length} dishes
+        </p>
+        {(bestOnly || maxPrice !== null || vegOnly || cat !== "all" || query) && (
+          <button
+            onClick={clearFilters}
+            className="flex items-center gap-1 rounded-full border border-white/15 px-3 py-1 text-xs font-bold text-sand/70 transition hover:border-chili/60 hover:text-chili"
+          >
+            <X className="h-3 w-3" /> Clear filters
+          </button>
+        )}
+      </div>
 
       {filtered.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-white/15 p-12 text-center">

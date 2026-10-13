@@ -24,6 +24,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${display.variable} h-full antialiased`}
     >
       <body className="grain flex min-h-full flex-col bg-night text-cream">
+        {/* Boot loader — pure CSS, shows on open/reload then hides itself */}
+        <div className="boot-loader" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.jpg" alt="" />
+          <p>THE BITE TALE</p>
+          <span className="boot-bar">
+            <span />
+          </span>
+        </div>
         {children}
       </body>
     </html>

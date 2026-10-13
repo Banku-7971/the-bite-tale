@@ -39,11 +39,6 @@ export type FestivalState = {
 };
 
 type DayInfo = { day: string; quote: string };
-type YearTable = {
-  puja: Record<string, DayInfo>; // MM-DD -> day (incl. Mahalaya + Bijoya)
-  diwali: Record<string, DayInfo>;
-  holi: Record<string, DayInfo>;
-};
 
 // ── Shared quotes (same greeting every year is correct — these are wishes) ──
 const Q = {
@@ -69,17 +64,41 @@ const Q = {
   newyear: "Happy New Year — notun bochor, notun khaabar.",
 };
 
-// Maa-asche countdown pool (generic across years, rotated by date).
-const MAA_ASCHE = [
+// Rotating pools (10-minute buckets — see getFestivalState).
+const MAA_ASCHE_POOL = [
   "Maa asche — shiuli falls, kaash sways, the countdown is on.",
   "Maa asche — pandal bamboo rises over Salt Lake.",
   "Maa asche — notun jama, purono adda, full pet pujo loading.",
   "Maa asche — dhaker baaje ekhon thekei.",
   "Maa asche — alor malay shohor, khaabarer gondhe bhora.",
 ];
-
-const XMAS_QUOTE = Q.xmas;
-const NEWYEAR_QUOTE = Q.newyear;
+const PUJA_POOL = [
+  "Pujo mane pet-pujo. Khali thali cholbe na.",
+  "Dhaak bajche, pet dakche — order kore fel.",
+  "Pandal-hopping fuel: ekta roll, ekta hashi.",
+  "Ebar Pujoy pet-pujo first, diet pore.",
+];
+const DIWALI_POOL = [
+  "Mithai chara Deepavali? Impossible.",
+  "Diya jaliye, cart bhore fel.",
+  "Ebar Diwali te pet-pujo first.",
+];
+const HOLI_POOL = [
+  "Rong laguk, khabar o laguk.",
+  "Bura na mano — khali thali mano na.",
+];
+const POhela_POOL = [
+  "Notun bochore khali thali? Cholbe na.",
+  "Haalkhatar age pet-khata.",
+];
+const XMAS_POOL = [
+  "Santa checks his list twice. Your cart? Zero times.",
+  "Fruitcake can wait. Rolls cannot.",
+];
+const NEWYEAR_POOL = [
+  "New year, same khide.",
+  "Resolution #1: never an empty thali.",
+];
 
 const DEFAULT_QUOTES = [
   "Khali thali? The wok is already hot.",
@@ -89,157 +108,158 @@ const DEFAULT_QUOTES = [
   "Good food takes minutes. Great decisions take seconds.",
 ];
 
-// ── 2026 (kept verbatim — live & press-verified) ──
-const Y2026: YearTable = {
-  puja: {
-    "10-10": { day: "Mahalaya", quote: Q.mahalaya },
-    "10-11": { day: "Devi Paksha", quote: "Maa asche — shiuli falls, kaash sways, the countdown is on." },
-    "10-12": { day: "Devi Paksha", quote: "Maa asche — pandal bamboo rises over Salt Lake." },
-    "10-13": { day: "Devi Paksha", quote: "Maa asche — notun jama, purono adda, full pet pujo loading." },
-    "10-14": { day: "Devi Paksha", quote: "Maa asche — dhaker baaje ekhon thekei." },
-    "10-15": { day: "Devi Paksha", quote: "Maa asche — kal Panchami, alor malay shohor." },
-    "10-16": { day: "Maha Panchami", quote: Q.panchami },
-    "10-17": { day: "Maha Shashthi", quote: Q.shashthi },
-    "10-18": { day: "Maha Saptami", quote: Q.saptami },
-    "10-19": { day: "Maha Ashtami", quote: Q.ashtami },
-    "10-20": { day: "Maha Nabami", quote: Q.nabami },
-    "10-21": { day: "Vijaya Dashami", quote: Q.dashami },
-    "10-22": { day: "Bijoya", quote: Q.bijoya },
+// ── Per-year tables. Puja = exact days + range ends; anything inside the
+// range without a named day is Devi Paksha countdown (rotating pool). ──
+type PujaYear = {
+  mahalaya: string; // MM-DD
+  bijoya: string; // MM-DD
+  days: Record<string, DayInfo>; // MM-DD -> named day (Panchami..Dashami)
+};
+
+const PUJA_YEARS: Record<string, PujaYear> = {
+  "2026": {
+    mahalaya: "10-10",
+    bijoya: "10-22",
+    days: {
+      "10-16": { day: "Maha Panchami", quote: Q.panchami },
+      "10-17": { day: "Maha Shashthi", quote: Q.shashthi },
+      "10-18": { day: "Maha Saptami", quote: Q.saptami },
+      "10-19": { day: "Maha Ashtami", quote: Q.ashtami },
+      "10-20": { day: "Maha Nabami", quote: Q.nabami },
+      "10-21": { day: "Vijaya Dashami", quote: Q.dashami },
+    },
   },
-  diwali: {
-    "11-06": { day: "Dhanteras", quote: Q.dhanteras },
-    "11-07": { day: "Chhoti Diwali", quote: Q.chhoti },
-    "11-08": { day: "Kali Puja · Deepavali", quote: Q.kali },
-    "11-09": { day: "Deepavali", quote: Q.diwaliDay },
-    "11-10": { day: "Bhai Dooj", quote: Q.bhaiDooj },
+  "2027": {
+    mahalaya: "09-29",
+    bijoya: "10-11",
+    days: {
+      "10-04": { day: "Maha Panchami", quote: Q.panchami },
+      "10-05": { day: "Maha Shashthi", quote: Q.shashthi },
+      "10-06": { day: "Maha Saptami", quote: Q.saptami },
+      "10-07": { day: "Maha Ashtami", quote: Q.ashtami },
+      "10-08": { day: "Maha Ashtami · Sandhi Puja", quote: Q.ashtamiSandhi },
+      "10-09": { day: "Maha Nabami", quote: Q.nabami },
+      "10-10": { day: "Vijaya Dashami", quote: Q.dashami },
+    },
   },
-  holi: {
-    "03-03": { day: "Holika Dahan", quote: Q.dahan },
-    "03-04": { day: "Dol Purnima", quote: Q.dol },
+  "2028": {
+    mahalaya: "09-18",
+    bijoya: "09-29",
+    days: {
+      "09-23": { day: "Maha Panchami", quote: Q.panchami },
+      "09-24": { day: "Maha Shashthi", quote: Q.shashthi },
+      "09-25": { day: "Maha Saptami", quote: Q.saptami },
+      "09-26": { day: "Maha Ashtami", quote: Q.ashtami },
+      "09-27": { day: "Maha Nabami", quote: Q.nabami },
+      "09-28": { day: "Vijaya Dashami", quote: Q.dashami },
+    },
+  },
+  "2029": {
+    mahalaya: "10-07",
+    bijoya: "10-17",
+    days: {
+      "10-12": { day: "Maha Panchami", quote: Q.panchami },
+      "10-13": { day: "Maha Shashthi", quote: Q.shashthi },
+      "10-14": { day: "Maha Ashtami", quote: Q.ashtami },
+      "10-15": { day: "Maha Nabami", quote: Q.nabami },
+      "10-16": { day: "Vijaya Dashami", quote: Q.dashami },
+    },
+  },
+  "2030": {
+    mahalaya: "09-27",
+    bijoya: "10-07",
+    days: {
+      "10-01": { day: "Maha Panchami", quote: Q.panchami },
+      "10-02": { day: "Maha Shashthi", quote: Q.shashthi },
+      "10-03": { day: "Maha Saptami", quote: Q.saptami },
+      "10-04": { day: "Maha Ashtami", quote: Q.ashtami },
+      "10-05": { day: "Maha Nabami", quote: Q.nabami },
+      "10-06": { day: "Vijaya Dashami", quote: Q.dashami },
+    },
   },
 };
 
-// ── 2027 ──
-const Y2027: YearTable = {
-  puja: {
-    "09-29": { day: "Mahalaya", quote: Q.mahalaya },
-    "09-30": { day: "Devi Paksha", quote: MAA_ASCHE[0] },
-    "10-01": { day: "Devi Paksha", quote: MAA_ASCHE[1] },
-    "10-02": { day: "Devi Paksha", quote: MAA_ASCHE[2] },
-    "10-03": { day: "Devi Paksha", quote: MAA_ASCHE[3] },
-    "10-04": { day: "Maha Panchami", quote: Q.panchami },
-    "10-05": { day: "Maha Shashthi", quote: Q.shashthi },
-    "10-06": { day: "Maha Saptami", quote: Q.saptami },
-    "10-07": { day: "Maha Ashtami", quote: Q.ashtami },
-    "10-08": { day: "Maha Ashtami · Sandhi Puja", quote: Q.ashtamiSandhi },
-    "10-09": { day: "Maha Nabami", quote: Q.nabami },
-    "10-10": { day: "Vijaya Dashami", quote: Q.dashami },
-    "10-11": { day: "Bijoya", quote: Q.bijoya },
+type SimpleTable = { days: Record<string, DayInfo> };
+
+const DIWALI_YEARS: Record<string, SimpleTable> = {
+  "2026": {
+    days: {
+      "11-06": { day: "Dhanteras", quote: Q.dhanteras },
+      "11-07": { day: "Chhoti Diwali", quote: Q.chhoti },
+      "11-08": { day: "Kali Puja · Deepavali", quote: Q.kali },
+      "11-09": { day: "Deepavali", quote: Q.diwaliDay },
+      "11-10": { day: "Bhai Dooj", quote: Q.bhaiDooj },
+    },
   },
-  diwali: {
-    "10-27": { day: "Dhanteras", quote: Q.dhanteras },
-    "10-28": { day: "Chhoti Diwali", quote: Q.chhoti },
-    "10-29": { day: "Kali Puja · Deepavali", quote: Q.kali },
-    "10-30": { day: "Deepavali", quote: Q.diwaliDay },
-    "10-31": { day: "Bhai Dooj", quote: Q.bhaiDooj },
+  "2027": {
+    days: {
+      "10-27": { day: "Dhanteras", quote: Q.dhanteras },
+      "10-28": { day: "Chhoti Diwali", quote: Q.chhoti },
+      "10-29": { day: "Kali Puja · Deepavali", quote: Q.kali },
+      "10-30": { day: "Deepavali", quote: Q.diwaliDay },
+      "10-31": { day: "Bhai Dooj", quote: Q.bhaiDooj },
+    },
   },
-  holi: {
-    "03-21": { day: "Holika Dahan", quote: Q.dahan },
-    "03-22": { day: "Dol Purnima", quote: Q.dol },
+  "2028": {
+    days: {
+      "10-15": { day: "Dhanteras", quote: Q.dhanteras },
+      "10-16": { day: "Chhoti Diwali", quote: Q.chhoti },
+      "10-17": { day: "Kali Puja · Deepavali", quote: Q.kali },
+      "10-18": { day: "Deepavali", quote: Q.diwaliDay },
+      "10-19": { day: "Bhai Dooj", quote: Q.bhaiDooj },
+    },
+  },
+  "2029": {
+    days: {
+      "11-03": { day: "Dhanteras", quote: Q.dhanteras },
+      "11-04": { day: "Chhoti Diwali", quote: Q.chhoti },
+      "11-05": { day: "Kali Puja · Deepavali", quote: Q.kali },
+      "11-06": { day: "Deepavali", quote: Q.diwaliDay },
+      "11-07": { day: "Bhai Dooj", quote: Q.bhaiDooj },
+    },
+  },
+  "2030": {
+    days: {
+      "10-24": { day: "Dhanteras", quote: Q.dhanteras },
+      "10-25": { day: "Chhoti Diwali", quote: Q.chhoti },
+      "10-26": { day: "Kali Puja · Deepavali", quote: Q.kali },
+      "10-27": { day: "Deepavali", quote: Q.diwaliDay },
+      "10-28": { day: "Bhai Dooj", quote: Q.bhaiDooj },
+    },
   },
 };
 
-// ── 2028 ──
-const Y2028: YearTable = {
-  puja: {
-    "09-18": { day: "Mahalaya", quote: Q.mahalaya },
-    "09-19": { day: "Devi Paksha", quote: MAA_ASCHE[0] },
-    "09-20": { day: "Devi Paksha", quote: MAA_ASCHE[1] },
-    "09-21": { day: "Devi Paksha", quote: MAA_ASCHE[2] },
-    "09-22": { day: "Devi Paksha", quote: MAA_ASCHE[4] },
-    "09-23": { day: "Maha Panchami", quote: Q.panchami },
-    "09-24": { day: "Maha Shashthi", quote: Q.shashthi },
-    "09-25": { day: "Maha Saptami", quote: Q.saptami },
-    "09-26": { day: "Maha Ashtami", quote: Q.ashtami },
-    "09-27": { day: "Maha Nabami", quote: Q.nabami },
-    "09-28": { day: "Vijaya Dashami", quote: Q.dashami },
-    "09-29": { day: "Bijoya", quote: Q.bijoya },
+const HOLI_YEARS: Record<string, SimpleTable> = {
+  "2026": {
+    days: {
+      "03-03": { day: "Holika Dahan", quote: Q.dahan },
+      "03-04": { day: "Dol Purnima", quote: Q.dol },
+    },
   },
-  diwali: {
-    "10-15": { day: "Dhanteras", quote: Q.dhanteras },
-    "10-16": { day: "Chhoti Diwali", quote: Q.chhoti },
-    "10-17": { day: "Kali Puja · Deepavali", quote: Q.kali },
-    "10-18": { day: "Deepavali", quote: Q.diwaliDay },
-    "10-19": { day: "Bhai Dooj", quote: Q.bhaiDooj },
+  "2027": {
+    days: {
+      "03-21": { day: "Holika Dahan", quote: Q.dahan },
+      "03-22": { day: "Dol Purnima", quote: Q.dol },
+    },
   },
-  holi: {
-    "03-10": { day: "Holika Dahan", quote: Q.dahan },
-    "03-11": { day: "Dol Purnima", quote: Q.dol },
+  "2028": {
+    days: {
+      "03-10": { day: "Holika Dahan", quote: Q.dahan },
+      "03-11": { day: "Dol Purnima", quote: Q.dol },
+    },
   },
-};
-
-// ── 2029 ──
-const Y2029: YearTable = {
-  puja: {
-    "10-07": { day: "Mahalaya", quote: Q.mahalaya },
-    "10-08": { day: "Devi Paksha", quote: MAA_ASCHE[0] },
-    "10-09": { day: "Devi Paksha", quote: MAA_ASCHE[1] },
-    "10-10": { day: "Devi Paksha", quote: MAA_ASCHE[2] },
-    "10-11": { day: "Devi Paksha", quote: MAA_ASCHE[4] },
-    "10-12": { day: "Maha Panchami", quote: Q.panchami },
-    "10-13": { day: "Maha Shashthi", quote: Q.shashthi },
-    "10-14": { day: "Maha Ashtami", quote: Q.ashtami },
-    "10-15": { day: "Maha Nabami", quote: Q.nabami },
-    "10-16": { day: "Vijaya Dashami", quote: Q.dashami },
-    "10-17": { day: "Bijoya", quote: Q.bijoya },
+  "2029": {
+    days: {
+      "02-28": { day: "Holika Dahan", quote: Q.dahan },
+      "03-01": { day: "Dol Purnima", quote: Q.dol },
+    },
   },
-  diwali: {
-    "11-03": { day: "Dhanteras", quote: Q.dhanteras },
-    "11-04": { day: "Chhoti Diwali", quote: Q.chhoti },
-    "11-05": { day: "Kali Puja · Deepavali", quote: Q.kali },
-    "11-06": { day: "Deepavali", quote: Q.diwaliDay },
-    "11-07": { day: "Bhai Dooj", quote: Q.bhaiDooj },
+  "2030": {
+    days: {
+      "03-19": { day: "Holika Dahan", quote: Q.dahan },
+      "03-20": { day: "Dol Purnima", quote: Q.dol },
+    },
   },
-  holi: {
-    "02-28": { day: "Holika Dahan", quote: Q.dahan },
-    "03-01": { day: "Dol Purnima", quote: Q.dol },
-  },
-};
-
-// ── 2030 ──
-const Y2030: YearTable = {
-  puja: {
-    "09-27": { day: "Mahalaya", quote: Q.mahalaya },
-    "09-28": { day: "Devi Paksha", quote: MAA_ASCHE[0] },
-    "09-29": { day: "Devi Paksha", quote: MAA_ASCHE[1] },
-    "09-30": { day: "Devi Paksha", quote: MAA_ASCHE[2] },
-    "10-01": { day: "Maha Panchami", quote: Q.panchami },
-    "10-02": { day: "Maha Shashthi", quote: Q.shashthi },
-    "10-03": { day: "Maha Saptami", quote: Q.saptami },
-    "10-04": { day: "Maha Ashtami", quote: Q.ashtami },
-    "10-05": { day: "Maha Nabami", quote: Q.nabami },
-    "10-06": { day: "Vijaya Dashami", quote: Q.dashami },
-    "10-07": { day: "Bijoya", quote: Q.bijoya },
-  },
-  diwali: {
-    "10-24": { day: "Dhanteras", quote: Q.dhanteras },
-    "10-25": { day: "Chhoti Diwali", quote: Q.chhoti },
-    "10-26": { day: "Kali Puja · Deepavali", quote: Q.kali },
-    "10-27": { day: "Deepavali", quote: Q.diwaliDay },
-    "10-28": { day: "Bhai Dooj", quote: Q.bhaiDooj },
-  },
-  holi: {
-    "03-19": { day: "Holika Dahan", quote: Q.dahan },
-    "03-20": { day: "Dol Purnima", quote: Q.dol },
-  },
-};
-
-const YEARS: Record<string, YearTable> = {
-  "2026": Y2026,
-  "2027": Y2027,
-  "2028": Y2028,
-  "2029": Y2029,
-  "2030": Y2030,
 };
 
 const POHELA: Record<string, DayInfo> = {
@@ -271,12 +291,16 @@ export function kolkataParts(now: Date): {
 }
 
 export function getFestivalState(now: Date): FestivalState {
-  const { year, mmdd, dayOfYear } = kolkataParts(now);
+  const { year, mmdd } = kolkataParts(now);
+  // 10-minute rotation bucket — quotes change ~every 10 mins as the
+  // cached state revalidates.
+  const bucket = Math.floor(now.getTime() / 600000);
+  const spin = <T,>(pool: T[]): T => pool[bucket % pool.length];
   const fallback: FestivalState = {
     id: null,
     greeting: null,
     dayName: null,
-    quote: DEFAULT_QUOTES[dayOfYear % DEFAULT_QUOTES.length],
+    quote: spin(DEFAULT_QUOTES),
     fx: "none",
   };
 
@@ -286,7 +310,7 @@ export function getFestivalState(now: Date): FestivalState {
       id: "christmas",
       greeting: "Merry Christmas",
       dayName: mmdd === "12-25" ? "Christmas Day" : "Christmas week",
-      quote: XMAS_QUOTE,
+      quote: spin(XMAS_POOL),
       fx: "snow",
     };
   if (mmdd >= "12-31" || mmdd <= "01-02")
@@ -294,7 +318,7 @@ export function getFestivalState(now: Date): FestivalState {
       id: "newyear",
       greeting: "Happy New Year",
       dayName: mmdd === "01-01" ? "New Year's Day" : "New Year week",
-      quote: NEWYEAR_QUOTE,
+      quote: spin(NEWYEAR_POOL),
       fx: "sparks",
     };
   const pohela = POHELA[mmdd];
@@ -303,46 +327,63 @@ export function getFestivalState(now: Date): FestivalState {
       id: "pohela",
       greeting: "Shubho Noboborsho",
       dayName: pohela.day,
-      quote: pohela.quote,
+      quote: pohela.day === "Pohela Boishakh" ? Q.noboborsho : spin(POhela_POOL),
       fx: "glow",
     };
 
   // Lunar tables (per-year).
-  const table = YEARS[year];
-  if (!table) return fallback;
-
-  const p = table.puja[mmdd];
-  if (p) {
-    const isMahalaya = p.day === "Mahalaya";
-    const isBijoya = p.day === "Bijoya";
-    return {
-      id: "puja",
-      greeting: isMahalaya
-        ? "Shubho Mahalaya"
-        : isBijoya
-          ? "Shubho Bijoya"
-          : "Shubho Sharadiya",
-      dayName: p.day,
-      quote: p.quote,
-      fx: "petals",
-    };
+  const puja = PUJA_YEARS[year];
+  if (puja) {
+    if (mmdd === puja.mahalaya)
+      return {
+        id: "puja",
+        greeting: "Shubho Mahalaya",
+        dayName: "Mahalaya",
+        quote: Q.mahalaya,
+        fx: "petals",
+      };
+    if (mmdd === puja.bijoya)
+      return {
+        id: "puja",
+        greeting: "Shubho Bijoya",
+        dayName: "Bijoya",
+        quote: Q.bijoya,
+        fx: "petals",
+      };
+    const named = puja.days[mmdd];
+    if (named)
+      return {
+        id: "puja",
+        greeting: "Shubho Sharadiya",
+        dayName: named.day,
+        quote: spin([named.quote, ...PUJA_POOL]),
+        fx: "petals",
+      };
+    if (mmdd >= puja.mahalaya && mmdd <= puja.bijoya)
+      return {
+        id: "puja",
+        greeting: "Shubho Sharadiya",
+        dayName: "Devi Paksha",
+        quote: spin(MAA_ASCHE_POOL),
+        fx: "petals",
+      };
   }
-  const d = table.diwali[mmdd];
-  if (d)
+  const diwali = DIWALI_YEARS[year]?.days[mmdd];
+  if (diwali)
     return {
       id: "diwali",
       greeting: "Shubho Deepavali",
-      dayName: d.day,
-      quote: d.quote,
+      dayName: diwali.day,
+      quote: diwali.day === "Deepavali" || diwali.day.startsWith("Kali") ? diwali.quote : spin(DIWALI_POOL),
       fx: "sparks",
     };
-  const h = table.holi[mmdd];
-  if (h)
+  const holi = HOLI_YEARS[year]?.days[mmdd];
+  if (holi)
     return {
       id: "holi",
       greeting: "Shubho Dol",
-      dayName: h.day,
-      quote: h.quote,
+      dayName: holi.day,
+      quote: holi.day === "Dol Purnima" ? Q.dol : spin(HOLI_POOL),
       fx: "gulal",
     };
   return fallback;

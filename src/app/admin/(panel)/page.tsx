@@ -100,8 +100,8 @@ export default async function AdminDashboard() {
       .from("orders")
       .select("id,total_inr,status,created_at")
       .order("created_at", { ascending: false })
-      .limit(1000),
-    supabase.from("order_items").select("item_name,qty").limit(3000),
+      .limit(500),
+    supabase.from("order_items").select("item_name,qty").limit(1500),
     getRange(),
   ]);
 

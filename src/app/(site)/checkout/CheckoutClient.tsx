@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Banknote, Loader2, Smartphone } from "lucide-react";
@@ -17,7 +18,15 @@ export default function CheckoutClient({ menu }: { menu: MenuItem[] }) {
     address: "",
     payment: "cod" as "cod" | "upi",
   });
+  const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Bot traps: honeypot (humans never see/fill it) + timestamp of the
+  // visitor's first interaction with the form (event handler, not render).
+  const [website, setWebsite] = useState("");
+  const [renderedAt, setRenderedAt] = useState(0);
+  function stamp() {
+    setRenderedAt((t) => (t === 0 ? Date.now() : t));
+  }
 
   const byId = useMemo(() => new Map(menu.map((m) => [m.id, m])), [menu]);
   const detailed = lines
@@ -32,9 +41,16 @@ export default function CheckoutClient({ menu }: { menu: MenuItem[] }) {
 
   function submit() {
     setError(null);
+    if (!agreed) {
+      setError("Please accept the Terms to order.");
+      return;
+    }
     startTransition(async () => {
       const res = await placeOrder({
         ...form,
+        agreed,
+        website,
+        renderedAt,
         lines: lines.map((l) => ({ id: l.id, qty: l.qty })),
       });
       if (!res.ok) {
@@ -69,8 +85,23 @@ export default function CheckoutClient({ menu }: { menu: MenuItem[] }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
       {/* form */}
-      <div className="rounded-2xl border border-white/10 bg-card p-6">
+      <div
+        className="rounded-2xl border border-white/10 bg-card p-6"
+        onFocusCapture={stamp}
+        onChangeCapture={stamp}
+      >
         <h2 className="font-display text-xl font-semibold">Delivery details</h2>
+        {/* Honeypot: invisible to humans, irresistible to bots. */}
+        <div aria-hidden="true" className="absolute -left-[9999px] top-0 h-px w-px overflow-hidden">
+          <input
+            type="text"
+            name="website"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+          />
+        </div>
         <div className="mt-5 space-y-4">
           <div>
             <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/60">
@@ -146,9 +177,28 @@ export default function CheckoutClient({ menu }: { menu: MenuItem[] }) {
             {error}
           </p>
         )}
+        <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-sm text-sand/70">
+          <input
+            type="checkbox"
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[#e9a319]"
+          />
+          <span>
+            I agree to the{" "}
+            <Link href="/terms" className="font-semibold text-gold hover:underline">
+              Terms of Service
+            </Link>{" "}
+            and{" "}
+            <Link href="/refunds" className="font-semibold text-gold hover:underline">
+              Refund Policy
+            </Link>
+            .
+          </span>
+        </label>
         <button
           onClick={submit}
-          disabled={pending}
+          disabled={pending || !agreed}
           className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-4 font-bold text-night shadow-xl shadow-gold/25 transition hover:bg-cream disabled:opacity-60"
         >
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -189,8 +239,8 @@ export default function CheckoutClient({ menu }: { menu: MenuItem[] }) {
           </div>
         </div>
         <p className="mt-3 text-xs leading-relaxed text-sand/50">
-          Free delivery over ₹499. Prices verified on our server at checkout —
-          what you see is what you pay.
+          Free delivery over ₹499. Prices inclusive of GST and verified on our
+          server at checkout — what you see is what you pay.
         </p>
       </div>
     </div>

@@ -1,0 +1,65 @@
+export const metadata = { title: "Terms of Service — The Bite Tale" };
+
+function H({ children }: { children: React.ReactNode }) {
+  return <h2 className="font-display mt-8 text-xl font-bold">{children}</h2>;
+}
+
+function P({ children }: { children: React.ReactNode }) {
+  return <p className="mt-3 text-sm leading-relaxed text-sand/75">{children}</p>;
+}
+
+export default function TermsPage() {
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+      <p className="text-xs font-bold uppercase tracking-[0.22em] text-gold">Legal</p>
+      <h1 className="font-display mt-2 text-4xl font-black">Terms of Service</h1>
+      <p className="mt-2 text-xs text-sand/50">Last updated: October 2026</p>
+
+      <P>
+        The Bite Tale (&quot;we&quot;, &quot;our&quot;) is a cloud kitchen operating from
+        Sector V, Salt Lake, Kolkata 700091. By placing an order on this website you
+        agree to these terms.
+      </P>
+      <H>1. Orders &amp; pricing</H>
+      <P>
+        All prices are in Indian Rupees and inclusive of GST. Menu items, prices and
+        availability may change without notice. An order is confirmed only when you see
+        the confirmation screen; we may cancel an order (with full refund) if an item is
+        unavailable or an address is outside our delivery zone.
+      </P>
+      <H>2. Delivery</H>
+      <P>
+        We deliver across select Kolkata areas, typically within ~35 minutes. Timings are
+        estimates, not guarantees — traffic, weather and festive rush can delay orders.
+        Please ensure someone is reachable on the phone number provided; undelivered
+        orders after two contact attempts may be cancelled without refund.
+      </P>
+      <H>3. Food safety &amp; allergies</H>
+      <P>
+        Our kitchen follows FSSAI food-safety norms (FSSAI Lic. No.: [ADD YOUR NUMBER]).
+        Dishes may contain allergens (gluten, dairy, nuts, egg, soy). If you have a
+        severe allergy, call us before ordering — shared equipment means we cannot
+        guarantee zero cross-contact.
+      </P>
+      <H>4. Fair use</H>
+      <P>
+        One account/phone number may place a reasonable number of orders. Automated
+        ordering, order spam, payment abuse or chargeback fraud will lead to order
+        cancellation and blacklisting of the number/address.
+      </P>
+      <H>5. Liability</H>
+      <P>
+        To the maximum extent permitted by law, our liability for any order is limited
+        to the amount paid for that order. We are not liable for indirect losses. These
+        terms are governed by the laws of India, with exclusive jurisdiction of the
+        courts at Kolkata, West Bengal.
+      </P>
+      <H>6. Contact</H>
+      <P>
+        Grievances: phone +91 98765 43210 (11 AM – 11 PM) or write to us from the
+        address in the footer. We acknowledge complaints within 48 hours per the
+        Consumer Protection (E-Commerce) Rules, 2020.
+      </P>
+    </div>
+  );
+}

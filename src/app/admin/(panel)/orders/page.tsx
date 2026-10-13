@@ -10,8 +10,8 @@ export default async function AdminOrdersPage() {
       .from("orders")
       .select("*")
       .order("created_at", { ascending: false })
-      .limit(300),
-    supabase.from("order_items").select("*").limit(2000),
+      .limit(200),
+    supabase.from("order_items").select("*").limit(1500),
   ]);
 
   const byOrder = new Map<string, AdminOrder["items"]>();

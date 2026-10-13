@@ -59,11 +59,28 @@ export default function Footer({ year }: { year: number }) {
                 Our story
               </Link>
             </li>
+            <li>
+              <Link href="/terms" className="transition hover:text-gold">
+                Terms of Service
+              </Link>
+            </li>
+            <li>
+              <Link href="/privacy" className="transition hover:text-gold">
+                Privacy Policy
+              </Link>
+            </li>
+            <li>
+              <Link href="/refunds" className="transition hover:text-gold">
+                Refunds &amp; Cancellations
+              </Link>
+            </li>
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/5 py-5 text-center text-xs text-sand/40">
+      <div className="border-t border-white/5 px-4 py-5 text-center text-xs leading-relaxed text-sand/40">
         © {year} The Bite Tale · Made with fire in Kolkata
+        <br />
+        Prices inclusive of GST · FSSAI Lic. No.: [ADD YOUR NUMBER]
       </div>
     </footer>
   );

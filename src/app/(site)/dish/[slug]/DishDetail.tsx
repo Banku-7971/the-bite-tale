@@ -1,0 +1,137 @@
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+import { Clock, Minus, Plus, ShoppingBag, Star } from "lucide-react";
+import { useCart } from "@/lib/cart";
+import { formatINR, type MenuItem } from "@/lib/dishes";
+import { VegMark } from "@/components/DishCard";
+import type { RatingSummary } from "@/lib/reviews";
+
+export function Stars({ value, className = "h-4 w-4" }: { value: number; className?: string }) {
+  return (
+    <span className="inline-flex items-center gap-0.5" aria-label={`${value.toFixed(1)} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <Star
+          key={i}
+          className={`${className} ${i <= Math.round(value) ? "fill-gold text-gold" : "text-sand/30"}`}
+        />
+      ))}
+    </span>
+  );
+}
+
+export default function DishDetail({
+  dish,
+  summary,
+}: {
+  dish: MenuItem;
+  summary: RatingSummary;
+}) {
+  const { add, openCart } = useCart();
+  const [qty, setQty] = useState(1);
+
+  return (
+    <div className="mt-6 grid gap-8 lg:grid-cols-2">
+      <div className="dish-art relative min-h-72 overflow-hidden rounded-3xl border border-white/10 lg:min-h-96">
+        {dish.image_url && (
+          <Image
+            src={dish.image_url}
+            alt={dish.name}
+            fill
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="object-cover"
+            priority
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-night/80 via-transparent to-transparent" />
+        <div className="absolute bottom-4 left-4 z-10 flex gap-2">
+          <VegMark veg={dish.is_veg} />
+          {dish.is_bestseller && (
+            <span className="flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-night">
+              <Star className="h-3 w-3 fill-night" /> Bestseller
+            </span>
+          )}
+        </div>
+        {!dish.image_url && (
+          <span className="font-display absolute inset-0 grid place-items-center text-[10rem] font-black text-cream/15">
+            {dish.name.charAt(0)}
+          </span>
+        )}
+      </div>
+
+      <div>
+        <p className="text-xs font-bold uppercase tracking-[0.22em] text-gold">
+          {dish.categories?.name ?? "From the kitchen"}
+        </p>
+        <h1 className="font-display mt-2 text-4xl font-black sm:text-5xl">
+          {dish.name}
+        </h1>
+        <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-sm text-sand/70 transition hover:text-gold">
+          <Stars value={summary.avg} />
+          {summary.count > 0 ? (
+            <span>
+              <span className="font-bold text-cream">{summary.avg.toFixed(1)}</span> ·{" "}
+              {summary.count} review{summary.count === 1 ? "" : "s"}
+            </span>
+          ) : (
+            <span>No reviews yet — be the first</span>
+          )}
+        </a>
+        <p className="mt-4 leading-relaxed text-sand/75">{dish.description}</p>
+
+        {(dish.tags ?? []).length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {(dish.tags ?? []).map((t) => (
+              <span key={t} className="rounded-full bg-cream/10 px-3 py-1 text-xs font-semibold text-sand/75">
+                {t}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-5 flex items-center gap-4">
+          <p className="font-display text-4xl font-black text-gold">
+            {formatINR(dish.price_inr)}
+          </p>
+          <span className="flex items-center gap-1.5 text-sm text-sand/55">
+            <Clock className="h-4 w-4" /> ~{dish.prep_time_mins} mins
+          </span>
+        </div>
+
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-1 rounded-full border border-white/15 p-1.5">
+            <button
+              onClick={() => setQty((q) => Math.max(1, q - 1))}
+              className="grid h-9 w-9 place-items-center rounded-full transition hover:bg-cream/10"
+              aria-label="Decrease quantity"
+            >
+              <Minus className="h-4 w-4" strokeWidth={3} />
+            </button>
+            <span className="min-w-8 text-center text-lg font-bold">{qty}</span>
+            <button
+              onClick={() => setQty((q) => Math.min(20, q + 1))}
+              className="grid h-9 w-9 place-items-center rounded-full transition hover:bg-cream/10"
+              aria-label="Increase quantity"
+            >
+              <Plus className="h-4 w-4" strokeWidth={3} />
+            </button>
+          </div>
+          <button
+            onClick={() => {
+              add(dish.id, qty);
+              openCart();
+            }}
+            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-bold text-night shadow-xl shadow-gold/25 transition hover:bg-cream sm:flex-none sm:px-8"
+          >
+            <ShoppingBag className="h-4 w-4" strokeWidth={2.5} />
+            Add · {formatINR(dish.price_inr * qty)}
+          </button>
+        </div>
+        <p className="mt-3 text-xs text-sand/50">
+          Cooked fresh after you order · Free delivery over ₹499
+        </p>
+      </div>
+    </div>
+  );
+}

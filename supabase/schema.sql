@@ -73,7 +73,7 @@ create policy "anon insert order items"
 
 -- ── Seed: categories ────────────────────────────────────
 insert into public.categories (name, slug, sort_order) values
-  ('Biryani', 'biryani', 1),
+  ('Momos & Snacks', 'momos', 1),
   ('Rolls & Wraps', 'rolls', 2),
   ('Chinese', 'chinese', 3),
   ('Kebabs & Tandoor', 'kebabs', 4),
@@ -85,9 +85,9 @@ on conflict (slug) do nothing;
 -- (category ids looked up by slug so re-runs are safe)
 with c as (select slug, id from public.categories)
 insert into public.menu_items (category_id, name, slug, description, price_inr, is_veg, is_bestseller, prep_time_mins) values
-  ((select id from c where slug='biryani'), 'Kolkata Chicken Biryani', 'kolkata-chicken-biryani', 'Aloo + chicken, fragrant seer rice, served with raita. The city classic.', 249, false, true, 30),
-  ((select id from c where slug='biryani'), 'Mutton Biryani (Spl)', 'mutton-biryani-spl', 'Slow-cooked mutton, big aloo, kewra-kissed rice. Weekend hero.', 379, false, true, 35),
-  ((select id from c where slug='biryani'), 'Veg Biryani + Raita', 'veg-biryani', 'Seasonal veg, saffron milk, crispy onions. Light but festive.', 199, true, false, 25),
+  ((select id from c where slug='momos'), 'Chicken Steamed Momo (8 pc)', 'chicken-steamed-momo', 'Juicy, thin-skinned, served with fiery chutney.', 129, false, false, 15),
+  ((select id from c where slug='momos'), 'Kolkata Fish Fry', 'kolkata-fish-fry', 'Bhetki fillet, crumb-fried, kasundi mayo. Cabin-style classic.', 179, false, true, 18),
+  ((select id from c where slug='momos'), 'Veg Fried Momo (8 pc)', 'veg-fried-momo', 'Crisp golden shells, crunchy veg filling.', 99, true, false, 15),
   ((select id from c where slug='rolls'), 'Chicken Tikka Roll', 'chicken-tikka-roll', 'Flaky laccha paratha, smoky tikka, mint mayo, onion crunch.', 149, false, true, 15),
   ((select id from c where slug='rolls'), 'Paneer Malai Roll', 'paneer-malai-roll', 'Creamy malai paneer, peppers, soft rumali-style wrap.', 139, true, false, 15),
   ((select id from c where slug='rolls'), 'Double Egg Chicken Roll', 'double-egg-chicken-roll', 'Park Street style — double egg layer, juicy chicken filling.', 129, false, false, 12),

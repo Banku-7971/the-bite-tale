@@ -6,25 +6,26 @@ import {
   Marquee,
   WhyUs,
 } from "@/components/HomeSections";
-import { getBestsellers, getCategories } from "@/lib/menu";
+import { getBestsellers, getCategories, getMenuItems } from "@/lib/menu";
 
 export default async function HomePage() {
-  const [best, cats] = await Promise.all([
+  const [best, cats, menu] = await Promise.all([
     getBestsellers().catch(() => []),
     getCategories().catch(() => []),
+    getMenuItems().catch(() => []),
   ]);
 
   return (
     <>
-      <Hero />
+      <Hero dishCount={menu.length} catCount={cats.length} />
       <Marquee
         items={[
-          "Kolkata Biryani",
           "Tikka Rolls",
           "Chilli Chicken",
           "Malai Kebab",
+          "Hakka Noodles",
           "Sondesh Fusion",
-          "35-min Delivery",
+          "Free Delivery Over ₹499",
         ]}
       />
       {best.length > 0 && <Bestsellers items={best} />}

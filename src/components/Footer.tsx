@@ -15,9 +15,8 @@ export default function Footer({ year }: { year: number }) {
             </span>
           </div>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-sand/70">
-            Kolkata&apos;s late-night cloud kitchen. Biryani, rolls and
-            wok-tossed Chinese — cooked fresh in our Salt Lake kitchen, at
-            your door in ~35 mins.
+            Kolkata&apos;s cloud kitchen for rolls, Chinese, kebabs and
+            sondesh desserts — cooked fresh in Salt Lake, delivered hot.
           </p>
         </div>
         <div className="text-sm">

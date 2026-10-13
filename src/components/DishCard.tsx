@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { Clock, Minus, Plus, Star } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { formatINR, type MenuItem } from "@/lib/dishes";
@@ -26,7 +27,11 @@ export default function DishCard({ item }: { item: MenuItem }) {
 
   return (
     <article className="group overflow-hidden rounded-2xl border border-white/10 bg-card transition duration-300 hover:-translate-y-1 hover:border-gold/40 hover:shadow-2xl hover:shadow-gold/10">
-      <div className="dish-art flex h-36 items-end justify-between p-3">
+      <Link
+        href={`/dish/${item.slug}`}
+        className="dish-art flex h-36 items-end justify-between p-3"
+        aria-label={`View ${item.name}`}
+      >
         {item.image_url && (
           <Image
             src={item.image_url}
@@ -48,13 +53,15 @@ export default function DishCard({ item }: { item: MenuItem }) {
         <span className="font-display relative z-10 text-4xl font-black text-cream/25 transition group-hover:text-cream/40">
           {item.name.charAt(0)}
         </span>
-      </div>
+      </Link>
 
       <div className="p-4">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="font-display text-lg font-semibold leading-snug">
-            {item.name}
-          </h3>
+          <Link href={`/dish/${item.slug}`} className="transition hover:text-gold">
+            <h3 className="font-display text-lg font-semibold leading-snug">
+              {item.name}
+            </h3>
+          </Link>
           <p className="whitespace-nowrap text-lg font-bold text-gold">
             {formatINR(item.price_inr)}
           </p>

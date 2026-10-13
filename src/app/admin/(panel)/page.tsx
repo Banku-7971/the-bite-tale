@@ -4,11 +4,14 @@ import {
   Banknote,
   ClipboardList,
   ReceiptText,
+  Star,
+  Trash2,
   TrendingUp,
 } from "lucide-react";
 import { cacheLife } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/dishes";
+import { deleteReviewForm } from "./review-actions";
 
 export const metadata = { title: "Dashboard — Admin" };
 
@@ -95,13 +98,18 @@ function RevenueChart({ days }: { days: { label: string; total: number }[] }) {
 
 export default async function AdminDashboard() {
   const supabase = await createClient();
-  const [{ data: orders }, { data: items }, range] = await Promise.all([
+  const [{ data: orders }, { data: items }, { data: reviews }, range] = await Promise.all([
     supabase
       .from("orders")
       .select("id,total_inr,status,created_at")
       .order("created_at", { ascending: false })
       .limit(500),
     supabase.from("order_items").select("item_name,qty").limit(1500),
+    supabase
+      .from("reviews")
+      .select("id,menu_item_id,rating,title,body,created_at,menu_items(name)")
+      .order("created_at", { ascending: false })
+      .limit(10),
     getRange(),
   ]);
 
@@ -215,6 +223,53 @@ export default async function AdminDashboard() {
                     />
                   </div>
                 </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="mt-4 rounded-2xl border border-white/10 bg-card p-5">
+        <h2 className="font-display text-lg font-bold">Latest reviews</h2>
+        {(reviews ?? []).length === 0 ? (
+          <p className="mt-3 text-sm text-sand/55">No reviews yet.</p>
+        ) : (
+          <ul className="mt-4 space-y-3">
+            {(reviews ?? []).map((r: {
+              id: string;
+              menu_item_id: string;
+              rating: number;
+              title: string;
+              body: string;
+              menu_items: { name: string }[] | { name: string } | null;
+            }) => (
+              <li key={r.id} className="flex items-start justify-between gap-3 rounded-xl bg-night/60 p-3">
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5 text-sm">
+                    <Star className="h-3.5 w-3.5 fill-gold text-gold" />
+                    <span className="font-bold">{r.rating}</span>
+                    <span className="truncate font-semibold text-sand/70">
+                      {Array.isArray(r.menu_items)
+                        ? r.menu_items[0]?.name ?? "Dish"
+                        : r.menu_items?.name ?? "Dish"}
+                    </span>
+                  </p>
+                  <p className="mt-1 truncate text-sm text-sand/75">
+                    {r.title ? `${r.title} — ` : ""}{r.body}
+                  </p>
+                </div>
+                <form action={deleteReviewForm}>
+                  <input type="hidden" name="id" value={r.id} />
+                  <input type="hidden" name="menuItemId" value={r.menu_item_id} />
+                  <button
+                    type="submit"
+                    className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sand/40 transition hover:bg-chili/20 hover:text-chili"
+                    aria-label="Delete review"
+                    title="Delete review"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </form>
               </li>
             ))}
           </ul>

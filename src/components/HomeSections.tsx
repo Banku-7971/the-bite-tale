@@ -20,7 +20,7 @@ const fadeUp = {
   transition: { duration: 0.6 },
 } as const;
 
-export function Hero() {
+export function Hero({ dishCount, catCount }: { dishCount: number; catCount: number }) {
   return (
     <section className="relative overflow-hidden">
       <div className="animate-drift pointer-events-none absolute -left-32 top-10 h-96 w-96 rounded-full bg-gold/20 blur-[120px]" />
@@ -34,7 +34,7 @@ export function Hero() {
           className="max-w-3xl"
         >
           <p className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-gold">
-            <Flame className="h-3.5 w-3.5" /> Salt Lake · Rated 4.9 by Kolkata
+            <Flame className="h-3.5 w-3.5" /> Salt Lake · Cooked fresh to order
           </p>
           <h1 className="font-display mt-6 text-5xl font-black leading-[1.02] tracking-tight sm:text-7xl">
             Kolkata,
@@ -45,9 +45,8 @@ export function Hero() {
             </span>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-sand/75">
-            Dum biryani with the legendary aloo, Park Street rolls and
-            wok-hei Chinese — from our cloud kitchen to your door in about
-            35 minutes.
+            Park Street-style rolls, wok-tossed Chinese, smoky kebabs and
+            sondesh desserts — from our cloud kitchen to your door.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
@@ -66,9 +65,9 @@ export function Hero() {
 
           <dl className="mt-12 grid max-w-lg grid-cols-3 gap-4">
             {[
-              ["~35 min", "avg. delivery"],
-              ["15+", "dishes, fresh daily"],
-              ["4.9", "2,400+ reviews"],
+              [`${dishCount}+`, "dishes on the menu"],
+              [`${catCount}`, "counters & cuisines"],
+              ["COD · UPI", "pay your way"],
             ].map(([v, l]) => (
               <div key={l}>
                 <dt className="font-display text-3xl font-bold text-gold">
@@ -110,10 +109,10 @@ export function Bestsellers({ items }: { items: MenuItem[] }) {
       <motion.div {...fadeUp} className="flex items-end justify-between">
         <div>
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.22em] text-gold">
-            <Star className="h-3.5 w-3.5 fill-gold" /> Crowd favourites
+            <Star className="h-3.5 w-3.5 fill-gold" /> From the kitchen
           </p>
           <h2 className="font-display mt-2 text-3xl font-bold sm:text-4xl">
-            Bestsellers of the para
+            House specials
           </h2>
         </div>
         <Link
@@ -149,8 +148,8 @@ export function WhyUs() {
     },
     {
       icon: Bike,
-      title: "35-minute promise",
-      body: "Salt Lake to Park Street in a flash. Late? Your next roll is on us.",
+      title: "Built for delivery",
+      body: "Sealed hot-box packs, usually at your door in about 35 minutes across central Kolkata.",
     },
     {
       icon: Wallet,
@@ -229,7 +228,7 @@ export function CtaBanner() {
       >
         <BadgeCheck className="mx-auto h-8 w-8 text-gold" />
         <h2 className="font-display mx-auto mt-4 max-w-xl text-3xl font-black sm:text-4xl">
-          First order? Flat 20% off with code KOLKATA20
+          Hungry now? Free delivery over ₹499
         </h2>
         <p className="mx-auto mt-3 max-w-md text-sm text-sand/70">
           Cash on delivery & UPI accepted. Hot box, sealed pack, zero

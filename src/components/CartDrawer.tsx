@@ -8,6 +8,44 @@ import { useCart } from "@/lib/cart";
 import { formatINR, type MenuItem } from "@/lib/dishes";
 import { VegMark } from "./DishCard";
 
+const CART_EMOJIS = ["🍗", "🍕", "🍔", "🌮", "🍜", "🍛", "🥘", "🍰", "🍩", "🍪", "🥟", "🍚", "🍲", "🍟", "🌯", "🧁"];
+
+// Tons of floating food emojis — positions derive from the index so the
+// server render and hydration match exactly (no Math.random).
+function CartEmojiField() {
+  const dots = Array.from({ length: 26 }, (_, i) => ({
+    i,
+    emoji: CART_EMOJIS[i % CART_EMOJIS.length],
+    left: (i * 37 + 11) % 100,
+    top: (i * 53 + 7) % 100,
+    size: 13 + ((i * 7) % 19),
+    delay: -((i * 0.83) % 7),
+    duration: 5 + (i % 4) * 1.8,
+    blur: i % 4 === 0,
+  }));
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      {dots.map((d) => (
+        <span
+          key={d.i}
+          className="cart-emoji"
+          style={{
+            left: `${d.left}%`,
+            top: `${d.top}%`,
+            fontSize: d.size,
+            opacity: 0.35,
+            filter: d.blur ? "blur(1.5px)" : undefined,
+            animationDelay: `${d.delay}s`,
+            animationDuration: `${d.duration}s`,
+          }}
+        >
+          {d.emoji}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 const FREE_DELIVERY_AT = 499;
 const DELIVERY_FEE = 29;
 
@@ -86,15 +124,13 @@ export default function CartDrawer({ menu, quote }: { menu: MenuItem[]; quote: s
                       {s}
                     </span>
                   ))}
-                  <p className="speech-bubble bubble-bounce rounded-full bg-night px-4 py-1.5 text-sm font-bold text-gold shadow-xl">
+                  <CartEmojiField />
+                  <p className="speech-bubble bubble-bounce relative rounded-full bg-night px-4 py-1.5 text-sm font-bold text-gold shadow-xl">
                     ekhono khali?
                   </p>
-                  <div className="relative mt-1" aria-hidden="true">
-                    <div className="thali-art thali-float">
-                      <span className="thali-diya" />
-                    </div>
-                    <span className="steam"><i /><i /><i /></span>
-                  </div>
+                  <p aria-hidden="true" className="mascot-bounce relative mt-1 text-7xl leading-none drop-shadow-[0_10px_25px_rgba(233,163,25,0.35)]">
+                    😋
+                  </p>
                   <p className="font-display mt-1 text-[1.7rem] font-black leading-tight">
                     Adda plans tonight?
                     <br />

@@ -400,6 +400,51 @@ body[data-festival="newyear"] {
   width: 148px;
   height: 148px;
 }
+.thali-float {
+  animation: thali-float 3.4s ease-in-out infinite;
+}
+@keyframes thali-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+.bubble-bounce {
+  animation: bubble-bounce 2.6s ease-in-out infinite;
+}
+@keyframes bubble-bounce {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-5px) rotate(1.5deg); }
+}
+.cart-sparkle {
+  animation: cart-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes cart-twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.8) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(20deg); }
+}
+.steam {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  display: flex;
+  gap: 7px;
+  transform: translateX(-50%);
+}
+.steam i {
+  display: block;
+  width: 5px;
+  height: 22px;
+  border-radius: 99px;
+  background: linear-gradient(to top, transparent, rgba(250, 243, 230, 0.55));
+  filter: blur(2px);
+  animation: steam-rise 2.4s ease-in-out infinite;
+}
+.steam i:nth-child(2) { animation-delay: 0.5s; height: 28px; }
+.steam i:nth-child(3) { animation-delay: 1s; }
+@keyframes steam-rise {
+  0% { transform: translateY(6px) scaleY(0.7); opacity: 0; }
+  40% { opacity: 0.9; }
+  100% { transform: translateY(-14px) scaleY(1.15); opacity: 0; }
+}
 .thali-art::before {
   content: "";
   position: absolute;

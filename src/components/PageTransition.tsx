@@ -4,57 +4,49 @@ import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 
-// Maxed-out route transition, replayed on every navigation:
-// three staggered color panels sweep in with the logo, hold, sweep out,
-// and the new page rises in only after the cover lands.
-const PANELS = [
-  { bg: "#d9481f", delay: 0 },
-  { bg: "#b97a0a", delay: 0.07 },
-  { bg: "#131009", delay: 0.14 },
-];
-
+// Full-screen lift transition, replayed on every navigation: a night panel
+// rises with a gold leading edge and giant outlined type, holds, lifts away,
+// and the new page springs in only after the cover lands.
 export default function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   return (
     <>
       <div key={`bar-${pathname}`} className="page-progress" aria-hidden="true" />
-      <div key={`wipe-${pathname}`} className="pointer-events-none fixed inset-0 z-[90]" aria-hidden="true">
-        {PANELS.map((p, i) => (
+      <div key={`lift-${pathname}`} className="pointer-events-none fixed inset-0 z-[90]" aria-hidden="true">
+        <motion.div
+          className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-night"
+          initial={{ y: "100%" }}
+          animate={{ y: ["100%", "0%", "0%", "-100%"] }}
+          transition={{ duration: 1.1, times: [0, 0.36, 0.58, 1], ease: [0.65, 0, 0.35, 1] }}
+        >
           <motion.div
-            key={i}
-            className="absolute inset-0 grid place-items-center"
-            style={{ background: p.bg }}
-            initial={{ x: "-101%" }}
-            animate={{ x: ["-101%", "0%", "0%", "101%"] }}
-            transition={{ duration: 1.05, times: [0, 0.35, 0.55, 1], delay: p.delay, ease: [0.65, 0, 0.35, 1] }}
+            className="flex flex-col items-center gap-4"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: [0, 1, 1, 0], y: [24, 0, 0, -24] }}
+            transition={{ duration: 1.1, times: [0, 0.3, 0.62, 1] }}
           >
-            {i === 2 && (
-              <motion.div
-                className="flex flex-col items-center gap-3"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: [0, 1, 1, 0], scale: [0.8, 1, 1, 1.05] }}
-                transition={{ duration: 1.05, times: [0, 0.35, 0.6, 1], delay: p.delay }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/logo.jpg"
-                  alt=""
-                  className="h-20 w-20 rounded-full object-cover shadow-2xl"
-                />
-                <p className="text-[11px] font-black uppercase tracking-[0.4em] text-gold">
-                  The Bite Tale
-                </p>
-              </motion.div>
-            )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.jpg"
+              alt=""
+              className="h-20 w-20 rounded-full object-cover shadow-2xl shadow-gold/20 ring-2 ring-gold/60"
+            />
+            <p className="font-display text-[16vw] font-black leading-none tracking-tight text-transparent sm:text-[9rem]" style={{ WebkitTextStroke: "2px rgba(233,163,25,0.55)" }}>
+              KHAO
+            </p>
+            <p className="text-[11px] font-black uppercase tracking-[0.45em] text-gold">
+              Pet pujo loading
+            </p>
           </motion.div>
-        ))}
+          <span className="absolute left-0 top-0 h-1.5 w-full bg-gradient-to-r from-chili via-gold to-gold" />
+        </motion.div>
       </div>
       <motion.div
         key={`page-${pathname}`}
-        initial={{ opacity: 0, y: 30, scale: 0.985, filter: "blur(6px)" }}
-        animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-        transition={{ duration: 0.45, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ opacity: 0, y: 44, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.45, delay: 0.65, ease: [0.22, 1, 0.36, 1] }}
       >
         {children}
       </motion.div>

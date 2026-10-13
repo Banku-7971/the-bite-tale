@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Bike, Minus, Plus, Trash2, X } from "lucide-react";
+import { ArrowRight, Bike, Minus, Plus, Shuffle, Trash2, X } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { formatINR, type MenuItem } from "@/lib/dishes";
 import { VegMark } from "./DishCard";
@@ -12,11 +12,13 @@ const FREE_DELIVERY_AT = 499;
 const DELIVERY_FEE = 29;
 
 export default function CartDrawer({ menu, quote }: { menu: MenuItem[]; quote: string }) {
-  const { lines, isOpen, closeCart, setQty, remove, count } = useCart();
+  const { lines, isOpen, closeCart, setQty, remove, add } = useCart();
   const byId = new Map(menu.map((m) => [m.id, m]));
   const detailed = lines
     .map((l) => ({ ...l, item: byId.get(l.id) }))
     .filter((l) => l.item);
+  // Count only dishes that still exist (stale saved IDs are ignored).
+  const visibleCount = detailed.reduce((n, l) => n + l.qty, 0);
   const total = detailed.reduce(
     (n, l) => n + l.item!.price_inr * l.qty,
     0
@@ -45,11 +47,11 @@ export default function CartDrawer({ menu, quote }: { menu: MenuItem[]; quote: s
                 <h2 className="font-display text-xl font-black">
                   Your Thali{" "}
                   <span className="rounded-full bg-gold px-2.5 py-0.5 align-middle text-sm text-night">
-                    {count}
+                    {visibleCount}
                   </span>
                 </h2>
                 <p className="mt-0.5 text-xs text-sand/55">
-                  {count === 0 ? "ekhono khali — fix that below" : "pet pujo loading…"}
+                  {visibleCount === 0 ? "ekhono khali — fix that below" : "pet pujo loading…"}
                 </p>
               </div>
               <button
@@ -63,14 +65,37 @@ export default function CartDrawer({ menu, quote }: { menu: MenuItem[]; quote: s
 
             <div className="nice-scroll flex-1 overflow-y-auto p-4">
               {detailed.length === 0 ? (
-                <div className="flex h-full flex-col items-center justify-center gap-3 overflow-y-auto px-6 py-8 text-center">
-                  <p className="speech-bubble rounded-full bg-night px-4 py-1.5 text-sm font-bold text-gold shadow-xl">
+                <div className="relative flex h-full flex-col items-center justify-center gap-2.5 overflow-y-auto px-6 py-6 text-center">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-1/2 top-24 h-72 w-72 -translate-x-1/2 rounded-full blur-[90px]"
+                    style={{ background: "radial-gradient(circle, rgba(233,163,25,0.20), transparent 65%)" }}
+                  />
+                  {["✦", "✧", "✦"].map((s, i) => (
+                    <span
+                      key={i}
+                      aria-hidden="true"
+                      className="cart-sparkle absolute text-gold/70"
+                      style={{
+                        left: `${[12, 82, 70][i]}%`,
+                        top: `${[18, 26, 62][i]}%`,
+                        fontSize: [14, 11, 16][i],
+                        animationDelay: `${i * 0.9}s`,
+                      }}
+                    >
+                      {s}
+                    </span>
+                  ))}
+                  <p className="speech-bubble bubble-bounce rounded-full bg-night px-4 py-1.5 text-sm font-bold text-gold shadow-xl">
                     ekhono khali?
                   </p>
-                  <div className="thali-art mt-1" aria-hidden="true">
-                    <span className="thali-diya" />
+                  <div className="relative mt-1" aria-hidden="true">
+                    <div className="thali-art thali-float">
+                      <span className="thali-diya" />
+                    </div>
+                    <span className="steam"><i /><i /><i /></span>
                   </div>
-                  <p className="font-display text-3xl font-black leading-tight">
+                  <p className="font-display mt-1 text-[1.7rem] font-black leading-tight">
                     Adda plans tonight?
                     <br />
                     Bring food.
@@ -81,10 +106,20 @@ export default function CartDrawer({ menu, quote }: { menu: MenuItem[]; quote: s
                   <Link
                     href="/shop"
                     onClick={closeCart}
-                    className="mt-1 flex items-center gap-2 rounded-full bg-gold px-7 py-3 text-sm font-bold uppercase tracking-wider text-night shadow-xl shadow-gold/25 transition hover:bg-cream"
+                    className="mt-1 flex items-center gap-2 rounded-full bg-gold px-7 py-3 text-sm font-black uppercase tracking-wider text-night shadow-xl shadow-gold/25 transition hover:scale-[1.03] hover:bg-cream active:scale-95"
                   >
-                    Order for adda <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
+                    Order for adda <ArrowRight className="h-4 w-4" strokeWidth={3} />
                   </Link>
+                  <button
+                    onClick={() => {
+                      const pool = menu.filter((m) => m.is_available);
+                      if (pool.length === 0) return;
+                      add(pool[Math.floor(Math.random() * pool.length)].id, 1);
+                    }}
+                    className="flex items-center gap-1.5 rounded-full border border-dashed border-gold/50 px-5 py-2 text-xs font-bold text-gold transition hover:bg-gold/10 active:scale-95"
+                  >
+                    <Shuffle className="h-3.5 w-3.5" /> Surprise me — pick for me
+                  </button>
                   <div className="mt-3 flex w-full items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-sand/40">
                     <span className="h-px flex-1 bg-white/10" />
                     Or start with
@@ -237,7 +272,7 @@ export default function CartDrawer({ menu, quote }: { menu: MenuItem[]; quote: s
                 })()}
                 <div className="mb-1 flex items-center justify-between text-sm">
                   <span className="text-sand/70">
-                    Subtotal · {count} item{count === 1 ? "" : "s"}
+                    Subtotal · {visibleCount} item{visibleCount === 1 ? "" : "s"}
                   </span>
                   <span className="font-display text-2xl font-black text-gold">
                     {formatINR(total)}

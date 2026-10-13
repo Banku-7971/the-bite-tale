@@ -46,12 +46,14 @@ export default function CheckoutClient({ menu }: { menu: MenuItem[] }) {
       return;
     }
     startTransition(async () => {
+      // Only dishes that still exist (ignores stale saved IDs).
+      const valid = detailed.map((l) => ({ id: l.id, qty: l.qty }));
       const res = await placeOrder({
         ...form,
         agreed,
         website,
         renderedAt,
-        lines: lines.map((l) => ({ id: l.id, qty: l.qty })),
+        lines: valid,
       });
       if (!res.ok) {
         setError(res.error);

@@ -38,7 +38,7 @@ export default function SiteShell({
         </Suspense>
       </main>
       <Footer year={year} />
-      <CartDrawer menu={menu} quote={festival.quote} />
+      <CartDrawer menu={menu} festival={festival} />
     </CartProvider>
   );
 }

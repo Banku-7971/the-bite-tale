@@ -77,27 +77,40 @@ const PUJA_POOL = [
   "Dhaak bajche, pet dakche — order kore fel.",
   "Pandal-hopping fuel: ekta roll, ekta hashi.",
   "Ebar Pujoy pet-pujo first, diet pore.",
+  "Bhog khabe? Age cart bhoro.",
+  "Dhunuchi nacher age pet-pujo.",
+  "Pandal line-e khide? Amader daak dao.",
 ];
 const DIWALI_POOL = [
   "Mithai chara Deepavali? Impossible.",
   "Diya jaliye, cart bhore fel.",
   "Ebar Diwali te pet-pujo first.",
+  "Pataka kom, pakora beshi.",
+  "Shubho Deepavali — order e aloi alo.",
 ];
 const HOLI_POOL = [
   "Rong laguk, khabar o laguk.",
   "Bura na mano — khali thali mano na.",
+  "Rong khela sheshe khide — amra achhi.",
+  "Abeer makho, roll khao.",
 ];
 const POhela_POOL = [
   "Notun bochore khali thali? Cholbe na.",
   "Haalkhatar age pet-khata.",
+  "Panta-ilish pore, age roll.",
+  "Boishakhi khide? Solved.",
 ];
 const XMAS_POOL = [
   "Santa checks his list twice. Your cart? Zero times.",
   "Fruitcake can wait. Rolls cannot.",
+  "Cake katbe? Age pet pujo.",
+  "Santa-r jhola khali, tomar cart khali?",
 ];
 const NEWYEAR_POOL = [
   "New year, same khide.",
   "Resolution #1: never an empty thali.",
+  "Notun bochorer prothom order?",
+  "Calendar bodleche, khide bodlayni.",
 ];
 
 const DEFAULT_QUOTES = [
@@ -106,6 +119,10 @@ const DEFAULT_QUOTES = [
   "Hungry? That is the easy part.",
   "Your thali is a blank page. Fill it deliciously.",
   "Good food takes minutes. Great decisions take seconds.",
+  "Khali cart, bhora mon — cholbe na.",
+  "Scroll kom, order beshi.",
+  "Pet khali, mon kharap — fix it.",
+  "Khide lagle lojja kiser?",
 ];
 
 // ── Per-year tables. Puja = exact days + range ends; anything inside the

@@ -6,9 +6,10 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Bike, Minus, Plus, Shuffle, Trash2, X } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { formatINR, type MenuItem } from "@/lib/dishes";
+import type { FestivalState } from "@/lib/festivals";
 import { VegMark } from "./DishCard";
 
-const CART_EMOJIS = ["🍗", "🍕", "🍔", "🌮", "🍜", "🍛", "🥘", "🍰", "🍩", "🍪", "🥟", "🍚", "🍲", "🍟", "🌯", "🧁"];
+const CART_EMOJIS = ["🍗", "🍕", "🍔", "🌮", "🍜", "🍛", "🥘", "🍰", "🍩", "🍪", "🥟", "🍚", "🍲", "🍟", "🌯", "🧁", "🥞", "🥐", "🍞", "🍦", "🧋", "🍵", "🍯", "🍤", "🥠", "🍢", "🍡", "🍨"];
 
 // Tons of floating food emojis — positions derive from the index so the
 // server render and hydration match exactly (no Math.random).
@@ -49,7 +50,8 @@ function CartEmojiField() {
 const FREE_DELIVERY_AT = 499;
 const DELIVERY_FEE = 29;
 
-export default function CartDrawer({ menu, quote }: { menu: MenuItem[]; quote: string }) {
+export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festival: FestivalState }) {
+  const { quote } = festival;
   const { lines, isOpen, closeCart, setQty, remove, add } = useCart();
   const byId = new Map(menu.map((m) => [m.id, m]));
   const detailed = lines
@@ -132,9 +134,23 @@ export default function CartDrawer({ menu, quote }: { menu: MenuItem[]; quote: s
                     😋
                   </p>
                   <p className="font-display mt-1 text-[1.7rem] font-black leading-tight">
-                    Adda plans tonight?
-                    <br />
-                    Bring food.
+                    {festival.greeting ? (
+                      <>
+                        {festival.greeting}
+                        {festival.dayName && (
+                          <>
+                            <br />
+                            <span className="text-gold">{festival.dayName}</span>
+                          </>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        Adda plans tonight?
+                        <br />
+                        Bring food.
+                      </>
+                    )}
                   </p>
                   <p className="max-w-60 text-sm italic leading-relaxed text-gold/90">
                     “{quote}”

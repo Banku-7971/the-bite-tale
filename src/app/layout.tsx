@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   title: "The Bite Tale — Kolkata Cloud Kitchen",
   description:
     "Rolls, desi-Chinese, kebabs & sondesh desserts, cooked fresh in Salt Lake and delivered across Kolkata.",
+  icons: { icon: "/logo.jpg" },
 };
 
 // Bare shell only — site chrome lives in (site)/layout, admin chrome in admin/.

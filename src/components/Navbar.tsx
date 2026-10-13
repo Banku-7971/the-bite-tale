@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
-import { Flame, ShoppingBag } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import AccountButton from "./AccountButton";
 
@@ -67,8 +68,8 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 border-b border-white/10 bg-night/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-gold to-chili shadow-lg shadow-chili/30">
-            <Flame className="h-5 w-5 text-night" strokeWidth={2.5} />
+          <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full shadow-lg shadow-gold/20 ring-2 ring-gold/60">
+            <Image src="/logo.jpg" alt="The Bite Tale logo" fill sizes="40px" className="object-cover" />
           </span>
           <span className="leading-tight">
             <span className="font-display block text-lg font-semibold tracking-tight">

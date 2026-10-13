@@ -1,8 +1,8 @@
 import Link from "next/link";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import {
   BarChart3,
-  Flame,
   LogOut,
   ReceiptText,
   UtensilsCrossed,
@@ -38,8 +38,8 @@ export default async function AdminLayout({
       <header className="border-b border-white/10 bg-coal/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3 sm:px-6">
           <span className="mr-2 flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-gold to-chili">
-              <Flame className="h-4 w-4 text-night" strokeWidth={2.5} />
+            <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full ring-2 ring-gold/60">
+              <Image src="/logo.jpg" alt="The Bite Tale logo" fill sizes="32px" className="object-cover" />
             </span>
             <span className="font-display font-bold">Admin</span>
           </span>

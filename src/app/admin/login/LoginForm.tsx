@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { Flame, Loader2, Lock } from "lucide-react";
+import Image from "next/image";
+import { Loader2, Lock } from "lucide-react";
 import { signIn } from "./actions";
 
 export default function LoginForm() {
@@ -12,8 +13,8 @@ export default function LoginForm() {
       action={action}
       className="w-full max-w-sm rounded-3xl border border-white/10 bg-card p-8 shadow-2xl"
     >
-      <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-gold to-chili">
-        <Flame className="h-6 w-6 text-night" strokeWidth={2.5} />
+      <span className="relative mx-auto block h-16 w-16 overflow-hidden rounded-full shadow-xl shadow-gold/20 ring-2 ring-gold/60">
+        <Image src="/logo.jpg" alt="The Bite Tale logo" fill sizes="64px" className="object-cover" />
       </span>
       <h1 className="font-display mt-4 text-center text-2xl font-bold">
         Kitchen Admin

@@ -1,5 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Clock, Flame, MapPin, Phone } from "lucide-react";
+import { Clock, MapPin, Phone } from "lucide-react";
 
 export default function Footer({ year }: { year: number }) {
   return (
@@ -7,8 +8,8 @@ export default function Footer({ year }: { year: number }) {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:grid-cols-3 sm:px-6">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-gold to-chili">
-              <Flame className="h-5 w-5 text-night" strokeWidth={2.5} />
+            <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full ring-2 ring-gold/60">
+              <Image src="/logo.jpg" alt="The Bite Tale logo" fill sizes="36px" className="object-cover" />
             </span>
             <span className="font-display text-lg font-semibold">
               The Bite Tale

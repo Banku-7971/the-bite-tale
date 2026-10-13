@@ -4,61 +4,57 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
-export type AuthState = { error: string | null; info: string | null };
+export type OtpResult = { ok: boolean; error?: string };
 
-function safeNext(v: FormDataEntryValue | null): string {
-  const s = String(v ?? "");
-  return s.startsWith("/") && !s.startsWith("//") ? s.slice(0, 200) : "/";
+function safeNext(next: string): string {
+  return next.startsWith("/") && !next.startsWith("//") ? next.slice(0, 200) : "/";
 }
 
 function validEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-export async function signInCustomer(
-  _prev: AuthState,
-  formData: FormData
-): Promise<AuthState> {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase().slice(0, 120);
-  const password = String(formData.get("password") ?? "");
-  const next = safeNext(formData.get("next"));
-
-  if (!validEmail(email) || password.length < 1)
-    return { error: "Invalid email or password.", info: null };
+// Step 1: email a 6-digit code (creates the account on first use).
+export async function sendOtp(email: string): Promise<OtpResult> {
+  const clean = email.trim().toLowerCase().slice(0, 120);
+  if (!validEmail(clean)) return { ok: false, error: "Enter a valid email." };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: "Invalid email or password.", info: null };
-
-  revalidatePath("/", "layout");
-  redirect(next);
+  const { error } = await supabase.auth.signInWithOtp({
+    email: clean,
+    options: { shouldCreateUser: true },
+  });
+  if (error) {
+    if (/rate limit/i.test(error.message))
+      return { ok: false, error: "Too many codes sent. Wait a minute and retry." };
+    return { ok: false, error: "Could not send code. Try again." };
+  }
+  return { ok: true };
 }
 
-export async function signUpCustomer(
-  _prev: AuthState,
-  formData: FormData
-): Promise<AuthState> {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase().slice(0, 120);
-  const password = String(formData.get("password") ?? "");
-  const next = safeNext(formData.get("next"));
-
-  if (!validEmail(email)) return { error: "Enter a valid email.", info: null };
-  if (password.length < 8)
-    return { error: "Password must be at least 8 characters.", info: null };
+// Step 2: verify the code and sign in.
+export async function verifyOtp(
+  email: string,
+  code: string,
+  next: string
+): Promise<OtpResult> {
+  const clean = email.trim().toLowerCase().slice(0, 120);
+  const token = code.replace(/\D/g, "").slice(0, 6);
+  if (!validEmail(clean)) return { ok: false, error: "Enter a valid email." };
+  if (token.length !== 6) return { ok: false, error: "Enter the 6-digit code." };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({ email, password });
-  if (error) return { error: "Could not create account. Try again.", info: null };
-
-  // If email confirmation is on, there is no session yet — tell them to check inbox.
-  if (!data.session)
-    return {
-      error: null,
-      info: "Account created! Check your email to confirm, then sign in.",
-    };
+  const { error } = await supabase.auth.verifyOtp({
+    email: clean,
+    token,
+    type: "email",
+  });
+  if (error) {
+    return { ok: false, error: "Wrong or expired code. Request a fresh one." };
+  }
 
   revalidatePath("/", "layout");
-  redirect(next);
+  redirect(safeNext(next));
 }
 
 export async function signOut() {

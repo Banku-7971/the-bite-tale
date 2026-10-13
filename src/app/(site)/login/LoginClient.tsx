@@ -41,7 +41,7 @@ export default function LoginClient() {
     setError(null);
     startTransition(async () => {
       const res = await signInCustomer(email, password, next);
-      if (!res.ok) setError(res.error ?? "Sign in failed.");
+      if (!res.ok) setError(res.error ?? "Log in failed.");
     });
   }
 
@@ -55,8 +55,14 @@ export default function LoginClient() {
     const purpose = otpFor?.purpose ?? mode === "reset" ? "reset" : "up";
     const pw = otpFor?.password ?? password;
     startTransition(async () => {
-      const res = await requestOtp(email);
+      const res = await requestOtp(email, purpose as "up" | "reset");
       if (!res.ok) {
+        if (res.exists) {
+          // Already registered — drop them on the Log in tab with email kept.
+          switchMode("in");
+          setError("This email already has an account — log in below.");
+          return;
+        }
         setError(res.error ?? "Could not send code.");
         return;
       }
@@ -101,7 +107,7 @@ export default function LoginClient() {
         {otpFor
           ? `6-digit code sent to ${otpFor.email}`
           : mode === "in"
-            ? "Sign in with your email and password."
+            ? "Log in with your email and password."
             : mode === "up"
               ? "Set a password — we verify your email with a code."
               : "We verify it is you with a code, then you set a new password."}
@@ -200,7 +206,7 @@ export default function LoginClient() {
               className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-bold text-night shadow-lg shadow-gold/25 transition hover:bg-cream disabled:opacity-60"
             >
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
-              {pending ? "One sec…" : "Sign in"}
+              {pending ? "One sec…" : "Log in"}
             </button>
           </form>
           <div className="mt-4 flex items-center justify-between text-sm">
@@ -286,7 +292,7 @@ export default function LoginClient() {
               onClick={() => switchMode("in")}
               className="font-semibold text-sand/60 transition hover:text-gold"
             >
-              ← Back to sign in
+              ← Back to log in
             </button>
           </div>
         </>

@@ -47,21 +47,48 @@ export async function signInCustomer(
 }
 
 // Step 1 (signup & reset): email a 6-digit code.
-export async function requestOtp(email: string): Promise<OtpResult> {
+// Signup: refuses + flags `exists` when the email already has an account.
+// Reset: refuses + flags `missing` when nothing exists to reset.
+export async function requestOtp(
+  email: string,
+  mode: "up" | "reset"
+): Promise<OtpResult & { exists?: boolean; missing?: boolean }> {
   const clean = cleanEmail(email);
   if (!validEmail(clean)) return { ok: false, error: "Enter a valid email." };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithOtp({
-    email: clean,
-    options: { shouldCreateUser: true },
-  });
-  if (error) {
-    if (/rate limit/i.test(error.message))
+  const send = (create: boolean) =>
+    supabase.auth.signInWithOtp({
+      email: clean,
+      options: { shouldCreateUser: create },
+    });
+
+  if (mode === "up") {
+    // Probe without creating: success means the account already exists.
+    const probe = await send(false);
+    if (!probe.error) return { ok: false, exists: true };
+    if (/rate limit/i.test(probe.error.message))
       return { ok: false, error: "Too many codes sent. Wait a minute and retry." };
-    return { ok: false, error: "Could not send code. Try again." };
+    // New address — send for real.
+    const { error } = await send(true);
+    if (error) {
+      if (/rate limit/i.test(error.message))
+        return { ok: false, error: "Too many codes sent. Wait a minute and retry." };
+      return { ok: false, error: "Could not send code. Try again." };
+    }
+    return { ok: true };
   }
-  return { ok: true };
+
+  // Reset: only existing accounts may receive a code (never create here).
+  const { error } = await send(false);
+  if (!error) return { ok: true };
+  if (/rate limit/i.test(error.message))
+    return { ok: false, error: "Too many codes sent. Wait a minute and retry." };
+  return {
+    ok: false,
+    missing: true,
+    error: "No account found with this email. Check it or sign up first.",
+  };
 }
 
 // Step 2 (signup & reset): verify the code, then set the password.

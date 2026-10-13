@@ -24,7 +24,9 @@ export type FestivalId =
   | "holi"
   | "pohela"
   | "christmas"
-  | "newyear";
+  | "newyear"
+  | "saraswati"
+  | "national";
 
 export type FestivalState = {
   id: FestivalId | null;
@@ -111,6 +113,16 @@ const NEWYEAR_POOL = [
   "Resolution #1: never an empty thali.",
   "Notun bochorer prothom order?",
   "Calendar bodleche, khide bodlayni.",
+];
+const SARASWATI_POOL = [
+  "Shubho Saraswati Puja — bidya + pet-pujo, perfect balance.",
+  "Holud saree, kul-er achar, ar ekta roll.",
+  "Maa Saraswati ke pronam, pet ke khabar.",
+];
+const NATIONAL_POOL = [
+  "Swadhin pet-pujo — order like you mean it.",
+  "Desh ka tyohaar, pet ka uphaar.",
+  "Tricolour in the sky, tadka in the thali.",
 ];
 
 const DEFAULT_QUOTES = [
@@ -285,6 +297,16 @@ const POHELA: Record<string, DayInfo> = {
   "04-16": { day: "Noboborsho", quote: Q.noboborshoWeek },
 };
 
+// Saraswati Puja (Vasant Panchami) — verified per year:
+// 2026 Jan 23; 2027 Feb 11; 2028 Jan 31; 2029 Jan 19; 2030 Feb 7.
+const SARASWATI_YEARS: Record<string, string> = {
+  "2026": "01-23",
+  "2027": "02-11",
+  "2028": "01-31",
+  "2029": "01-19",
+  "2030": "02-07",
+};
+
 /** YYYY-MM-DD + MM-DD + day-of-year in Asia/Kolkata (deterministic, SSR-safe). */
 export function kolkataParts(now: Date): {
   key: string;
@@ -346,6 +368,34 @@ export function getFestivalState(now: Date): FestivalState {
       dayName: pohela.day,
       quote: pohela.day === "Pohela Boishakh" ? Q.noboborsho : spin(POhela_POOL),
       fx: "glow",
+    };
+
+  // Saraswati Puja (single day, per-year table).
+  if (SARASWATI_YEARS[year] === mmdd)
+    return {
+      id: "saraswati",
+      greeting: "Shubho Saraswati Puja",
+      dayName: "Vasant Panchami",
+      quote: spin(SARASWATI_POOL),
+      fx: "glow",
+    };
+
+  // National days (fixed Gregorian dates, every year).
+  if (mmdd === "08-15")
+    return {
+      id: "national",
+      greeting: "Happy Independence Day",
+      dayName: "15 August",
+      quote: spin(NATIONAL_POOL),
+      fx: "sparks",
+    };
+  if (mmdd === "01-26")
+    return {
+      id: "national",
+      greeting: "Happy Republic Day",
+      dayName: "26 January",
+      quote: spin(NATIONAL_POOL),
+      fx: "sparks",
     };
 
   // Lunar tables (per-year).

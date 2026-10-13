@@ -149,6 +149,17 @@ body[data-festival="newyear"] {
   --color-card: #191938;
   --color-gold: #ffd23f;
 }
+body[data-festival="saraswati"] {
+  --color-night: #1d130a;
+  --color-coal: #2a1c0d;
+  --color-card: #352313;
+  --color-gold: #f5b301;
+}
+body[data-festival="national"] {
+  --color-night: #0e1420;
+  --color-coal: #151d2e;
+  --color-card: #1c2740;
+}
 
 /* festival announcement strip */
 .festival-banner {
@@ -175,6 +186,12 @@ body[data-festival="newyear"] {
 }
 .festival-banner[data-f="newyear"] {
   background: linear-gradient(90deg, #1b1b3a, #4a3a0a, #1b1b3a);
+}
+.festival-banner[data-f="saraswati"] {
+  background: linear-gradient(90deg, #6b2d0c, #a16207, #6b2d0c);
+}
+.festival-banner[data-f="national"] {
+  background: linear-gradient(90deg, #b45309, #5b5b1e 50%, #15803d);
 }
 @keyframes banner-slide {
   from { background-position: 0% 0; }

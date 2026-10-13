@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   CheckCircle2,
@@ -26,7 +26,24 @@ export default function LoginClient() {
 
   const [mode, setMode] = useState<Mode>("in");
   // Password-reset landing: the email link drops tokens in the URL hash.
-  const [recovery, setRecovery] = useState<null | { access_token: string; refresh_token: string }>(null);
+  // Parsed once via lazy init (no effect needed).
+  const [recovery, setRecovery] = useState<{
+    access_token: string;
+    refresh_token: string;
+  } | null>(() => {
+    if (typeof window === "undefined") return null;
+    const hash = new URLSearchParams(window.location.hash.slice(1));
+    if (
+      hash.get("type") !== "recovery" ||
+      !hash.get("access_token") ||
+      !hash.get("refresh_token")
+    )
+      return null;
+    return {
+      access_token: hash.get("access_token")!,
+      refresh_token: hash.get("refresh_token")!,
+    };
+  });
   const [newPw, setNewPw] = useState("");
   const [doneMsg, setDoneMsg] = useState<string | null>(
     justConfirmed ? "Email confirmed! Sign in below." : null
@@ -37,18 +54,6 @@ export default function LoginClient() {
   const [rsState, rsAction, rsPending] = useActionState(sendPasswordReset, { error: null, info: null });
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
-
-  useEffect(() => {
-    const hash = new URLSearchParams(window.location.hash.slice(1));
-    if (hash.get("type") === "recovery" && hash.get("access_token") && hash.get("refresh_token")) {
-      setRecovery({
-        access_token: hash.get("access_token")!,
-        refresh_token: hash.get("refresh_token")!,
-      });
-      setMode("in");
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   async function saveNewPassword(e: React.FormEvent) {
     e.preventDefault();

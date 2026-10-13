@@ -2,13 +2,22 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
-import { Flame, Loader2, MailCheck, Send } from "lucide-react";
-import { sendOtp, verifyOtp } from "./actions";
+import { Flame, KeyRound, Loader2, LogIn, Send, UserPlus } from "lucide-react";
+import {
+  requestOtp,
+  signInCustomer,
+  verifyOtpAndSetPassword,
+} from "./actions";
+
+type Mode = "in" | "up" | "reset";
 
 export default function LoginClient() {
   const next = useSearchParams().get("next") ?? "/";
-  const [step, setStep] = useState<"email" | "code">("email");
+  const [mode, setMode] = useState<Mode>("in");
+  // otpStep: null = collecting email/password, set = code screen.
+  const [otpFor, setOtpFor] = useState<null | { email: string; password: string; purpose: "up" | "reset" }>(null);
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
@@ -20,27 +29,54 @@ export default function LoginClient() {
     return () => clearTimeout(t);
   }, [cooldown]);
 
-  function send(e?: React.FormEvent) {
-    e?.preventDefault();
+  function switchMode(m: Mode) {
+    setMode(m);
+    setOtpFor(null);
+    setCode("");
+    setError(null);
+  }
+
+  function signIn(e: React.FormEvent) {
+    e.preventDefault();
     setError(null);
     startTransition(async () => {
-      const res = await sendOtp(email);
+      const res = await signInCustomer(email, password, next);
+      if (!res.ok) setError(res.error ?? "Sign in failed.");
+    });
+  }
+
+  function sendCode(e?: React.FormEvent) {
+    e?.preventDefault();
+    setError(null);
+    if (otpFor?.purpose === "up" && password.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
+    const purpose = otpFor?.purpose ?? mode === "reset" ? "reset" : "up";
+    const pw = otpFor?.password ?? password;
+    startTransition(async () => {
+      const res = await requestOtp(email);
       if (!res.ok) {
         setError(res.error ?? "Could not send code.");
         return;
       }
-      setStep("code");
+      setOtpFor({ email, password: pw, purpose: purpose as "up" | "reset" });
       setCooldown(30);
     });
   }
 
   function verify(e: React.FormEvent) {
     e.preventDefault();
+    if (!otpFor) return;
     setError(null);
     startTransition(async () => {
-      const res = await verifyOtp(email, code, next);
+      const res = await verifyOtpAndSetPassword(
+        otpFor.email,
+        otpFor.password,
+        code,
+        next
+      );
       if (!res.ok) setError(res.error ?? "Verification failed.");
-      // On success the server redirects — no client work needed.
     });
   }
 
@@ -53,44 +89,25 @@ export default function LoginClient() {
         <Flame className="h-6 w-6 text-night" strokeWidth={2.5} />
       </span>
       <h1 className="font-display mt-4 text-center text-2xl font-bold">
-        {step === "email" ? "Log in with OTP" : "Enter your code"}
+        {otpFor
+          ? "Enter your code"
+          : mode === "in"
+            ? "Welcome back"
+            : mode === "up"
+              ? "Join the adda"
+              : "Reset password"}
       </h1>
       <p className="mt-1 text-center text-sm text-sand/60">
-        {step === "email"
-          ? "New here or returning — one code does it all, no passwords."
-          : `6-digit code sent to ${email}`}
+        {otpFor
+          ? `6-digit code sent to ${otpFor.email}`
+          : mode === "in"
+            ? "Sign in with your email and password."
+            : mode === "up"
+              ? "Set a password — we verify your email with a code."
+              : "We verify it is you with a code, then you set a new password."}
       </p>
 
-      {step === "email" ? (
-        <form onSubmit={send} className="mt-5">
-          <label className="block text-xs font-bold uppercase tracking-wider text-sand/60">
-            Email
-            <input
-              type="email"
-              required
-              maxLength={120}
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className={inputCls}
-            />
-          </label>
-          {error && (
-            <p className="mt-4 rounded-xl border border-chili/50 bg-chili/10 px-4 py-3 text-sm text-chili">
-              {error}
-            </p>
-          )}
-          <button
-            type="submit"
-            disabled={pending}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-bold text-night shadow-lg shadow-gold/25 transition hover:bg-cream disabled:opacity-60"
-          >
-            {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-            {pending ? "Sending…" : "Send OTP"}
-          </button>
-        </form>
-      ) : (
+      {otpFor ? (
         <form onSubmit={verify} className="mt-5">
           <label className="block text-xs font-bold uppercase tracking-wider text-sand/60">
             6-digit code
@@ -115,31 +132,164 @@ export default function LoginClient() {
             disabled={pending}
             className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-bold text-night shadow-lg shadow-gold/25 transition hover:bg-cream disabled:opacity-60"
           >
-            {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <MailCheck className="h-4 w-4" />}
-            {pending ? "Verifying…" : "Verify & enter"}
+            {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
+            {pending
+              ? "Verifying…"
+              : otpFor.purpose === "up"
+                ? "Verify & create account"
+                : "Verify & set password"}
           </button>
           <div className="mt-4 flex items-center justify-between text-sm">
             <button
               type="button"
               onClick={() => {
-                setStep("email");
+                setOtpFor(null);
                 setCode("");
                 setError(null);
               }}
               className="font-semibold text-sand/60 transition hover:text-cream"
             >
-              ← Wrong email?
+              ← Back
             </button>
             <button
               type="button"
               disabled={pending || cooldown > 0}
-              onClick={() => send()}
+              onClick={() => sendCode()}
               className="font-bold text-gold transition hover:underline disabled:opacity-50"
             >
               {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend code"}
             </button>
           </div>
         </form>
+      ) : mode === "in" ? (
+        <>
+          <form onSubmit={signIn} className="mt-5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-sand/60">
+              Email
+              <input
+                type="email"
+                required
+                maxLength={120}
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className={inputCls}
+              />
+            </label>
+            <label className="mt-4 block text-xs font-bold uppercase tracking-wider text-sand/60">
+              Password
+              <input
+                type="password"
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className={inputCls}
+              />
+            </label>
+            {error && (
+              <p className="mt-4 rounded-xl border border-chili/50 bg-chili/10 px-4 py-3 text-sm text-chili">
+                {error}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={pending}
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-bold text-night shadow-lg shadow-gold/25 transition hover:bg-cream disabled:opacity-60"
+            >
+              {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
+              {pending ? "One sec…" : "Sign in"}
+            </button>
+          </form>
+          <div className="mt-4 flex items-center justify-between text-sm">
+            <button
+              type="button"
+              onClick={() => switchMode("up")}
+              className="font-semibold text-sand/60 transition hover:text-gold"
+            >
+              New here? Sign up
+            </button>
+            <button
+              type="button"
+              onClick={() => switchMode("reset")}
+              className="font-semibold text-sand/60 transition hover:text-gold"
+            >
+              Forgot password?
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <form onSubmit={sendCode} className="mt-5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-sand/60">
+              Email
+              <input
+                type="email"
+                required
+                maxLength={120}
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className={inputCls}
+              />
+            </label>
+            {mode === "up" && (
+              <label className="mt-4 block text-xs font-bold uppercase tracking-wider text-sand/60">
+                Choose a password (min 8 characters)
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className={inputCls}
+                />
+              </label>
+            )}
+            {mode === "reset" && (
+              <label className="mt-4 block text-xs font-bold uppercase tracking-wider text-sand/60">
+                New password (min 8 characters)
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className={inputCls}
+                />
+              </label>
+            )}
+            {error && (
+              <p className="mt-4 rounded-xl border border-chili/50 bg-chili/10 px-4 py-3 text-sm text-chili">
+                {error}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={pending}
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-bold text-night shadow-lg shadow-gold/25 transition hover:bg-cream disabled:opacity-60"
+            >
+              {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "up" ? <UserPlus className="h-4 w-4" /> : <Send className="h-4 w-4" />}
+              {pending ? "Sending…" : "Send OTP"}
+            </button>
+          </form>
+          <div className="mt-4 text-center text-sm">
+            <button
+              type="button"
+              onClick={() => switchMode("in")}
+              className="font-semibold text-sand/60 transition hover:text-gold"
+            >
+              ← Back to sign in
+            </button>
+          </div>
+        </>
       )}
     </div>
   );

@@ -102,7 +102,138 @@ body {
   border-radius: 99px;
 }
 
-/* route transition: gold progress sweep */
+/* ── Festival themes (set via body[data-festival]) ── */
+body[data-festival="puja"] {
+  --color-night: #200d0c;
+  --color-coal: #2c130f;
+  --color-card: #371915;
+}
+body[data-festival="diwali"] {
+  --color-night: #0d0b26;
+  --color-coal: #17123a;
+  --color-card: #1f1849;
+  --color-gold: #ffc733;
+}
+body[data-festival="holi"] {
+  --color-gold: #ffb020;
+  --color-chili: #e63e8a;
+}
+body[data-festival="pohela"] {
+  --color-night: #170e0c;
+  --color-coal: #241110;
+  --color-card: #2f1512;
+  --color-chili: #d2342c;
+}
+body[data-festival="christmas"] {
+  --color-night: #0b1a12;
+  --color-coal: #10241a;
+  --color-card: #153322;
+  --color-leaf: #6fbf4a;
+}
+body[data-festival="newyear"] {
+  --color-night: #0a0a1e;
+  --color-coal: #12122b;
+  --color-card: #191938;
+  --color-gold: #ffd23f;
+}
+
+/* festival announcement strip */
+.festival-banner {
+  position: relative;
+  z-index: 50;
+  overflow: hidden;
+}
+.festival-banner[data-f="puja"] {
+  background: linear-gradient(90deg, #7a1010, #b3540a, #7a1010);
+}
+.festival-banner[data-f="diwali"] {
+  background: linear-gradient(90deg, #2a1a5e, #6b3fa0, #2a1a5e);
+}
+.festival-banner[data-f="holi"] {
+  background: linear-gradient(90deg, #c2255c, #e67700, #2b8a3e, #1971c2, #c2255c);
+  background-size: 200% 100%;
+  animation: banner-slide 18s linear infinite;
+}
+.festival-banner[data-f="pohela"] {
+  background: linear-gradient(90deg, #8f1d1d, #c62828, #8f1d1d);
+}
+.festival-banner[data-f="christmas"] {
+  background: linear-gradient(90deg, #0e3b22, #1c6b3a, #0e3b22);
+}
+.festival-banner[data-f="newyear"] {
+  background: linear-gradient(90deg, #1b1b3a, #4a3a0a, #1b1b3a);
+}
+@keyframes banner-slide {
+  from { background-position: 0% 0; }
+  to { background-position: 200% 0; }
+}
+
+/* ── Festival particle effects (deterministic, SSR-safe) ── */
+.fx-field {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.fx-field span {
+  position: absolute;
+  top: -5vh;
+  display: block;
+}
+.fx-petals span {
+  background: var(--fx-a, #fff7f0);
+  border-radius: 70% 30% 60% 40%;
+  animation: fx-fall linear infinite;
+}
+.fx-petals span:nth-child(3n) {
+  background: var(--fx-b, #e8862e);
+}
+.fx-sparks span,
+.fx-snow span {
+  border-radius: 999px;
+  background: var(--fx-a, #ffd23f);
+  box-shadow: 0 0 8px 2px var(--fx-a, #ffd23f);
+  animation: fx-rise linear infinite;
+}
+.fx-snow span {
+  background: #fff;
+  box-shadow: none;
+  animation-name: fx-fall;
+  border-radius: 999px;
+}
+.fx-gulal span {
+  border-radius: 999px;
+  animation: fx-fall linear infinite;
+}
+.fx-gulal span:nth-child(5n) { background: #ff5a8a; }
+.fx-gulal span:nth-child(5n + 1) { background: #ffb020; }
+.fx-gulal span:nth-child(5n + 2) { background: #4aa8ff; }
+.fx-gulal span:nth-child(5n + 3) { background: #6fbf4a; }
+.fx-gulal span:nth-child(5n + 4) { background: #b388ff; }
+.fx-glow span {
+  border-radius: 999px;
+  background: radial-gradient(circle, var(--fx-a, #ff5a3c) 0%, transparent 70%);
+  animation: fx-twinkle ease-in-out infinite;
+  top: auto;
+}
+@keyframes fx-fall {
+  0% { transform: translate3d(0, -5vh, 0) rotate(0deg); opacity: 0; }
+  8% { opacity: 0.9; }
+  50% { transform: translate3d(3vw, 52vh, 0) rotate(200deg); }
+  100% { transform: translate3d(-2vw, 108vh, 0) rotate(380deg); opacity: 0.2; }
+}
+@keyframes fx-rise {
+  0% { transform: translate3d(0, 108vh, 0) scale(0.6); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: translate3d(2vw, -8vh, 0) scale(1); opacity: 0; }
+}
+@keyframes fx-twinkle {
+  0%, 100% { transform: scale(0.7); opacity: 0.25; }
+  50% { transform: scale(1.15); opacity: 0.7; }
+}
+
+/* ── Route transition: gold progress + curtain wipe ── */
 .page-progress {
   position: fixed;
   top: 0;
@@ -128,4 +259,78 @@ body {
     transform: scaleX(1);
     opacity: 0;
   }
+}
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background: linear-gradient(105deg, var(--color-golddeep) 0%, var(--color-gold) 45%, var(--color-chili) 100%);
+  transform: translateX(-101%);
+  animation: page-curtain 0.85s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  display: grid;
+  place-items: center;
+}
+.page-curtain img {
+  width: 84px;
+  height: 84px;
+  border-radius: 999px;
+  object-fit: cover;
+  opacity: 0;
+  animation: curtain-logo 0.85s ease forwards;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+@keyframes page-curtain {
+  0% { transform: translateX(-101%); }
+  45% { transform: translateX(0); }
+  100% { transform: translateX(101%); }
+}
+@keyframes curtain-logo {
+  0%, 15% { opacity: 0; transform: scale(0.8); }
+  40%, 60% { opacity: 1; transform: scale(1); }
+  85%, 100% { opacity: 0; transform: scale(1.05); }
+}
+
+/* empty-cart thali art */
+.thali-art {
+  position: relative;
+  width: 148px;
+  height: 148px;
+}
+.thali-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(233, 163, 25, 0.35), transparent 55%),
+    repeating-conic-gradient(from 0deg, #3a2a16 0deg 8deg, #241a10 8deg 16deg);
+  border: 3px solid rgba(233, 163, 25, 0.5);
+  box-shadow: 0 18px 50px -18px rgba(233, 163, 25, 0.45);
+}
+.thali-art::after {
+  content: "";
+  position: absolute;
+  inset: 34px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 35%, #4a3a22, #1e1811 70%);
+  border: 2px solid rgba(250, 243, 230, 0.18);
+}
+.thali-diya {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -58%);
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 50% 72%, #ff7a1a 0%, #ffc733 45%, #fff3c4 62%, transparent 72%);
+  filter: drop-shadow(0 0 14px rgba(255, 170, 40, 0.9));
+  animation: diya-flicker 2.2s ease-in-out infinite;
+  transform-origin: 50% 80%;
+}
+@keyframes diya-flicker {
+  0%, 100% { transform: translate(-50%, -58%) scale(1) rotate(-2deg); }
+  50% { transform: translate(-50%, -60%) scale(1.08) rotate(2deg); }
 }

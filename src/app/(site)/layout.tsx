@@ -1,10 +1,19 @@
+import { cacheLife } from "next/cache";
 import SiteShell from "@/components/SiteShell";
 import { getMenuItems } from "@/lib/menu";
+import { getFestivalState, type FestivalState } from "@/lib/festivals";
 import type { MenuItem } from "@/lib/dishes";
 
 async function getYear() {
   "use cache";
   return new Date().getFullYear();
+}
+
+// Festival state refreshes every few minutes (dates flip at midnight IST).
+async function getFestival(): Promise<FestivalState> {
+  "use cache";
+  cacheLife("minutes");
+  return getFestivalState(new Date());
 }
 
 // Public site shell: navbar + cart + footer around shop pages only.
@@ -20,10 +29,10 @@ export default async function SiteLayout({
   } catch {
     menu = [];
   }
-  const year = await getYear();
+  const [year, festival] = await Promise.all([getYear(), getFestival()]);
 
   return (
-    <SiteShell menu={menu} year={year}>
+    <SiteShell menu={menu} year={year} festival={festival}>
       {children}
     </SiteShell>
   );

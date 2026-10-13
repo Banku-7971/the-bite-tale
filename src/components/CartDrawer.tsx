@@ -7,7 +7,7 @@ import { useCart } from "@/lib/cart";
 import { formatINR, type MenuItem } from "@/lib/dishes";
 import { VegMark } from "./DishCard";
 
-export default function CartDrawer({ menu }: { menu: MenuItem[] }) {
+export default function CartDrawer({ menu, quote }: { menu: MenuItem[]; quote: string }) {
   const { lines, isOpen, closeCart, setQty, remove, count } = useCart();
   const byId = new Map(menu.map((m) => [m.id, m]));
   const detailed = lines
@@ -51,15 +51,18 @@ export default function CartDrawer({ menu }: { menu: MenuItem[] }) {
 
             <div className="nice-scroll flex-1 overflow-y-auto p-4">
               {detailed.length === 0 ? (
-                <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
+                <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
+                  <div className="thali-art" aria-hidden="true">
+                    <span className="thali-diya" />
+                  </div>
                   <p className="font-display text-2xl">Khali thali?</p>
-                  <p className="max-w-60 text-sm text-sand/60">
-                    Your cart is empty. The biryani won&apos;t eat itself.
+                  <p className="max-w-60 text-sm italic leading-relaxed text-gold/90">
+                    “{quote}”
                   </p>
                   <Link
                     href="/shop"
                     onClick={closeCart}
-                    className="mt-2 rounded-full bg-gold px-6 py-2.5 text-sm font-bold text-night transition hover:bg-cream"
+                    className="mt-1 rounded-full bg-gold px-6 py-2.5 text-sm font-bold text-night shadow-lg shadow-gold/25 transition hover:bg-cream"
                   >
                     Browse menu
                   </Link>

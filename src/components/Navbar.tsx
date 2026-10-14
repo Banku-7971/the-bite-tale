@@ -65,7 +65,7 @@ export default function Navbar() {
   const { count, openCart } = useCart();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-cream/10 bg-night/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-cream/10 bg-[#faf3e6]/85 shadow-[0_12px_35px_-20px_rgba(122,90,40,0.5)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5">
           <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full shadow-lg shadow-gold/20 ring-2 ring-gold/60">

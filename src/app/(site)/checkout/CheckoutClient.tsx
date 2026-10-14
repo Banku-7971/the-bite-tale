@@ -88,7 +88,7 @@ export default function CheckoutClient({ menu }: { menu: MenuItem[] }) {
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
       {/* form */}
       <div
-        className="rounded-2xl border border-cream/10 bg-card p-6"
+        className="premium-card p-6"
         onFocusCapture={stamp}
         onChangeCapture={stamp}
       >
@@ -209,7 +209,7 @@ export default function CheckoutClient({ menu }: { menu: MenuItem[] }) {
       </div>
 
       {/* summary */}
-      <div className="h-fit rounded-2xl border border-cream/10 bg-card p-6">
+      <div className="h-fit premium-card p-6">
         <h2 className="font-display text-xl font-semibold">Order summary</h2>
         <ul className="mt-4 space-y-3">
           {detailed.map((l) => (

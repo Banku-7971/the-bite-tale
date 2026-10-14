@@ -4,27 +4,30 @@ import { Clock, MapPin, Phone } from "lucide-react";
 
 export default function Footer({ year }: { year: number }) {
   return (
-    <footer className="border-t border-cream/10 bg-coal">
+    <footer className="bg-[#241a10] text-[#cfc2ad]">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:grid-cols-3 sm:px-6">
         <div>
           <div className="flex items-center gap-2.5">
             <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full ring-2 ring-gold/60">
               <Image src="/logo.jpg" alt="The Bite Tale logo" fill sizes="36px" className="object-cover" />
             </span>
-            <span className="font-display text-lg font-semibold">
+            <span className="font-display text-lg font-semibold text-[#faf3e6]">
               The Bite Tale
             </span>
           </div>
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-sand/70">
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.24em] text-gold">
+            Every bite has a story
+          </p>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#a89880]">
             Kolkata&apos;s cloud kitchen for rolls, Chinese, kebabs and
             sondesh desserts — cooked fresh in Salt Lake, delivered hot.
           </p>
         </div>
         <div className="text-sm">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-sand/50">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#8a7a63]">
             Visit / Call
           </p>
-          <ul className="mt-4 space-y-3 text-sand/80">
+          <ul className="mt-4 space-y-3 text-[#cfc2ad]">
             <li className="flex gap-2.5">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
               Sector V, Salt Lake, Kolkata 700091
@@ -40,10 +43,10 @@ export default function Footer({ year }: { year: number }) {
           </ul>
         </div>
         <div className="text-sm">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-sand/50">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#8a7a63]">
             Explore
           </p>
-          <ul className="mt-4 space-y-2.5 text-sand/80">
+          <ul className="mt-4 space-y-2.5 text-[#cfc2ad]">
             <li>
               <Link href="/shop" className="transition hover:text-gold">
                 Full menu
@@ -77,7 +80,7 @@ export default function Footer({ year }: { year: number }) {
           </ul>
         </div>
       </div>
-      <div className="border-t border-cream/5 px-4 py-5 text-center text-xs leading-relaxed text-sand/40">
+      <div className="border-t border-white/10 px-4 py-5 text-center text-xs leading-relaxed text-[#8a7a63]">
         © {year} The Bite Tale · Made with fire in Kolkata
         <br />
         Prices inclusive of GST · FSSAI Lic. No.: [ADD YOUR NUMBER]

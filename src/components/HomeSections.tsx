@@ -66,14 +66,16 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
           transition={{ duration: 0.6 }}
           className="max-w-3xl"
         >
-          <p className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-gold">
+          <p className="inline-flex items-center gap-3 rounded-full border border-gold/40 bg-white/70 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-gold shadow-sm backdrop-blur">
+            <span className="h-px w-6 bg-gold/60" aria-hidden="true" />
             <Flame className="h-3.5 w-3.5" /> Salt Lake · Cooked fresh to order
+            <span className="h-px w-6 bg-gold/60" aria-hidden="true" />
           </p>
           <h1 className="font-display mt-6 text-5xl font-black leading-[1.02] tracking-tight sm:text-7xl">
             Kolkata,
             <br />
             served{" "}
-            <span className="bg-gradient-to-r from-gold via-chili to-gold bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-gold via-chili to-gold bg-clip-text italic text-transparent">
               steaming hot.
             </span>
           </h1>
@@ -96,17 +98,17 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
             </Link>
           </div>
 
-          <dl className="mt-12 grid max-w-lg grid-cols-3 gap-4">
+          <dl className="mt-12 grid max-w-lg grid-cols-3 divide-x divide-[#2b2118]/10">
             {[
               [`${dishCount}+`, "dishes on the menu"],
               [`${catCount}`, "counters & cuisines"],
               ["COD · UPI", "pay your way"],
             ].map(([v, l]) => (
-              <div key={l}>
-                <dt className="font-display text-3xl font-bold text-gold">
+              <div key={l} className="px-5 first:pl-0">
+                <dt className="font-display text-3xl font-black text-[#221809]">
                   {v}
                 </dt>
-                <dd className="mt-1 text-xs uppercase tracking-wider text-sand/55">
+                <dd className="mt-1 text-xs uppercase tracking-wider text-sand/60">
                   {l}
                 </dd>
               </div>
@@ -198,7 +200,7 @@ export function WhyUs() {
             key={c.title}
             {...fadeUp}
             transition={{ duration: 0.5, delay: i * 0.1 }}
-            className="rounded-2xl border border-cream/10 bg-card p-6"
+            className="premium-card p-6"
           >
             <span className="grid h-11 w-11 place-items-center rounded-xl bg-gold/15 text-gold">
               <c.icon className="h-5 w-5" />

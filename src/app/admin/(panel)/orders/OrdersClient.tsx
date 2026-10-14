@@ -71,7 +71,7 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
       ) : (
         <ul className="mt-4 space-y-3">
           {filtered.map((o) => (
-            <li key={o.id} className="rounded-2xl border border-cream/10 bg-card p-4">
+            <li key={o.id} className="premium-card p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className={`rounded-full px-3 py-1 text-xs font-bold capitalize ${PILL[o.status] ?? PILL.placed}`}>
                   {o.status.replaceAll("_", " ")}

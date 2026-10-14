@@ -244,7 +244,7 @@ export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festi
                         animate={{ opacity: 1, x: 0, scale: 1 }}
                         exit={{ opacity: 0, x: 80, scale: 0.94 }}
                         transition={{ type: "spring", damping: 26, stiffness: 320 }}
-                        className="flex gap-3 rounded-3xl border border-cream/10 bg-card p-3 shadow-lg shadow-black/20"
+                        className="flex gap-3 premium-card p-3"
                       >
                         <Link
                           href={`/dish/${l.item!.slug}`}

@@ -11,7 +11,7 @@ export default function LoginForm() {
   return (
     <form
       action={action}
-      className="w-full max-w-sm rounded-3xl border border-cream/10 bg-card p-8 shadow-2xl"
+      className="w-full max-w-sm rounded-3xl border premium-card p-8"
     >
       <span className="relative mx-auto block h-16 w-16 overflow-hidden rounded-full shadow-xl shadow-gold/20 ring-2 ring-gold/60">
         <Image src="/logo.jpg" alt="The Bite Tale logo" fill sizes="64px" className="object-cover" />

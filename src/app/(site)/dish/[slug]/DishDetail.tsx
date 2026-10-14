@@ -33,7 +33,7 @@ export default function DishDetail({
 
   return (
     <div className="mt-6 grid gap-8 lg:grid-cols-2">
-      <div className="dish-art relative min-h-72 overflow-hidden rounded-3xl border border-cream/10 lg:min-h-96">
+      <div className="dish-art relative min-h-72 overflow-hidden rounded-3xl shadow-[0_30px_70px_-30px_rgba(122,90,40,0.55)] ring-1 ring-[#2b2118]/10 lg:min-h-96">
         {dish.image_url && (
           <Image
             src={dish.image_url}

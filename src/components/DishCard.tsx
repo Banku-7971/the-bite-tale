@@ -26,10 +26,10 @@ export default function DishCard({ item }: { item: MenuItem }) {
   const line = lines.find((l) => l.id === item.id);
 
   return (
-    <article className="group overflow-hidden rounded-3xl border border-cream/10 bg-card shadow-xl shadow-black/20 transition duration-300 hover:-translate-y-1.5 hover:rotate-[0.4deg] hover:border-gold/50 hover:shadow-2xl hover:shadow-gold/15">
+    <article className="premium-card group overflow-hidden transition duration-300 hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-[0_28px_60px_-24px_rgba(184,122,8,0.45)]">
       <Link
         href={`/dish/${item.slug}`}
-        className="dish-art flex h-36 items-end justify-between p-3"
+        className="dish-art m-2 flex h-36 items-end justify-between rounded-2xl p-3 ring-1 ring-[#2b2118]/10"
         aria-label={`View ${item.name}`}
       >
         {item.image_url && (
@@ -62,7 +62,7 @@ export default function DishCard({ item }: { item: MenuItem }) {
               {item.name}
             </h3>
           </Link>
-          <p className="-rotate-6 whitespace-nowrap rounded-full bg-gold px-3 py-1 text-base font-black text-[#221809] shadow-lg shadow-gold/30">
+          <p className="font-display whitespace-nowrap text-xl font-black text-[#221809] underline decoration-gold decoration-2 underline-offset-[6px]">
             {formatINR(item.price_inr)}
           </p>
         </div>

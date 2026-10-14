@@ -107,7 +107,7 @@ export default function ReviewsSection({
   return (
     <section className="mt-14 grid gap-6 lg:grid-cols-[340px_1fr]">
       {/* summary */}
-      <div className="h-fit rounded-2xl border border-cream/10 bg-card p-6">
+      <div className="h-fit premium-card p-6">
         <h2 className="font-display text-xl font-bold">Reviews</h2>
         {summary.count > 0 ? (
           <>
@@ -144,7 +144,7 @@ export default function ReviewsSection({
 
       {/* list + form */}
       <div>
-        <div className="rounded-2xl border border-cream/10 bg-card p-6">
+        <div className="premium-card p-6">
           <h3 className="flex items-center gap-2 font-display text-lg font-bold">
             <PenLine className="h-4 w-4 text-gold" /> Write a review
           </h3>
@@ -213,7 +213,7 @@ export default function ReviewsSection({
 
         <ul className="mt-4 space-y-3">
           {initialReviews.map((r) => (
-            <li key={r.id} className="rounded-2xl border border-cream/10 bg-card p-5">
+            <li key={r.id} className="premium-card p-5">
               <div className="flex items-center justify-between gap-2">
                 <Stars value={r.rating} className="h-3.5 w-3.5" />
                 <span className="text-xs text-sand/45">

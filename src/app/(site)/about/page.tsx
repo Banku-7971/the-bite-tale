@@ -39,7 +39,7 @@ export default function AboutPage() {
         ].map((c) => (
           <div
             key={c.t}
-            className="rounded-2xl border border-cream/10 bg-card p-5"
+            className="premium-card p-5"
           >
             <c.icon className="h-5 w-5 text-gold" />
             <p className="font-display mt-3 font-semibold">{c.t}</p>

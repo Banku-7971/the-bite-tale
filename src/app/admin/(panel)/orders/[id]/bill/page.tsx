@@ -1,0 +1,145 @@
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { formatINR } from "@/lib/dishes";
+import PrintButton from "./PrintButton";
+
+export const metadata = { title: "Bill — Admin" };
+
+function isUuid(s: string) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+}
+
+export default async function BillPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  if (!isUuid(id)) notFound();
+
+  const supabase = await createClient();
+  const [{ data: order }, { data: items }] = await Promise.all([
+    supabase.from("orders").select("*").eq("id", id).maybeSingle(),
+    supabase
+      .from("order_items")
+      .select("*")
+      .eq("order_id", id)
+      .order("created_at"),
+  ]);
+  if (!order) notFound();
+
+  const lines = items ?? [];
+  const subtotal = lines.reduce((n, l) => n + l.qty * l.unit_price_inr, 0);
+  const delivery = subtotal >= 499 || subtotal === 0 ? 0 : 29;
+  const grand = subtotal + delivery;
+  const when = new Date(order.created_at).toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
+  return (
+    <div>
+      <div className="no-print mb-5 flex flex-wrap items-center gap-3">
+        <Link
+          href="/admin/orders"
+          className="flex items-center gap-1.5 rounded-full border border-cream/20 px-4 py-2 text-sm font-semibold text-sand/70 transition hover:text-cream"
+        >
+          <ArrowLeft className="h-4 w-4" /> All orders
+        </Link>
+        <PrintButton />
+      </div>
+
+      <div className="mx-auto max-w-md">
+        <div
+          id="bill"
+          className="overflow-hidden rounded-3xl border border-cream/20 bg-white text-[#2b2118] shadow-2xl"
+        >
+          {/* header */}
+          <div className="bg-[#241a10] px-6 py-6 text-center text-[#faf3e6]">
+            <span className="relative mx-auto block h-16 w-16 overflow-hidden rounded-full ring-2 ring-gold/60">
+              <Image src="/logo.jpg" alt="The Bite Tale logo" fill sizes="64px" className="object-cover" />
+            </span>
+            <p className="font-display mt-3 text-2xl font-black">The Bite Tale</p>
+            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.24em] text-gold">
+              Every bite has a story
+            </p>
+            <p className="mt-2 text-xs text-[#a89880]">
+              Sector V, Salt Lake, Kolkata 700091 · +91 98765 43210
+            </p>
+          </div>
+
+          {/* meta */}
+          <div className="flex items-center justify-between border-b border-dashed border-[#2b2118]/20 px-6 py-3 text-xs font-bold">
+            <span>#{order.id.slice(0, 8).toUpperCase()}</span>
+            <span className="uppercase">{order.status.replaceAll("_", " ")}</span>
+            <span>{when}</span>
+          </div>
+
+          {/* customer */}
+          <div className="border-b border-dashed border-[#2b2118]/20 px-6 py-3 text-sm">
+            <p className="font-bold">{order.customer_name}</p>
+            <p className="text-[#77644f]">{order.customer_phone}</p>
+            <p className="mt-1 text-[13px] leading-snug text-[#77644f]">{order.address}</p>
+          </div>
+
+          {/* items */}
+          <ul className="px-6 py-3">
+            {lines.map((l) => (
+              <li key={l.id} className="flex items-baseline justify-between gap-3 py-1 text-sm">
+                <span>
+                  <span className="font-black">{l.qty}×</span> {l.item_name}
+                  <span className="text-[#77644f]"> @ {formatINR(l.unit_price_inr)}</span>
+                </span>
+                <span className="font-bold">{formatINR(l.qty * l.unit_price_inr)}</span>
+              </li>
+            ))}
+          </ul>
+
+          {/* totals */}
+          <div className="space-y-1 border-t border-dashed border-[#2b2118]/20 px-6 py-3 text-sm">
+            <div className="flex justify-between text-[#77644f]">
+              <span>Subtotal</span>
+              <span>{formatINR(subtotal)}</span>
+            </div>
+            <div className="flex justify-between text-[#77644f]">
+              <span>Delivery</span>
+              <span>{delivery === 0 ? "FREE" : formatINR(delivery)}</span>
+            </div>
+            <div className="flex justify-between pt-1 text-lg font-black">
+              <span>Total</span>
+              <span>{formatINR(grand)}</span>
+            </div>
+            <p className="pt-1 text-xs text-[#77644f]">
+              Paid via {order.payment_method === "upi" ? "UPI" : "Cash on Delivery"}
+              {order.payment_method === "cod" ? " — please keep change ready" : ""}
+            </p>
+          </div>
+
+          {/* footer */}
+          <div className="bg-[#faf3e6] px-6 py-4 text-center">
+            <p className="font-display text-lg font-black">Dhonnobad for ordering!</p>
+            <p className="mt-1 text-xs text-[#77644f]">
+              Made with fire in Kolkata · Prices inclusive of GST
+              <br />
+              FSSAI Lic. No.: [ADD YOUR NUMBER]
+            </p>
+            <div
+              aria-hidden="true"
+              className="mx-auto mt-3 h-8 w-48 opacity-70"
+              style={{
+                background:
+                  "repeating-linear-gradient(90deg, #2b2118 0 2px, transparent 2px 5px)",
+              }}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

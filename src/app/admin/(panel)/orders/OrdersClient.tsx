@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
-import { ChevronDown, Loader2, Phone } from "lucide-react";
+import { ChevronDown, Loader2, Phone, ReceiptText } from "lucide-react";
 import { formatINR } from "@/lib/dishes";
 import { updateOrderStatus } from "./actions";
 
@@ -112,7 +113,7 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                   value={o.status}
                   disabled={pendingId === o.id}
                   onChange={(e) => setStatus(o.id, e.target.value)}
-                  className="rounded-full border border-gold/40 bg-night px-3.5 py-1.5 text-xs font-bold text-gold outline-none"
+                  className="rounded-full border border-gold/40 bg-[#faf3e6] px-3.5 py-1.5 text-xs font-bold text-gold outline-none"
                   aria-label="Update status"
                 >
                   {FILTERS.slice(1).map((s) => (
@@ -121,6 +122,12 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                     </option>
                   ))}
                 </select>
+                <Link
+                  href={`/admin/orders/${o.id}/bill`}
+                  className="flex items-center gap-1 rounded-full border border-cream/20 px-3.5 py-1.5 text-xs font-bold text-sand/70 transition hover:border-gold/60 hover:text-gold"
+                >
+                  <ReceiptText className="h-3.5 w-3.5" /> Bill
+                </Link>
                 {pendingId === o.id && <Loader2 className="h-4 w-4 animate-spin text-gold" />}
               </div>
 

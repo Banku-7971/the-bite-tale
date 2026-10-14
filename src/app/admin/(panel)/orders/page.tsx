@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Plus } from "lucide-react";
 import OrdersClient, { type AdminOrder } from "./OrdersClient";
 import { createClient } from "@/lib/supabase/server";
 
@@ -39,10 +41,20 @@ export default async function AdminOrdersPage() {
 
   return (
     <div>
-      <h1 className="font-display text-3xl font-black">Orders</h1>
-      <p className="mt-1 text-sm text-sand/60">
-        {list.length} orders · statuses update instantly for the kitchen.
-      </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-3xl font-black">Orders</h1>
+          <p className="mt-1 text-sm text-sand/60">
+            {list.length} orders · statuses update instantly for the kitchen.
+          </p>
+        </div>
+        <Link
+          href="/admin/orders/new"
+          className="flex items-center gap-1.5 rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-[#221809] shadow-lg shadow-gold/25 transition hover:brightness-110"
+        >
+          <Plus className="h-4 w-4" strokeWidth={3} /> Manual order
+        </Link>
+      </div>
       <div className="mt-6">
         <OrdersClient orders={list} />
       </div>

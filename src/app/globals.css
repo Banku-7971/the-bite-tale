@@ -139,12 +139,34 @@ body::before {
   mask-image: radial-gradient(circle at 50% 40%, black 30%, transparent 78%);
 }
 
+/* ── Printable bills (admin): only the receipt prints ── */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #bill,
+  #bill * {
+    visibility: visible;
+  }
+  #bill {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    margin: 0;
+    border: none;
+    box-shadow: none;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
 /* thin scrollbar for drawers */
 .nice-scroll::-webkit-scrollbar {
   width: 6px;
 }
 .nice-scroll::-webkit-scrollbar-thumb {
-  background: #4a3a22;
+  background: #c9b896;
   border-radius: 99px;
 }
 

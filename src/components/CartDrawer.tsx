@@ -64,24 +64,24 @@ const FREE_DELIVERY_AT = 499;
 const DELIVERY_FEE = 29;
 
 export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festival: FestivalState }) {
+  const { opens } = useCart();
   const pool = festival.pool.length > 0 ? festival.pool : [festival.quote];
   const start = Math.max(0, pool.indexOf(festival.quote));
   // Visible rotation: quotes cycle every 30s, emojis reshuffle every 20s.
+  // `opens` is folded in so EVERY open looks different — no waiting needed.
   const [qi, setQi] = useState(0);
-  // Layout seed derives from the current quote: a new quote (new visit,
-  // new bucket) always brings a fresh emoji arrangement — no two opens
-  // ever look identical, yet server and client render the same markup.
-  const [seed, setSeed] = useState(() => hashStr(festival.quote) % 1000);
+  const [bumps, setBumps] = useState(0);
   useEffect(() => {
     if (pool.length < 2) return;
     const t = setInterval(() => setQi((q) => q + 1), 30000);
     return () => clearInterval(t);
   }, [pool.length]);
   useEffect(() => {
-    const t = setInterval(() => setSeed((s) => s + 1), 20000);
+    const t = setInterval(() => setBumps((s) => s + 1), 20000);
     return () => clearInterval(t);
   }, []);
-  const liveQuote = pool[(start + qi) % pool.length];
+  const liveQuote = pool[(start + qi + opens) % pool.length];
+  const seed = hashStr(`${festival.quote}:${opens}`) + bumps * 7919;
   const { lines, isOpen, closeCart, setQty, remove, add } = useCart();
   const byId = new Map(menu.map((m) => [m.id, m]));
   const detailed = lines

@@ -16,6 +16,8 @@ type CartCtx = {
   lines: CartLine[];
   count: number;
   isOpen: boolean;
+  /** Increments on every open — lets UI vary per visit. */
+  opens: number;
   openCart: () => void;
   closeCart: () => void;
   add: (id: string, qty?: number) => void;
@@ -38,6 +40,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   });
   const [isOpen, setIsOpen] = useState(false);
+  const [opens, setOpens] = useState(0);
 
   useEffect(() => {
     try {
@@ -74,7 +77,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const clear = useCallback(() => setLines([]), []);
-  const openCart = useCallback(() => setIsOpen(true), []);
+  const openCart = useCallback(() => {
+    setOpens((o) => o + 1);
+    setIsOpen(true);
+  }, []);
   const closeCart = useCallback(() => setIsOpen(false), []);
 
   const value = useMemo<CartCtx>(
@@ -82,6 +88,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       lines,
       count: lines.reduce((n, l) => n + l.qty, 0),
       isOpen,
+      opens,
       openCart,
       closeCart,
       add,
@@ -89,7 +96,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setQty,
       clear,
     }),
-    [lines, isOpen, openCart, closeCart, add, remove, setQty, clear]
+    [lines, isOpen, opens, openCart, closeCart, add, remove, setQty, clear]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

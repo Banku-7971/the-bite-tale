@@ -10,17 +10,6 @@ import type { FestivalState } from "@/lib/festivals";
 import { useEffect, useState } from "react";
 import { VegMark } from "./DishCard";
 
-// FNV-style string hash — pure function of its input, so the server render
-// and hydration always agree, while different quotes yield different layouts.
-function hashStr(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
 const CART_EMOJIS = ["🍗", "🍕", "🍔", "🌮", "🍜", "🍛", "🥘", "🍰", "🍩", "🍪", "🥟", "🍚", "🍲", "🍟", "🌯", "🧁", "🥞", "🥐", "🍞", "🍦", "🧋", "🍵", "🍯", "🍤", "🥠", "🍢", "🍡", "🍨"];
 
 // Tons of floating food emojis — positions derive from index + seed, starting
@@ -64,27 +53,24 @@ const FREE_DELIVERY_AT = 499;
 const DELIVERY_FEE = 29;
 
 export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festival: FestivalState }) {
-  const { opens } = useCart();
-  const pool = festival.pool.length > 0 ? festival.pool : [festival.quote];
-  const start = Math.max(0, pool.indexOf(festival.quote));
-  // Visible rotation: quotes cycle every 30s, emojis reshuffle every 20s.
-  // `opens` is folded in so EVERY open looks different — no waiting needed.
-  const [qi, setQi] = useState(0);
-  const [bumps, setBumps] = useState(0);
+  // Clock buckets (5 mins): everyone ends up on the same face, and it
+  // always moves. Starts at bucket 0 (stable for prerender) and syncs to
+  // wall-clock time on ticks — the drawer is closed until opened, so the
+  // first paint never mismatches.
+  const [epoch, setEpoch] = useState(0);
   useEffect(() => {
-    if (pool.length < 2) return;
-    const t = setInterval(() => setQi((q) => q + 1), 30000);
-    return () => clearInterval(t);
-  }, [pool.length]);
-  useEffect(() => {
-    const t = setInterval(() => setBumps((s) => s + 1), 20000);
+    const t = setInterval(
+      () => setEpoch(Math.floor(Date.now() / 300000)),
+      30000
+    );
     return () => clearInterval(t);
   }, []);
-  const liveQuote = pool[(start + qi + opens) % pool.length];
-  const seed = hashStr(`${festival.quote}:${opens}`) + bumps * 7919;
 
-  // Everything rotates together — headline, bubble, mascot, quote.
-  const r = start + qi + opens;
+  // Everything rotates together on the clock — headline, bubble, mascot,
+  // quote, emoji storm. Same bucket = same face for everyone.
+  const pool = festival.pool.length > 0 ? festival.pool : [festival.quote];
+  const liveQuote = pool[epoch % pool.length];
+  const seed = epoch;
   const funLines = [
     "Khali cart, bhora mon?",
     "Pet pujo pending…",
@@ -94,15 +80,15 @@ export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festi
   const mainLines: string[] = festival.greeting
     ? [festival.greeting, ...funLines]
     : ["Adda plans tonight? Bring food.", ...funLines.slice(0, 3)];
-  const headline = mainLines[r % mainLines.length];
+  const headline = mainLines[epoch % mainLines.length];
   const subline =
     festival.greeting && headline === festival.greeting
       ? festival.dayName
       : festival.greeting;
   const bubbles = ["ekhono khali?", "khali cart?", "oi! khali!", "khali thali?", "khide payni?"];
-  const mascots = ["😋", "🤤", "😍", "🤩", "😜", "🥳", "😎", "🤠"];
-  const bubble = bubbles[r % bubbles.length];
-  const mascot = mascots[r % mascots.length];
+  const mascots = ["😋", "🪔", "🤤", "🎉", "😍", "🐘", "🤩", "🌸", "😜", "🍽️", "🥳", "🎊"];
+  const bubble = bubbles[(epoch + 1) % bubbles.length];
+  const mascot = mascots[(epoch + 2) % mascots.length];
   const { lines, isOpen, closeCart, setQty, remove, add } = useCart();
   const byId = new Map(menu.map((m) => [m.id, m]));
   const detailed = lines

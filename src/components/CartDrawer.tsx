@@ -7,22 +7,24 @@ import { ArrowRight, Bike, Minus, Plus, Shuffle, Trash2, X } from "lucide-react"
 import { useCart } from "@/lib/cart";
 import { formatINR, type MenuItem } from "@/lib/dishes";
 import type { FestivalState } from "@/lib/festivals";
+import { useEffect, useState } from "react";
 import { VegMark } from "./DishCard";
 
 const CART_EMOJIS = ["🍗", "🍕", "🍔", "🌮", "🍜", "🍛", "🥘", "🍰", "🍩", "🍪", "🥟", "🍚", "🍲", "🍟", "🌯", "🧁", "🥞", "🥐", "🍞", "🍦", "🧋", "🍵", "🍯", "🍤", "🥠", "🍢", "🍡", "🍨"];
 
-// Tons of floating food emojis — positions derive from the index so the
-// server render and hydration match exactly (no Math.random).
-function CartEmojiField() {
+// Tons of floating food emojis — positions derive from index + seed, starting
+// at seed 0 so the server render and hydration match exactly. The seed ticks
+// client-side to reshuffle the storm.
+function CartEmojiField({ seed }: { seed: number }) {
   const dots = Array.from({ length: 26 }, (_, i) => ({
     i,
-    emoji: CART_EMOJIS[i % CART_EMOJIS.length],
-    left: (i * 37 + 11) % 100,
-    top: (i * 53 + 7) % 100,
-    size: 13 + ((i * 7) % 19),
-    delay: -((i * 0.83) % 7),
-    duration: 5 + (i % 4) * 1.8,
-    blur: i % 4 === 0,
+    emoji: CART_EMOJIS[(i + seed) % CART_EMOJIS.length],
+    left: (i * 37 + 11 + seed * 29) % 100,
+    top: (i * 53 + 7 + seed * 17) % 100,
+    size: 13 + (((i + seed) * 7) % 19),
+    delay: -(((i + seed) * 0.83) % 7),
+    duration: 5 + ((i + seed) % 4) * 1.8,
+    blur: (i + seed) % 4 === 0,
   }));
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -51,7 +53,21 @@ const FREE_DELIVERY_AT = 499;
 const DELIVERY_FEE = 29;
 
 export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festival: FestivalState }) {
-  const { quote } = festival;
+  const pool = festival.pool.length > 0 ? festival.pool : [festival.quote];
+  const start = Math.max(0, pool.indexOf(festival.quote));
+  // Visible rotation: quotes cycle every 30s, emojis reshuffle every 20s.
+  const [qi, setQi] = useState(0);
+  const [seed, setSeed] = useState(0);
+  useEffect(() => {
+    if (pool.length < 2) return;
+    const t = setInterval(() => setQi((q) => q + 1), 30000);
+    return () => clearInterval(t);
+  }, [pool.length]);
+  useEffect(() => {
+    const t = setInterval(() => setSeed((s) => s + 1), 20000);
+    return () => clearInterval(t);
+  }, []);
+  const liveQuote = pool[(start + qi) % pool.length];
   const { lines, isOpen, closeCart, setQty, remove, add } = useCart();
   const byId = new Map(menu.map((m) => [m.id, m]));
   const detailed = lines
@@ -126,7 +142,7 @@ export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festi
                       {s}
                     </span>
                   ))}
-                  <CartEmojiField />
+                  <CartEmojiField seed={seed} />
                   <p className="speech-bubble bubble-bounce relative rounded-full bg-night px-4 py-1.5 text-sm font-bold text-gold shadow-xl">
                     ekhono khali?
                   </p>
@@ -152,8 +168,8 @@ export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festi
                       </>
                     )}
                   </p>
-                  <p className="max-w-60 text-sm italic leading-relaxed text-gold/90">
-                    “{quote}”
+                  <p key={liveQuote} className="max-w-60 text-sm italic leading-relaxed text-gold/90">
+                    “{liveQuote}”
                   </p>
                   <Link
                     href="/shop"

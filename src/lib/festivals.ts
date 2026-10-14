@@ -34,8 +34,10 @@ export type FestivalState = {
   greeting: string | null;
   /** e.g. "Maha Ashtami" — the exact day name, Puja season only. */
   dayName: string | null;
-  /** Quote of the day (empty-cart, banner). */
+  /** Quote of the moment (server-picked). */
   quote: string;
+  /** Full rotation pool (client cycles through these). */
+  pool: string[];
   /** Visual effect set. */
   fx: "petals" | "sparks" | "gulal" | "glow" | "snow" | "none";
 };
@@ -340,6 +342,7 @@ export function getFestivalState(now: Date): FestivalState {
     greeting: null,
     dayName: null,
     quote: spin(DEFAULT_QUOTES),
+    pool: DEFAULT_QUOTES,
     fx: "none",
   };
 
@@ -350,6 +353,7 @@ export function getFestivalState(now: Date): FestivalState {
       greeting: "Merry Christmas",
       dayName: mmdd === "12-25" ? "Christmas Day" : "Christmas week",
       quote: spin(XMAS_POOL),
+      pool: XMAS_POOL,
       fx: "snow",
     };
   if (mmdd >= "12-31" || mmdd <= "01-02")
@@ -358,6 +362,7 @@ export function getFestivalState(now: Date): FestivalState {
       greeting: "Happy New Year",
       dayName: mmdd === "01-01" ? "New Year's Day" : "New Year week",
       quote: spin(NEWYEAR_POOL),
+      pool: NEWYEAR_POOL,
       fx: "sparks",
     };
   const pohela = POHELA[mmdd];
@@ -367,6 +372,7 @@ export function getFestivalState(now: Date): FestivalState {
       greeting: "Shubho Noboborsho",
       dayName: pohela.day,
       quote: pohela.day === "Pohela Boishakh" ? Q.noboborsho : spin(POhela_POOL),
+      pool: POhela_POOL,
       fx: "glow",
     };
 
@@ -377,6 +383,7 @@ export function getFestivalState(now: Date): FestivalState {
       greeting: "Shubho Saraswati Puja",
       dayName: "Vasant Panchami",
       quote: spin(SARASWATI_POOL),
+      pool: SARASWATI_POOL,
       fx: "glow",
     };
 
@@ -387,6 +394,7 @@ export function getFestivalState(now: Date): FestivalState {
       greeting: "Happy Independence Day",
       dayName: "15 August",
       quote: spin(NATIONAL_POOL),
+      pool: NATIONAL_POOL,
       fx: "sparks",
     };
   if (mmdd === "01-26")
@@ -395,6 +403,7 @@ export function getFestivalState(now: Date): FestivalState {
       greeting: "Happy Republic Day",
       dayName: "26 January",
       quote: spin(NATIONAL_POOL),
+      pool: NATIONAL_POOL,
       fx: "sparks",
     };
 
@@ -407,6 +416,7 @@ export function getFestivalState(now: Date): FestivalState {
         greeting: "Shubho Mahalaya",
         dayName: "Mahalaya",
         quote: Q.mahalaya,
+        pool: [Q.mahalaya],
         fx: "petals",
       };
     if (mmdd === puja.bijoya)
@@ -415,6 +425,7 @@ export function getFestivalState(now: Date): FestivalState {
         greeting: "Shubho Bijoya",
         dayName: "Bijoya",
         quote: Q.bijoya,
+        pool: [Q.bijoya],
         fx: "petals",
       };
     const named = puja.days[mmdd];
@@ -424,6 +435,7 @@ export function getFestivalState(now: Date): FestivalState {
         greeting: "Shubho Sharadiya",
         dayName: named.day,
         quote: spin([named.quote, ...PUJA_POOL]),
+        pool: [named.quote, ...PUJA_POOL],
         fx: "petals",
       };
     if (mmdd >= puja.mahalaya && mmdd <= puja.bijoya)
@@ -432,6 +444,7 @@ export function getFestivalState(now: Date): FestivalState {
         greeting: "Shubho Sharadiya",
         dayName: "Devi Paksha",
         quote: spin(MAA_ASCHE_POOL),
+        pool: MAA_ASCHE_POOL,
         fx: "petals",
       };
   }
@@ -442,6 +455,7 @@ export function getFestivalState(now: Date): FestivalState {
       greeting: "Shubho Deepavali",
       dayName: diwali.day,
       quote: diwali.day === "Deepavali" || diwali.day.startsWith("Kali") ? diwali.quote : spin(DIWALI_POOL),
+      pool: [diwali.quote, ...DIWALI_POOL],
       fx: "sparks",
     };
   const holi = HOLI_YEARS[year]?.days[mmdd];
@@ -451,6 +465,7 @@ export function getFestivalState(now: Date): FestivalState {
       greeting: "Shubho Dol",
       dayName: holi.day,
       quote: holi.day === "Dol Purnima" ? Q.dol : spin(HOLI_POOL),
+      pool: [holi.quote, ...HOLI_POOL],
       fx: "gulal",
     };
   return fallback;

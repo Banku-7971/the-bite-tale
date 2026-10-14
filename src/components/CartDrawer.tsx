@@ -82,6 +82,27 @@ export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festi
   }, []);
   const liveQuote = pool[(start + qi + opens) % pool.length];
   const seed = hashStr(`${festival.quote}:${opens}`) + bumps * 7919;
+
+  // Everything rotates together — headline, bubble, mascot, quote.
+  const r = start + qi + opens;
+  const funLines = [
+    "Khali cart, bhora mon?",
+    "Pet pujo pending…",
+    "Adda plans tonight? Bring food.",
+    "Khide peyeche?",
+  ];
+  const mainLines: string[] = festival.greeting
+    ? [festival.greeting, ...funLines]
+    : ["Adda plans tonight? Bring food.", ...funLines.slice(0, 3)];
+  const headline = mainLines[r % mainLines.length];
+  const subline =
+    festival.greeting && headline === festival.greeting
+      ? festival.dayName
+      : festival.greeting;
+  const bubbles = ["ekhono khali?", "khali cart?", "oi! khali!", "khali thali?", "khide payni?"];
+  const mascots = ["😋", "🤤", "😍", "🤩", "😜", "🥳", "😎", "🤠"];
+  const bubble = bubbles[r % bubbles.length];
+  const mascot = mascots[r % mascots.length];
   const { lines, isOpen, closeCart, setQty, remove, add } = useCart();
   const byId = new Map(menu.map((m) => [m.id, m]));
   const detailed = lines
@@ -158,27 +179,17 @@ export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festi
                   ))}
                   <CartEmojiField seed={seed} />
                   <p className="speech-bubble bubble-bounce relative rounded-full bg-night px-4 py-1.5 text-sm font-bold text-gold shadow-xl">
-                    ekhono khali?
+                    {bubble}
                   </p>
                   <p aria-hidden="true" className="mascot-bounce relative mt-1 text-7xl leading-none drop-shadow-[0_10px_25px_rgba(233,163,25,0.35)]">
-                    😋
+                    {mascot}
                   </p>
                   <p className="font-display mt-1 text-[1.7rem] font-black leading-tight">
-                    {festival.greeting ? (
+                    {headline}
+                    {subline && (
                       <>
-                        {festival.greeting}
-                        {festival.dayName && (
-                          <>
-                            <br />
-                            <span className="text-gold">{festival.dayName}</span>
-                          </>
-                        )}
-                      </>
-                    ) : (
-                      <>
-                        Adda plans tonight?
                         <br />
-                        Bring food.
+                        <span className="text-lg font-bold text-gold">{subline}</span>
                       </>
                     )}
                   </p>

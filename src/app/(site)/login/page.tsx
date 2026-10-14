@@ -8,7 +8,7 @@ export default function LoginPage() {
     <div className="mx-auto grid max-w-6xl place-items-center px-4 py-16 sm:px-6">
       <Suspense
         fallback={
-          <div className="w-full max-w-sm rounded-3xl border border-white/10 bg-card p-8 text-center text-sm text-sand/60">
+          <div className="w-full max-w-sm rounded-3xl border border-cream/10 bg-card p-8 text-center text-sm text-sand/60">
             Loading…
           </div>
         }

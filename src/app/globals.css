@@ -1,17 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --color-night: #131009;
-  --color-coal: #1e1811;
-  --color-card: #241c12;
-  --color-cream: #faf3e6;
-  --color-sand: #e9dcc3;
-  --color-gold: #e9a319;
-  --color-golddeep: #b97a0a;
+  --color-night: #faf3e6;
+  --color-coal: #ffffff;
+  --color-card: #ffffff;
+  --color-cream: #2b2118;
+  --color-sand: #77644f;
+  --color-gold: #b87a08;
+  --color-golddeep: #8a5a06;
   --color-chili: #d9481f;
   --color-leaf: #4d7c0f;
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Geist", system-ui, sans-serif;
+}
+
+::selection {
+  background: #b87a08;
+  color: #faf3e6;
 }
 
 html {
@@ -115,50 +120,9 @@ body {
   border-radius: 99px;
 }
 
-/* ── Festival themes (set via body[data-festival]) ── */
-body[data-festival="puja"] {
-  --color-night: #200d0c;
-  --color-coal: #2c130f;
-  --color-card: #371915;
-}
-body[data-festival="diwali"] {
-  --color-night: #0d0b26;
-  --color-coal: #17123a;
-  --color-card: #1f1849;
-  --color-gold: #ffc733;
-}
-body[data-festival="holi"] {
-  --color-gold: #ffb020;
-  --color-chili: #e63e8a;
-}
-body[data-festival="pohela"] {
-  --color-night: #170e0c;
-  --color-coal: #241110;
-  --color-card: #2f1512;
-  --color-chili: #d2342c;
-}
-body[data-festival="christmas"] {
-  --color-night: #0b1a12;
-  --color-coal: #10241a;
-  --color-card: #153322;
-  --color-leaf: #6fbf4a;
-}
-body[data-festival="newyear"] {
-  --color-night: #0a0a1e;
-  --color-coal: #12122b;
-  --color-card: #191938;
-  --color-gold: #ffd23f;
-}
-body[data-festival="saraswati"] {
-  --color-night: #1d130a;
-  --color-coal: #2a1c0d;
-  --color-card: #352313;
-  --color-gold: #f5b301;
-}
-body[data-festival="national"] {
-  --color-night: #0e1420;
-  --color-coal: #151d2e;
-  --color-card: #1c2740;
+/* ── Festival themes: banner + effects only (site stays light) ── */
+.festival-banner p {
+  color: #faf3e6;
 }
 
 /* festival announcement strip */
@@ -338,9 +302,10 @@ body[data-festival="national"] {
   100% { transform: translate3d(-2vw, -108vh, 0) scale(0.5); opacity: 0; }
 }
 
-/* empty-cart speech bubble */
+/* empty-cart speech bubble (stays dark for contrast) */
 .speech-bubble {
   position: relative;
+  background: #2b2118;
 }
 .speech-bubble::after {
   content: "";
@@ -350,7 +315,7 @@ body[data-festival="national"] {
   width: 10px;
   height: 10px;
   transform: translateX(-50%) rotate(45deg);
-  background: var(--color-night);
+  background: #2b2118;
 }
 
 /* ── Route transition: gold progress + curtain wipe ── */

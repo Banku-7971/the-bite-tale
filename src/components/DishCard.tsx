@@ -9,7 +9,7 @@ import { formatINR, type MenuItem } from "@/lib/dishes";
 export function VegMark({ veg }: { veg: boolean }) {
   return (
     <span
-      className={`grid h-5 w-5 place-items-center rounded border-2 bg-night/80 ${
+      className={`grid h-5 w-5 place-items-center rounded border-2 bg-black/60 ${
         veg ? "border-leaf" : "border-chili"
       }`}
       title={veg ? "Veg" : "Non-veg"}
@@ -26,7 +26,7 @@ export default function DishCard({ item }: { item: MenuItem }) {
   const line = lines.find((l) => l.id === item.id);
 
   return (
-    <article className="group overflow-hidden rounded-3xl border border-white/10 bg-card shadow-xl shadow-black/20 transition duration-300 hover:-translate-y-1.5 hover:rotate-[0.4deg] hover:border-gold/50 hover:shadow-2xl hover:shadow-gold/15">
+    <article className="group overflow-hidden rounded-3xl border border-cream/10 bg-card shadow-xl shadow-black/20 transition duration-300 hover:-translate-y-1.5 hover:rotate-[0.4deg] hover:border-gold/50 hover:shadow-2xl hover:shadow-gold/15">
       <Link
         href={`/dish/${item.slug}`}
         className="dish-art flex h-36 items-end justify-between p-3"
@@ -45,12 +45,12 @@ export default function DishCard({ item }: { item: MenuItem }) {
         <div className="relative z-10 flex gap-2">
           <VegMark veg={item.is_veg} />
           {item.is_bestseller && (
-            <span className="flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-night">
-              <Star className="h-3 w-3 fill-night" /> Bestseller
+            <span className="flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-[#221809]">
+              <Star className="h-3 w-3 fill-[#221809]" /> Bestseller
             </span>
           )}
         </div>
-        <span className="font-display relative z-10 text-4xl font-black text-cream/25 transition group-hover:text-cream/40">
+        <span className="font-display relative z-10 text-4xl font-black text-[#faf3e6]/25 transition group-hover:text-[#faf3e6]/40">
           {item.name.charAt(0)}
         </span>
       </Link>
@@ -62,7 +62,7 @@ export default function DishCard({ item }: { item: MenuItem }) {
               {item.name}
             </h3>
           </Link>
-          <p className="-rotate-6 whitespace-nowrap rounded-full bg-gold px-3 py-1 text-base font-black text-night shadow-lg shadow-gold/30">
+          <p className="-rotate-6 whitespace-nowrap rounded-full bg-gold px-3 py-1 text-base font-black text-[#221809] shadow-lg shadow-gold/30">
             {formatINR(item.price_inr)}
           </p>
         </div>
@@ -89,12 +89,12 @@ export default function DishCard({ item }: { item: MenuItem }) {
           {!line ? (
             <button
               onClick={() => add(item.id)}
-              className="rounded-full border border-gold/50 px-4 py-1.5 text-sm font-bold text-gold transition hover:bg-gold hover:text-night"
+              className="rounded-full border border-gold/50 px-4 py-1.5 text-sm font-bold text-gold transition hover:bg-gold hover:text-[#221809]"
             >
               Add +
             </button>
           ) : (
-            <div className="flex items-center gap-1 rounded-full bg-gold p-1 text-night">
+            <div className="flex items-center gap-1 rounded-full bg-gold p-1 text-[#221809]">
               <button
                 onClick={() => setQty(item.id, line.qty - 1)}
                 className="grid h-6 w-6 place-items-center rounded-full transition hover:bg-night/15"

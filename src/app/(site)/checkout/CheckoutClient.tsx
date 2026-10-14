@@ -66,14 +66,14 @@ export default function CheckoutClient({ menu }: { menu: MenuItem[] }) {
 
   if (detailed.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-white/15 p-12 text-center">
+      <div className="rounded-2xl border border-dashed border-cream/15 p-12 text-center">
         <p className="font-display text-2xl">Your thali is empty</p>
         <p className="mt-2 text-sm text-sand/60">
           Add something delicious from the shop first.
         </p>
         <a
           href="/shop"
-          className="mt-5 inline-block rounded-full bg-gold px-7 py-3 text-sm font-bold text-night transition hover:bg-cream"
+          className="mt-5 inline-block rounded-full bg-gold px-7 py-3 text-sm font-bold text-[#221809] transition hover:brightness-110"
         >
           Go to shop
         </a>
@@ -82,13 +82,13 @@ export default function CheckoutClient({ menu }: { menu: MenuItem[] }) {
   }
 
   const inputCls =
-    "w-full rounded-xl border border-white/15 bg-night px-4 py-3 text-sm outline-none transition placeholder:text-sand/35 focus:border-gold/70";
+    "w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm outline-none transition placeholder:text-sand/35 focus:border-gold/70";
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
       {/* form */}
       <div
-        className="rounded-2xl border border-white/10 bg-card p-6"
+        className="rounded-2xl border border-cream/10 bg-card p-6"
         onFocusCapture={stamp}
         onChangeCapture={stamp}
       >
@@ -165,7 +165,7 @@ export default function CheckoutClient({ menu }: { menu: MenuItem[] }) {
                   className={`flex items-center gap-2.5 rounded-xl border px-4 py-3.5 text-sm font-semibold transition ${
                     form.payment === o.v
                       ? "border-gold bg-gold/10 text-gold"
-                      : "border-white/15 text-sand/70 hover:border-white/30"
+                      : "border-cream/15 text-sand/70 hover:border-cream/30"
                   }`}
                 >
                   <o.icon className="h-4.5 w-4.5" /> {o.label}
@@ -201,7 +201,7 @@ export default function CheckoutClient({ menu }: { menu: MenuItem[] }) {
         <button
           onClick={submit}
           disabled={pending || !agreed}
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-4 font-bold text-night shadow-xl shadow-gold/25 transition hover:bg-cream disabled:opacity-60"
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-4 font-bold text-[#221809] shadow-xl shadow-gold/25 transition hover:brightness-110 disabled:opacity-60"
         >
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
           {pending ? "Placing order…" : `Place order · ${formatINR(grand)}`}
@@ -209,7 +209,7 @@ export default function CheckoutClient({ menu }: { menu: MenuItem[] }) {
       </div>
 
       {/* summary */}
-      <div className="h-fit rounded-2xl border border-white/10 bg-card p-6">
+      <div className="h-fit rounded-2xl border border-cream/10 bg-card p-6">
         <h2 className="font-display text-xl font-semibold">Order summary</h2>
         <ul className="mt-4 space-y-3">
           {detailed.map((l) => (
@@ -224,7 +224,7 @@ export default function CheckoutClient({ menu }: { menu: MenuItem[] }) {
             </li>
           ))}
         </ul>
-        <div className="mt-4 space-y-1.5 border-t border-white/10 pt-4 text-sm">
+        <div className="mt-4 space-y-1.5 border-t border-cream/10 pt-4 text-sm">
           <div className="flex justify-between text-sand/70">
             <span>Subtotal</span>
             <span>{formatINR(total)}</span>

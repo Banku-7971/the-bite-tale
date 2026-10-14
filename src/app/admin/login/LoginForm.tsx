@@ -11,7 +11,7 @@ export default function LoginForm() {
   return (
     <form
       action={action}
-      className="w-full max-w-sm rounded-3xl border border-white/10 bg-card p-8 shadow-2xl"
+      className="w-full max-w-sm rounded-3xl border border-cream/10 bg-card p-8 shadow-2xl"
     >
       <span className="relative mx-auto block h-16 w-16 overflow-hidden rounded-full shadow-xl shadow-gold/20 ring-2 ring-gold/60">
         <Image src="/logo.jpg" alt="The Bite Tale logo" fill sizes="64px" className="object-cover" />
@@ -32,7 +32,7 @@ export default function LoginForm() {
           maxLength={120}
           autoComplete="username"
           placeholder="you@thebitetale.in"
-          className="mt-1.5 w-full rounded-xl border border-white/15 bg-night px-4 py-3 text-sm font-normal normal-case tracking-normal outline-none transition placeholder:text-sand/35 focus:border-gold/70"
+          className="mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm font-normal normal-case tracking-normal outline-none transition placeholder:text-sand/35 focus:border-gold/70"
         />
       </label>
       <label className="mt-4 block text-xs font-bold uppercase tracking-wider text-sand/60">
@@ -43,7 +43,7 @@ export default function LoginForm() {
           required
           autoComplete="current-password"
           placeholder="••••••••"
-          className="mt-1.5 w-full rounded-xl border border-white/15 bg-night px-4 py-3 text-sm outline-none transition placeholder:text-sand/35 focus:border-gold/70"
+          className="mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm outline-none transition placeholder:text-sand/35 focus:border-gold/70"
         />
       </label>
 
@@ -56,7 +56,7 @@ export default function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-bold text-night shadow-lg shadow-gold/25 transition hover:bg-cream disabled:opacity-60"
+        className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-bold text-[#221809] shadow-lg shadow-gold/25 transition hover:brightness-110 disabled:opacity-60"
       >
         {pending ? (
           <Loader2 className="h-4 w-4 animate-spin" />

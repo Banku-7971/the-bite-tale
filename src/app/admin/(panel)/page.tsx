@@ -57,7 +57,7 @@ function Stat({
   sub: string;
 }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-card p-5">
+    <div className="rounded-2xl border border-cream/10 bg-card p-5">
       <span className="grid h-10 w-10 place-items-center rounded-xl bg-gold/15 text-gold">
         <Icon className="h-5 w-5" />
       </span>
@@ -73,7 +73,7 @@ function Stat({
 function RevenueChart({ days }: { days: { label: string; total: number }[] }) {
   const max = Math.max(1, ...days.map((d) => d.total));
   return (
-    <div className="rounded-2xl border border-white/10 bg-card p-5">
+    <div className="rounded-2xl border border-cream/10 bg-card p-5">
       <h2 className="font-display text-lg font-bold">Revenue · last 7 days</h2>
       <div className="mt-4 flex h-44 items-end gap-2">
         {days.map((d) => (
@@ -150,7 +150,7 @@ export default async function AdminDashboard() {
         </div>
         <Link
           href="/admin/orders"
-          className="flex items-center gap-1.5 rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-night transition hover:bg-cream"
+          className="flex items-center gap-1.5 rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-[#221809] transition hover:brightness-110"
         >
           All orders <ArrowRight className="h-4 w-4" />
         </Link>
@@ -171,7 +171,7 @@ export default async function AdminDashboard() {
       <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_340px]">
         <RevenueChart days={days} />
 
-        <div className="rounded-2xl border border-white/10 bg-card p-5">
+        <div className="rounded-2xl border border-cream/10 bg-card p-5">
           <h2 className="font-display text-lg font-bold">Orders by status</h2>
           <ul className="mt-4 space-y-3">
             {[...byStatus.entries()].map(([s, n]) => (
@@ -200,7 +200,7 @@ export default async function AdminDashboard() {
         </div>
       </div>
 
-      <div className="mt-4 rounded-2xl border border-white/10 bg-card p-5">
+      <div className="mt-4 rounded-2xl border border-cream/10 bg-card p-5">
         <h2 className="font-display text-lg font-bold">Top dishes by quantity</h2>
         {topDishes.length === 0 ? (
           <p className="mt-3 text-sm text-sand/55">No sales data yet.</p>
@@ -229,7 +229,7 @@ export default async function AdminDashboard() {
         )}
       </div>
 
-      <div className="mt-4 rounded-2xl border border-white/10 bg-card p-5">
+      <div className="mt-4 rounded-2xl border border-cream/10 bg-card p-5">
         <h2 className="font-display text-lg font-bold">Latest reviews</h2>
         {(reviews ?? []).length === 0 ? (
           <p className="mt-3 text-sm text-sand/55">No reviews yet.</p>

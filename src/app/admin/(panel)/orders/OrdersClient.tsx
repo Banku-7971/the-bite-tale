@@ -22,9 +22,9 @@ const FILTERS = ["all", "placed", "preparing", "out_for_delivery", "delivered", 
 const PILL: Record<string, string> = {
   placed: "bg-gold/15 text-gold",
   preparing: "bg-chili/15 text-chili",
-  out_for_delivery: "bg-sky-400/15 text-sky-300",
-  delivered: "bg-lime-500/15 text-lime-400",
-  cancelled: "bg-white/10 text-sand/60",
+  out_for_delivery: "bg-sky-400/15 text-sky-700",
+  delivered: "bg-lime-500/15 text-lime-700",
+  cancelled: "bg-cream/10 text-sand/60",
 };
 
 export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
@@ -55,8 +55,8 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
             onClick={() => setFilter(f)}
             className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold capitalize transition ${
               filter === f
-                ? "bg-gold text-night"
-                : "border border-white/15 text-sand/70 hover:text-cream"
+                ? "bg-gold text-[#221809]"
+                : "border border-cream/15 text-sand/70 hover:text-cream"
             }`}
           >
             {f === "all" ? `All (${orders.length})` : f.replaceAll("_", " ")}
@@ -65,13 +65,13 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
       </div>
 
       {filtered.length === 0 ? (
-        <p className="mt-6 rounded-2xl border border-dashed border-white/15 p-10 text-center text-sm text-sand/60">
+        <p className="mt-6 rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/60">
           No orders in this bucket.
         </p>
       ) : (
         <ul className="mt-4 space-y-3">
           {filtered.map((o) => (
-            <li key={o.id} className="rounded-2xl border border-white/10 bg-card p-4">
+            <li key={o.id} className="rounded-2xl border border-cream/10 bg-card p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className={`rounded-full px-3 py-1 text-xs font-bold capitalize ${PILL[o.status] ?? PILL.placed}`}>
                   {o.status.replaceAll("_", " ")}
@@ -103,7 +103,7 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => setOpen(open === o.id ? null : o.id)}
-                  className="flex items-center gap-1 rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-bold text-sand/70 transition hover:text-cream"
+                  className="flex items-center gap-1 rounded-full border border-cream/15 px-3.5 py-1.5 text-xs font-bold text-sand/70 transition hover:text-cream"
                 >
                   {o.items.length} items
                   <ChevronDown className={`h-3.5 w-3.5 transition ${open === o.id ? "rotate-180" : ""}`} />
@@ -125,7 +125,7 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
               </div>
 
               {open === o.id && (
-                <ul className="mt-3 space-y-1.5 border-t border-white/10 pt-3 text-sm">
+                <ul className="mt-3 space-y-1.5 border-t border-cream/10 pt-3 text-sm">
                   {o.items.map((it, i) => (
                     <li key={i} className="flex justify-between gap-3">
                       <span className="text-sand/80">

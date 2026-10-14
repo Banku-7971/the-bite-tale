@@ -28,7 +28,7 @@ export default function SuccessView() {
         .
       </p>
       {id && (
-        <p className="mx-auto mt-4 w-fit rounded-full border border-white/15 bg-card px-4 py-2 font-mono text-xs text-sand/70">
+        <p className="mx-auto mt-4 w-fit rounded-full border border-cream/15 bg-card px-4 py-2 font-mono text-xs text-sand/70">
           Order #{id.slice(0, 8).toUpperCase()}
         </p>
       )}
@@ -38,13 +38,13 @@ export default function SuccessView() {
       <div className="mt-8 flex justify-center gap-3">
         <Link
           href="/shop"
-          className="flex items-center gap-2 rounded-full bg-gold px-7 py-3 font-bold text-night transition hover:bg-cream"
+          className="flex items-center gap-2 rounded-full bg-gold px-7 py-3 font-bold text-[#221809] transition hover:brightness-110"
         >
           Order more <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
         </Link>
         <Link
           href="/"
-          className="rounded-full border border-white/20 px-7 py-3 font-semibold transition hover:border-gold/60 hover:text-gold"
+          className="rounded-full border border-cream/20 px-7 py-3 font-semibold transition hover:border-gold/60 hover:text-gold"
         >
           Home
         </Link>

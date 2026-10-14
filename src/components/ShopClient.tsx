@@ -51,7 +51,7 @@ export default function ShopClient({
     <div>
       {/* search + filters */}
       <div className="flex flex-col gap-3 sm:flex-row">
-        <label className="flex flex-1 items-center gap-2.5 rounded-full border border-white/15 bg-card px-5 py-3 focus-within:border-gold/60">
+        <label className="flex flex-1 items-center gap-2.5 rounded-full border border-cream/15 bg-card px-5 py-3 focus-within:border-gold/60">
           <Search className="h-4 w-4 shrink-0 text-sand/50" />
           <input
             value={query}
@@ -67,7 +67,7 @@ export default function ShopClient({
             className={`flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-bold transition ${
               vegOnly
                 ? "border-leaf bg-leaf/20 text-cream"
-                : "border-white/15 bg-card text-sand/70 hover:border-leaf/60"
+                : "border-cream/15 bg-card text-sand/70 hover:border-leaf/60"
             }`}
           >
             <Leaf className="h-4 w-4" /> Veg
@@ -77,7 +77,7 @@ export default function ShopClient({
             className={`flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-bold transition ${
               bestOnly
                 ? "border-gold bg-gold/15 text-gold"
-                : "border-white/15 bg-card text-sand/70 hover:border-gold/50"
+                : "border-cream/15 bg-card text-sand/70 hover:border-gold/50"
             }`}
           >
             <Star className="h-4 w-4" /> Specials
@@ -87,7 +87,7 @@ export default function ShopClient({
             className={`rounded-full border px-4 py-3 text-sm font-bold transition ${
               maxPrice !== null
                 ? "border-gold bg-gold/15 text-gold"
-                : "border-white/15 bg-card text-sand/70 hover:border-gold/50"
+                : "border-cream/15 bg-card text-sand/70 hover:border-gold/50"
             }`}
           >
             Under ₹200
@@ -103,8 +103,8 @@ export default function ShopClient({
             onClick={() => setCat(c.slug)}
             className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold transition ${
               cat === c.slug
-                ? "bg-gold text-night shadow-lg shadow-gold/25"
-                : "border border-white/15 bg-card text-sand/70 hover:border-gold/50 hover:text-cream"
+                ? "bg-gold text-[#221809] shadow-lg shadow-gold/25"
+                : "border border-cream/15 bg-card text-sand/70 hover:border-gold/50 hover:text-cream"
             }`}
           >
             {c.name}
@@ -121,7 +121,7 @@ export default function ShopClient({
         {(bestOnly || maxPrice !== null || vegOnly || cat !== "all" || query) && (
           <button
             onClick={clearFilters}
-            className="flex items-center gap-1 rounded-full border border-white/15 px-3 py-1 text-xs font-bold text-sand/70 transition hover:border-chili/60 hover:text-chili"
+            className="flex items-center gap-1 rounded-full border border-cream/15 px-3 py-1 text-xs font-bold text-sand/70 transition hover:border-chili/60 hover:text-chili"
           >
             <X className="h-3 w-3" /> Clear filters
           </button>
@@ -129,7 +129,7 @@ export default function ShopClient({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-dashed border-white/15 p-12 text-center">
+        <div className="mt-6 rounded-2xl border border-dashed border-cream/15 p-12 text-center">
           <p className="font-display text-2xl">Nothing matched that craving</p>
           <p className="mt-2 text-sm text-sand/60">
             Try clearing the search or picking another category.

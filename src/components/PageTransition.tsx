@@ -15,7 +15,7 @@ export default function PageTransition({ children }: { children: ReactNode }) {
       <div key={`bar-${pathname}`} className="page-progress" aria-hidden="true" />
       <div key={`lift-${pathname}`} className="pointer-events-none fixed inset-0 z-[90]" aria-hidden="true">
         <motion.div
-          className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-night"
+          className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#131009]"
           initial={{ y: "100%" }}
           animate={{ y: ["100%", "0%", "0%", "-100%"] }}
           transition={{ duration: 1.1, times: [0, 0.36, 0.58, 1], ease: [0.65, 0, 0.35, 1] }}

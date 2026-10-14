@@ -117,13 +117,13 @@ export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festi
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
-            className="fixed right-0 top-0 z-[80] flex h-full w-full max-w-md flex-col border-l border-white/10 bg-coal"
+            className="fixed right-0 top-0 z-[80] flex h-full w-full max-w-md flex-col border-l border-cream/10 bg-coal"
           >
-            <div className="flex items-center justify-between border-b border-white/10 bg-gradient-to-r from-gold/10 via-transparent to-chili/10 p-4">
+            <div className="flex items-center justify-between border-b border-cream/10 bg-gradient-to-r from-gold/10 via-transparent to-chili/10 p-4">
               <div>
                 <h2 className="font-display text-xl font-black">
                   Your Thali{" "}
-                  <span className="rounded-full bg-gold px-2.5 py-0.5 align-middle text-sm text-night">
+                  <span className="rounded-full bg-gold px-2.5 py-0.5 align-middle text-sm text-[#221809]">
                     {visibleCount}
                   </span>
                 </h2>
@@ -185,7 +185,7 @@ export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festi
                   <Link
                     href="/shop"
                     onClick={closeCart}
-                    className="mt-1 flex items-center gap-2 rounded-full bg-gold px-7 py-3 text-sm font-black uppercase tracking-wider text-night shadow-xl shadow-gold/25 transition hover:scale-[1.03] hover:bg-cream active:scale-95"
+                    className="mt-1 flex items-center gap-2 rounded-full bg-gold px-7 py-3 text-sm font-black uppercase tracking-wider text-[#221809] shadow-xl shadow-gold/25 transition hover:scale-[1.03] hover:brightness-110 active:scale-95"
                   >
                     Order for adda <ArrowRight className="h-4 w-4" strokeWidth={3} />
                   </Link>
@@ -200,29 +200,29 @@ export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festi
                     <Shuffle className="h-3.5 w-3.5" /> Surprise me — pick for me
                   </button>
                   <div className="mt-3 flex w-full items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-sand/40">
-                    <span className="h-px flex-1 bg-white/10" />
+                    <span className="h-px flex-1 bg-cream/10" />
                     Or start with
-                    <span className="h-px flex-1 bg-white/10" />
+                    <span className="h-px flex-1 bg-cream/10" />
                   </div>
                   <div className="flex flex-wrap justify-center gap-2">
                     <Link
                       href="/shop?best=1"
                       onClick={closeCart}
-                      className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold text-sand/80 transition hover:border-gold/60 hover:text-gold"
+                      className="rounded-full border border-cream/15 px-4 py-2 text-xs font-bold text-sand/80 transition hover:border-gold/60 hover:text-gold"
                     >
                       House specials
                     </Link>
                     <Link
                       href="/shop?veg=1"
                       onClick={closeCart}
-                      className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold text-sand/80 transition hover:border-gold/60 hover:text-gold"
+                      className="rounded-full border border-cream/15 px-4 py-2 text-xs font-bold text-sand/80 transition hover:border-gold/60 hover:text-gold"
                     >
                       Veg picks
                     </Link>
                     <Link
                       href="/shop?max=200"
                       onClick={closeCart}
-                      className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold text-sand/80 transition hover:border-gold/60 hover:text-gold"
+                      className="rounded-full border border-cream/15 px-4 py-2 text-xs font-bold text-sand/80 transition hover:border-gold/60 hover:text-gold"
                     >
                       Under ₹200
                     </Link>
@@ -244,7 +244,7 @@ export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festi
                         animate={{ opacity: 1, x: 0, scale: 1 }}
                         exit={{ opacity: 0, x: 80, scale: 0.94 }}
                         transition={{ type: "spring", damping: 26, stiffness: 320 }}
-                        className="flex gap-3 rounded-3xl border border-white/10 bg-card p-3 shadow-lg shadow-black/20"
+                        className="flex gap-3 rounded-3xl border border-cream/10 bg-card p-3 shadow-lg shadow-black/20"
                       >
                         <Link
                           href={`/dish/${l.item!.slug}`}
@@ -286,7 +286,7 @@ export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festi
                             </button>
                           </div>
                           <div className="mt-2 flex items-center justify-between">
-                            <div className="flex items-center gap-1 rounded-full bg-gold p-1 text-night shadow-md shadow-gold/20">
+                            <div className="flex items-center gap-1 rounded-full bg-gold p-1 text-[#221809] shadow-md shadow-gold/20">
                               <button
                                 onClick={() => setQty(l.id, l.qty - 1)}
                                 className="grid h-6 w-6 place-items-center rounded-full transition hover:bg-night/15 active:scale-90"
@@ -323,7 +323,7 @@ export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festi
             </div>
 
             {detailed.length > 0 && (
-              <div className="border-t border-white/10 bg-coal/60 p-4">
+              <div className="border-t border-cream/10 bg-coal/60 p-4">
                 {(() => {
                   const subtotal = total;
                   const free = subtotal >= FREE_DELIVERY_AT;
@@ -364,7 +364,7 @@ export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festi
                 <Link
                   href="/checkout"
                   onClick={closeCart}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-gold py-4 font-black uppercase tracking-wider text-night shadow-xl shadow-gold/25 transition hover:bg-cream active:scale-[0.98]"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-gold py-4 font-black uppercase tracking-wider text-[#221809] shadow-xl shadow-gold/25 transition hover:brightness-110 active:scale-[0.98]"
                 >
                   Checkout <ArrowRight className="h-4 w-4" strokeWidth={3} />
                 </Link>

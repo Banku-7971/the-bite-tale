@@ -4,7 +4,7 @@ import { Clock, MapPin, Phone } from "lucide-react";
 
 export default function Footer({ year }: { year: number }) {
   return (
-    <footer className="border-t border-white/10 bg-coal">
+    <footer className="border-t border-cream/10 bg-coal">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:grid-cols-3 sm:px-6">
         <div>
           <div className="flex items-center gap-2.5">
@@ -77,7 +77,7 @@ export default function Footer({ year }: { year: number }) {
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/5 px-4 py-5 text-center text-xs leading-relaxed text-sand/40">
+      <div className="border-t border-cream/5 px-4 py-5 text-center text-xs leading-relaxed text-sand/40">
         © {year} The Bite Tale · Made with fire in Kolkata
         <br />
         Prices inclusive of GST · FSSAI Lic. No.: [ADD YOUR NUMBER]

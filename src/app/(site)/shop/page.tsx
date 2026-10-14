@@ -32,7 +32,7 @@ export default async function ShopPage() {
               {Array.from({ length: 6 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-64 animate-pulse rounded-2xl border border-white/10 bg-card"
+                  className="h-64 animate-pulse rounded-2xl border border-cream/10 bg-card"
                 />
               ))}
             </div>

@@ -54,7 +54,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
             </text>
           </svg>
           <span className="grid h-16 w-16 place-items-center rounded-full bg-gold shadow-xl shadow-gold/30">
-            <Flame className="h-7 w-7 text-night" strokeWidth={2.5} />
+            <Flame className="h-7 w-7 text-[#221809]" strokeWidth={2.5} />
           </span>
         </div>
       </div>
@@ -84,13 +84,13 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/shop"
-              className="flex items-center gap-2 rounded-full bg-gold px-7 py-3.5 font-bold text-night shadow-xl shadow-gold/25 transition hover:bg-cream"
+              className="flex items-center gap-2 rounded-full bg-gold px-7 py-3.5 font-bold text-[#221809] shadow-xl shadow-gold/25 transition hover:brightness-110"
             >
               Order now <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
             </Link>
             <Link
               href="/about"
-              className="rounded-full border border-white/20 px-7 py-3.5 font-semibold text-cream transition hover:border-gold/60 hover:text-gold"
+              className="rounded-full border border-cream/20 px-7 py-3.5 font-semibold text-cream transition hover:border-gold/60 hover:text-gold"
             >
               Our story
             </Link>
@@ -150,7 +150,7 @@ export function Bestsellers({ items }: { items: MenuItem[] }) {
         </div>
         <Link
           href="/shop"
-          className="hidden items-center gap-1.5 rounded-full border border-white/15 px-5 py-2.5 text-sm font-semibold transition hover:border-gold/60 hover:text-gold sm:flex"
+          className="hidden items-center gap-1.5 rounded-full border border-cream/15 px-5 py-2.5 text-sm font-semibold transition hover:border-gold/60 hover:text-gold sm:flex"
         >
           Full menu <ArrowRight className="h-4 w-4" />
         </Link>
@@ -191,14 +191,14 @@ export function WhyUs() {
     },
   ];
   return (
-    <section className="border-y border-white/5 bg-coal/60">
+    <section className="border-y border-cream/5 bg-coal/60">
       <div className="mx-auto grid max-w-6xl gap-5 px-4 py-16 sm:grid-cols-3 sm:px-6">
         {cards.map((c, i) => (
           <motion.div
             key={c.title}
             {...fadeUp}
             transition={{ duration: 0.5, delay: i * 0.1 }}
-            className="rounded-2xl border border-white/10 bg-card p-6"
+            className="rounded-2xl border border-cream/10 bg-card p-6"
           >
             <span className="grid h-11 w-11 place-items-center rounded-xl bg-gold/15 text-gold">
               <c.icon className="h-5 w-5" />
@@ -238,7 +238,7 @@ export function CategoriesStrip({ cats }: { cats: Category[] }) {
           >
             <Link
               href={`/shop?cat=${c.slug}`}
-              className="dish-art group flex h-32 items-end rounded-2xl border border-white/10 p-3 transition hover:border-gold/50"
+              className="dish-art group flex h-32 items-end rounded-2xl border border-cream/10 p-3 transition hover:border-gold/50"
             >
               <span className="relative z-10 flex items-center gap-1.5 text-sm font-bold">
                 {c.name}
@@ -269,7 +269,7 @@ export function CtaBanner() {
         </p>
         <Link
           href="/shop"
-          className="mt-7 inline-flex items-center gap-2 rounded-full bg-gold px-8 py-3.5 font-bold text-night shadow-xl shadow-gold/25 transition hover:bg-cream"
+          className="mt-7 inline-flex items-center gap-2 rounded-full bg-gold px-8 py-3.5 font-bold text-[#221809] shadow-xl shadow-gold/25 transition hover:brightness-110"
         >
           Start your order <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
         </Link>

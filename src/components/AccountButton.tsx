@@ -30,7 +30,7 @@ export default function AccountButton() {
     return (
       <Link
         href="/login"
-        className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-cream/5 transition hover:bg-cream/10"
+        className="grid h-10 w-10 place-items-center rounded-full border border-cream/15 bg-cream/5 transition hover:bg-cream/10"
         aria-label="Log in"
         title="Log in to review dishes"
       >
@@ -43,7 +43,7 @@ export default function AccountButton() {
     <div className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="grid h-10 w-10 place-items-center rounded-full bg-gold font-display text-lg font-black text-night"
+        className="grid h-10 w-10 place-items-center rounded-full bg-gold font-display text-lg font-black text-[#221809]"
         aria-label="Account"
         title={email}
       >
@@ -52,7 +52,7 @@ export default function AccountButton() {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-white/10 bg-coal p-3 shadow-2xl">
+          <div className="absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-cream/10 bg-coal p-3 shadow-2xl">
             <p className="truncate px-2 py-1.5 text-xs text-sand/60">{email}</p>
             <button
               onClick={() => startTransition(() => signOut())}

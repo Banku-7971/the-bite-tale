@@ -33,7 +33,7 @@ export default function DishDetail({
 
   return (
     <div className="mt-6 grid gap-8 lg:grid-cols-2">
-      <div className="dish-art relative min-h-72 overflow-hidden rounded-3xl border border-white/10 lg:min-h-96">
+      <div className="dish-art relative min-h-72 overflow-hidden rounded-3xl border border-cream/10 lg:min-h-96">
         {dish.image_url && (
           <Image
             src={dish.image_url}
@@ -48,13 +48,13 @@ export default function DishDetail({
         <div className="absolute bottom-4 left-4 z-10 flex gap-2">
           <VegMark veg={dish.is_veg} />
           {dish.is_bestseller && (
-            <span className="flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-night">
-              <Star className="h-3 w-3 fill-night" /> Bestseller
+            <span className="flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-[#221809]">
+              <Star className="h-3 w-3 fill-[#221809]" /> Bestseller
             </span>
           )}
         </div>
         {!dish.image_url && (
-          <span className="font-display absolute inset-0 grid place-items-center text-[10rem] font-black text-cream/15">
+          <span className="font-display absolute inset-0 grid place-items-center text-[10rem] font-black text-[#faf3e6]/15">
             {dish.name.charAt(0)}
           </span>
         )}
@@ -100,7 +100,7 @@ export default function DishDetail({
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1 rounded-full border border-white/15 p-1.5">
+          <div className="flex items-center gap-1 rounded-full border border-cream/15 p-1.5">
             <button
               onClick={() => setQty((q) => Math.max(1, q - 1))}
               className="grid h-9 w-9 place-items-center rounded-full transition hover:bg-cream/10"
@@ -122,7 +122,7 @@ export default function DishDetail({
               add(dish.id, qty);
               openCart();
             }}
-            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-bold text-night shadow-xl shadow-gold/25 transition hover:bg-cream sm:flex-none sm:px-8"
+            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-bold text-[#221809] shadow-xl shadow-gold/25 transition hover:brightness-110 sm:flex-none sm:px-8"
           >
             <ShoppingBag className="h-4 w-4" strokeWidth={2.5} />
             Add · {formatINR(dish.price_inr * qty)}

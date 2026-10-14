@@ -107,7 +107,7 @@ export default function ReviewsSection({
   return (
     <section className="mt-14 grid gap-6 lg:grid-cols-[340px_1fr]">
       {/* summary */}
-      <div className="h-fit rounded-2xl border border-white/10 bg-card p-6">
+      <div className="h-fit rounded-2xl border border-cream/10 bg-card p-6">
         <h2 className="font-display text-xl font-bold">Reviews</h2>
         {summary.count > 0 ? (
           <>
@@ -144,7 +144,7 @@ export default function ReviewsSection({
 
       {/* list + form */}
       <div>
-        <div className="rounded-2xl border border-white/10 bg-card p-6">
+        <div className="rounded-2xl border border-cream/10 bg-card p-6">
           <h3 className="flex items-center gap-2 font-display text-lg font-bold">
             <PenLine className="h-4 w-4 text-gold" /> Write a review
           </h3>
@@ -182,7 +182,7 @@ export default function ReviewsSection({
                 maxLength={80}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Headline (optional)"
-                className="w-full rounded-xl border border-white/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/35 focus:border-gold/70"
+                className="w-full rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/35 focus:border-gold/70"
               />
               <textarea
                 value={body}
@@ -192,17 +192,17 @@ export default function ReviewsSection({
                 rows={3}
                 onChange={(e) => setBody(e.target.value)}
                 placeholder="How was it? Spice, portion, delivery…"
-                className="w-full resize-y rounded-xl border border-white/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/35 focus:border-gold/70"
+                className="w-full resize-y rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/35 focus:border-gold/70"
               />
               {msg && (
-                <p className={`rounded-xl border px-4 py-2.5 text-sm ${msg.ok ? "border-lime-500/50 bg-lime-500/10 text-lime-300" : "border-chili/50 bg-chili/10 text-chili"}`}>
+                <p className={`rounded-xl border px-4 py-2.5 text-sm ${msg.ok ? "border-lime-500/50 bg-lime-500/10 text-lime-700" : "border-chili/50 bg-chili/10 text-chili"}`}>
                   {msg.text}
                 </p>
               )}
               <button
                 type="submit"
                 disabled={pending}
-                className="flex items-center gap-2 rounded-full bg-gold px-6 py-2.5 text-sm font-bold text-night transition hover:bg-cream disabled:opacity-60"
+                className="flex items-center gap-2 rounded-full bg-gold px-6 py-2.5 text-sm font-bold text-[#221809] transition hover:brightness-110 disabled:opacity-60"
               >
                 {pending && <Loader2 className="h-4 w-4 animate-spin" />}
                 Post review
@@ -213,7 +213,7 @@ export default function ReviewsSection({
 
         <ul className="mt-4 space-y-3">
           {initialReviews.map((r) => (
-            <li key={r.id} className="rounded-2xl border border-white/10 bg-card p-5">
+            <li key={r.id} className="rounded-2xl border border-cream/10 bg-card p-5">
               <div className="flex items-center justify-between gap-2">
                 <Stars value={r.rating} className="h-3.5 w-3.5" />
                 <span className="text-xs text-sand/45">
@@ -237,7 +237,7 @@ export default function ReviewsSection({
             </li>
           ))}
           {initialReviews.length === 0 && (
-            <li className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-sm text-sand/55">
+            <li className="rounded-2xl border border-dashed border-cream/15 p-8 text-center text-sm text-sand/55">
               Nothing here yet.
             </li>
           )}

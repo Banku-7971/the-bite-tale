@@ -35,7 +35,7 @@ export default async function AdminLayout({
 
   return (
     <div className="min-h-screen bg-night">
-      <header className="border-b border-white/10 bg-coal/80 backdrop-blur">
+      <header className="border-b border-cream/10 bg-coal/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3 sm:px-6">
           <span className="mr-2 flex items-center gap-2">
             <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full ring-2 ring-gold/60">
@@ -55,7 +55,7 @@ export default async function AdminLayout({
           <span className="ml-auto flex items-center gap-2">
             <Link
               href="/"
-              className="rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-sand/70 transition hover:text-cream"
+              className="rounded-full border border-cream/15 px-4 py-2 text-sm font-semibold text-sand/70 transition hover:text-cream"
             >
               View site
             </Link>

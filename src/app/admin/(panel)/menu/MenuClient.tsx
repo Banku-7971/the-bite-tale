@@ -113,13 +113,13 @@ export default function MenuClient({
   }
 
   const inputCls =
-    "w-full rounded-xl border border-white/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/35 focus:border-gold/70";
+    "w-full rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/35 focus:border-gold/70";
 
   return (
     <div>
       <button
         onClick={openAdd}
-        className="flex items-center gap-2 rounded-full bg-gold px-6 py-2.5 text-sm font-bold text-night transition hover:bg-cream"
+        className="flex items-center gap-2 rounded-full bg-gold px-6 py-2.5 text-sm font-bold text-[#221809] transition hover:brightness-110"
       >
         <Plus className="h-4 w-4" strokeWidth={3} /> Add new dish
       </button>
@@ -181,7 +181,7 @@ export default function MenuClient({
                   key={k}
                   type="button"
                   onClick={() => setF({ ...f, [k]: !v })}
-                  className={`rounded-full border px-4 py-2 text-xs font-bold transition ${v ? "border-gold bg-gold/15 text-gold" : "border-white/15 text-sand/60"}`}
+                  className={`rounded-full border px-4 py-2 text-xs font-bold transition ${v ? "border-gold bg-gold/15 text-gold" : "border-cream/15 text-sand/60"}`}
                 >
                   {v ? "✓ " : ""}{label}
                 </button>
@@ -189,22 +189,22 @@ export default function MenuClient({
             </div>
             <label className="text-xs font-bold uppercase tracking-wider text-sand/60 sm:col-span-2">
               Photo (JPG/PNG/WebP, under 2MB){editingId ? " — leave empty to keep current" : ""}
-              <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => onPhoto(e.target.files?.[0])} className="mt-1.5 block w-full text-sm text-sand/70 file:mr-3 file:rounded-full file:border-0 file:bg-gold file:px-4 file:py-2 file:text-xs file:font-bold file:text-night" />
+              <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => onPhoto(e.target.files?.[0])} className="mt-1.5 block w-full text-sm text-sand/70 file:mr-3 file:rounded-full file:border-0 file:bg-gold file:px-4 file:py-2 file:text-xs file:font-bold file:text-[#221809]" />
             </label>
             {photoPreview && (
-              <div className="relative h-28 w-40 overflow-hidden rounded-xl border border-white/15 sm:col-span-2">
+              <div className="relative h-28 w-40 overflow-hidden rounded-xl border border-cream/15 sm:col-span-2">
                 <Image src={photoPreview} alt="Dish preview" fill className="object-cover" unoptimized={photoPreview.startsWith("blob:")} />
               </div>
             )}
           </div>
 
           {msg && (
-            <p className={`mt-4 rounded-xl border px-4 py-3 text-sm ${msg.ok ? "border-lime-500/50 bg-lime-500/10 text-lime-300" : "border-chili/50 bg-chili/10 text-chili"}`}>
+            <p className={`mt-4 rounded-xl border px-4 py-3 text-sm ${msg.ok ? "border-lime-500/50 bg-lime-500/10 text-lime-700" : "border-chili/50 bg-chili/10 text-chili"}`}>
               {msg.text}
             </p>
           )}
 
-          <button type="submit" disabled={pending} className="mt-4 flex items-center gap-2 rounded-full bg-gold px-7 py-3 text-sm font-bold text-night transition hover:bg-cream disabled:opacity-60">
+          <button type="submit" disabled={pending} className="mt-4 flex items-center gap-2 rounded-full bg-gold px-7 py-3 text-sm font-bold text-[#221809] transition hover:brightness-110 disabled:opacity-60">
             {pending && <Loader2 className="h-4 w-4 animate-spin" />}
             {editingId ? "Save changes" : "Add to menu"}
           </button>
@@ -213,7 +213,7 @@ export default function MenuClient({
 
       <ul className="mt-4 space-y-2.5">
         {items.map((it) => (
-          <li key={it.id} className={`flex items-center gap-3 rounded-2xl border p-3 transition ${it.is_available ? "border-white/10 bg-card" : "border-white/5 bg-card/50 opacity-60"}`}>
+          <li key={it.id} className={`flex items-center gap-3 rounded-2xl border p-3 transition ${it.is_available ? "border-cream/10 bg-card" : "border-cream/5 bg-card/50 opacity-60"}`}>
             <span className="relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-coal">
               {it.image_url ? (
                 <Image src={it.image_url} alt={it.name} fill className="object-cover" sizes="48px" />
@@ -231,7 +231,7 @@ export default function MenuClient({
             <button
               onClick={() => flip(it.id, !it.is_available)}
               disabled={pending}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${it.is_available ? "bg-lime-500/15 text-lime-300" : "bg-white/10 text-sand/50"}`}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${it.is_available ? "bg-lime-500/15 text-lime-700" : "bg-cream/10 text-sand/50"}`}
               title="Toggle availability"
             >
               {it.is_available ? "Live" : "Hidden"}
@@ -245,7 +245,7 @@ export default function MenuClient({
           </li>
         ))}
         {items.length === 0 && (
-          <li className="rounded-2xl border border-dashed border-white/15 p-10 text-center text-sm text-sand/60">
+          <li className="rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/60">
             No dishes yet — add your first one above.
           </li>
         )}

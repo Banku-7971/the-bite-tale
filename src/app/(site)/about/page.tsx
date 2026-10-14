@@ -39,7 +39,7 @@ export default function AboutPage() {
         ].map((c) => (
           <div
             key={c.t}
-            className="rounded-2xl border border-white/10 bg-card p-5"
+            className="rounded-2xl border border-cream/10 bg-card p-5"
           >
             <c.icon className="h-5 w-5 text-gold" />
             <p className="font-display mt-3 font-semibold">{c.t}</p>
@@ -50,7 +50,7 @@ export default function AboutPage() {
 
       <Link
         href="/shop"
-        className="mt-10 inline-flex items-center gap-2 rounded-full bg-gold px-8 py-3.5 font-bold text-night shadow-xl shadow-gold/25 transition hover:bg-cream"
+        className="mt-10 inline-flex items-center gap-2 rounded-full bg-gold px-8 py-3.5 font-bold text-[#221809] shadow-xl shadow-gold/25 transition hover:brightness-110"
       >
         Taste the story <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
       </Link>

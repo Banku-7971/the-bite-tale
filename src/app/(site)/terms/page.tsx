@@ -17,12 +17,13 @@ export default function TermsPage() {
 
       <P>
         The Bite Tale (&quot;we&quot;, &quot;our&quot;) is a cloud kitchen operating from
-        Sector V, Salt Lake, Kolkata 700091. By placing an order on this website you
+        23/A Haritaki Bagan Lane, Kolkata 700006. By placing an order on this website you
         agree to these terms.
       </P>
       <H>1. Orders &amp; pricing</H>
       <P>
-        All prices are in Indian Rupees and inclusive of GST. Menu items, prices and
+        All prices are in Indian Rupees and no GST is charged — we are a newly
+        opened kitchen below the GST threshold. Menu items, prices and
         availability may change without notice. An order is confirmed only when you see
         the confirmation screen; we may cancel an order (with full refund) if an item is
         unavailable or an address is outside our delivery zone.

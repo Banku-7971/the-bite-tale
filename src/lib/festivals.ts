@@ -71,7 +71,7 @@ const Q = {
 // Rotating pools (10-minute buckets — see getFestivalState).
 const MAA_ASCHE_POOL = [
   "Maa asche — shiuli falls, kaash sways, the countdown is on.",
-  "Maa asche — pandal bamboo rises over Salt Lake.",
+  "Maa asche — pandal bamboo rises over Kolkata.",
   "Maa asche — notun jama, purono adda, full pet pujo loading.",
   "Maa asche — dhaker baaje ekhon thekei.",
   "Maa asche — alor malay shohor, khaabarer gondhe bhora.",

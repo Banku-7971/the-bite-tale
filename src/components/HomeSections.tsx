@@ -68,7 +68,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
         >
           <p className="inline-flex items-center gap-3 rounded-full border border-gold/40 bg-white/70 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-gold shadow-sm backdrop-blur">
             <span className="h-px w-6 bg-gold/60" aria-hidden="true" />
-            <Flame className="h-3.5 w-3.5" /> Salt Lake · Cooked fresh to order
+            <Flame className="h-3.5 w-3.5" /> North Kolkata · Cooked fresh to order
             <span className="h-px w-6 bg-gold/60" aria-hidden="true" />
           </p>
           <h1 className="font-display mt-6 text-5xl font-black leading-[1.02] tracking-tight sm:text-7xl">

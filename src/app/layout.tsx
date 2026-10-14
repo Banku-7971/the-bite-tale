@@ -12,7 +12,7 @@ const display = Fraunces({
 export const metadata: Metadata = {
   title: "The Bite Tale — Kolkata Cloud Kitchen",
   description:
-    "Rolls, desi-Chinese, kebabs & sondesh desserts, cooked fresh in Salt Lake and delivered across Kolkata.",
+    "Rolls, desi-Chinese, kebabs & sondesh desserts, cooked fresh in North Kolkata and delivered across the city.",
   icons: { icon: "/logo.jpg" },
 };
 

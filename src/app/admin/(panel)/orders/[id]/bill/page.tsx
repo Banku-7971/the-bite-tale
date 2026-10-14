@@ -70,7 +70,7 @@ export default async function BillPage({
               Every bite has a story
             </p>
             <p className="mt-2 text-xs text-[#a89880]">
-              Sector V, Salt Lake, Kolkata 700091 · +91 98765 43210
+              23/A Haritaki Bagan Lane, Kolkata 700006 · +91 98765 43210
             </p>
           </div>
 
@@ -125,7 +125,7 @@ export default async function BillPage({
           <div className="bg-[#faf3e6] px-6 py-4 text-center">
             <p className="font-display text-lg font-black">Dhonnobad for ordering!</p>
             <p className="mt-1 text-xs text-[#77644f]">
-              Made with fire in Kolkata · Prices inclusive of GST
+              Made with fire in Kolkata · No GST charged
               <br />
               FSSAI Lic. No.: [ADD YOUR NUMBER]
             </p>

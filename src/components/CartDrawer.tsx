@@ -230,7 +230,7 @@ export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festi
                   <p className="mt-1 text-[10px] font-bold uppercase leading-relaxed tracking-[0.14em] text-sand/35">
                     Delivering across Kolkata
                     <br />
-                    Salt Lake · Park Street · Behala &amp; beyond
+                    Hot from Haritaki Bagan
                   </p>
                 </div>
               ) : (

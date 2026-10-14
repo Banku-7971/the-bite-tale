@@ -20,7 +20,7 @@ export default function Footer({ year }: { year: number }) {
           </p>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#a89880]">
             Kolkata&apos;s cloud kitchen for rolls, Chinese, kebabs and
-            sondesh desserts — cooked fresh in Salt Lake, delivered hot.
+            sondesh desserts — cooked fresh in Haritaki Bagan, delivered hot.
           </p>
         </div>
         <div className="text-sm">
@@ -30,7 +30,7 @@ export default function Footer({ year }: { year: number }) {
           <ul className="mt-4 space-y-3 text-[#cfc2ad]">
             <li className="flex gap-2.5">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-              Sector V, Salt Lake, Kolkata 700091
+              23/A Haritaki Bagan Lane, Kolkata 700006
             </li>
             <li className="flex gap-2.5">
               <Clock className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
@@ -83,7 +83,7 @@ export default function Footer({ year }: { year: number }) {
       <div className="border-t border-white/10 px-4 py-5 text-center text-xs leading-relaxed text-[#8a7a63]">
         © {year} The Bite Tale · Made with fire in Kolkata
         <br />
-        Prices inclusive of GST · FSSAI Lic. No.: [ADD YOUR NUMBER]
+        No GST charged · FSSAI Lic. No.: [ADD YOUR NUMBER]
       </div>
     </footer>
   );

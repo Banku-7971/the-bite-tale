@@ -3,7 +3,7 @@ import { ArrowRight, Flame, HeartHandshake, Leaf } from "lucide-react";
 
 export const metadata = {
   title: "Our story — The Bite Tale",
-  description: "Why The Bite Tale exists: honest Kolkata food from a Salt Lake cloud kitchen.",
+  description: "Why The Bite Tale exists: honest Kolkata food from a Haritaki Bagan cloud kitchen.",
 };
 
 export default function AboutPage() {
@@ -13,7 +13,7 @@ export default function AboutPage() {
         Our story
       </p>
       <h1 className="font-display mt-2 text-4xl font-black sm:text-5xl">
-        Born in a Salt Lake kitchen, raised by Kolkata&apos;s hunger.
+        Born in a Haritaki Bagan kitchen, raised by Kolkata&apos;s hunger.
       </h1>
       <div className="mt-8 space-y-5 leading-relaxed text-sand/75">
         <p>

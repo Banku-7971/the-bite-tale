@@ -241,8 +241,8 @@ export default function CheckoutClient({ menu }: { menu: MenuItem[] }) {
           </div>
         </div>
         <p className="mt-3 text-xs leading-relaxed text-sand/50">
-          Free delivery over ₹499. Prices inclusive of GST and verified on our
-          server at checkout — what you see is what you pay.
+          Free delivery over ₹499. Prices verified on our server at checkout —
+          what you see is what you pay.
         </p>
       </div>
     </div>

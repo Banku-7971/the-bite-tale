@@ -28,6 +28,7 @@ type CartCtx = {
 
 const Ctx = createContext<CartCtx | null>(null);
 const KEY = "tbt-cart-v1";
+const OPENS_KEY = "tbt-opens-v1";
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>(() => {
@@ -40,7 +41,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   });
   const [isOpen, setIsOpen] = useState(false);
-  const [opens, setOpens] = useState(0);
+  // Persists across visits (localStorage) so every open — today, tomorrow,
+  // next week — deals a fresh quote/layout instead of resetting to zero.
+  const [opens, setOpens] = useState(() => {
+    if (typeof window === "undefined") return 0;
+    try {
+      return Number(localStorage.getItem(OPENS_KEY) ?? 0) || 0;
+    } catch {
+      return 0;
+    }
+  });
 
   useEffect(() => {
     try {
@@ -78,7 +88,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clear = useCallback(() => setLines([]), []);
   const openCart = useCallback(() => {
-    setOpens((o) => o + 1);
+    setOpens((o) => {
+      const n = (o + 1) % 100000;
+      try {
+        localStorage.setItem(OPENS_KEY, String(n));
+      } catch {
+        /* ignore */
+      }
+      return n;
+    });
     setIsOpen(true);
   }, []);
   const closeCart = useCallback(() => setIsOpen(false), []);

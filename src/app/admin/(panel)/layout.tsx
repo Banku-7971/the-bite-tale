@@ -5,6 +5,7 @@ import {
   BarChart3,
   LogOut,
   ReceiptText,
+  Settings2,
   UtensilsCrossed,
 } from "lucide-react";
 import { requireAdminPage } from "@/lib/admin";
@@ -17,6 +18,7 @@ const TABS = [
   { href: "/admin", label: "Dashboard", icon: BarChart3 },
   { href: "/admin/orders", label: "Orders", icon: ReceiptText },
   { href: "/admin/menu", label: "Menu", icon: UtensilsCrossed },
+  { href: "/admin/settings", label: "Settings", icon: Settings2 },
 ];
 
 async function logout() {

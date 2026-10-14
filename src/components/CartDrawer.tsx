@@ -49,10 +49,17 @@ function CartEmojiField({ seed }: { seed: number }) {
   );
 }
 
-const FREE_DELIVERY_AT = 499;
-const DELIVERY_FEE = 29;
-
-export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festival: FestivalState }) {
+export default function CartDrawer({
+  menu,
+  festival,
+  deliveryFee,
+  freeDeliveryAt,
+}: {
+  menu: MenuItem[];
+  festival: FestivalState;
+  deliveryFee: number;
+  freeDeliveryAt: number;
+}) {
   // Clock buckets (5 mins): everyone ends up on the same face, and it
   // always moves. Starts at bucket 0 (stable for prerender) and syncs to
   // wall-clock time on ticks — the drawer is closed until opened, so the
@@ -326,8 +333,8 @@ export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festi
               <div className="border-t border-cream/10 bg-coal/60 p-4">
                 {(() => {
                   const subtotal = total;
-                  const free = subtotal >= FREE_DELIVERY_AT;
-                  const away = FREE_DELIVERY_AT - subtotal;
+                  const free = subtotal >= freeDeliveryAt;
+                  const away = freeDeliveryAt - subtotal;
                   return (
                     <div className="mb-3 rounded-2xl border border-gold/25 bg-gold/5 p-3">
                       <p className="flex items-center gap-1.5 text-xs font-bold text-gold">
@@ -341,7 +348,7 @@ export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festi
                           className="h-full rounded-full bg-gradient-to-r from-chili via-gold to-gold"
                           initial={false}
                           animate={{
-                            width: `${Math.min(100, Math.round((subtotal / FREE_DELIVERY_AT) * 100))}%`,
+                            width: `${freeDeliveryAt > 0 ? Math.min(100, Math.round((subtotal / freeDeliveryAt) * 100)) : 100}%`,
                           }}
                           transition={{ type: "spring", damping: 25, stiffness: 200 }}
                         />
@@ -358,7 +365,7 @@ export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festi
                   </span>
                 </div>
                 <p className="mb-3 text-[11px] text-sand/50">
-                  + {total >= FREE_DELIVERY_AT ? "FREE" : formatINR(DELIVERY_FEE)} delivery ·
+                  + {total >= freeDeliveryAt ? "FREE" : formatINR(deliveryFee)} delivery ·
                   pay on arrival
                 </p>
                 <Link

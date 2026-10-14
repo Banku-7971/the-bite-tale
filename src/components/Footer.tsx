@@ -2,7 +2,19 @@ import Image from "next/image";
 import Link from "next/link";
 import { Clock, MapPin, Phone } from "lucide-react";
 
-export default function Footer({ year }: { year: number }) {
+export default function Footer({
+  year,
+  phone,
+  address,
+  hours,
+  fssai,
+}: {
+  year: number;
+  phone: string;
+  address: string;
+  hours: string;
+  fssai: string;
+}) {
   return (
     <footer className="bg-[#241a10] text-[#cfc2ad]">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:grid-cols-3 sm:px-6">
@@ -30,15 +42,15 @@ export default function Footer({ year }: { year: number }) {
           <ul className="mt-4 space-y-3 text-[#cfc2ad]">
             <li className="flex gap-2.5">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-              23/A Haritaki Bagan Lane, Kolkata 700006
+              {address}
             </li>
             <li className="flex gap-2.5">
               <Clock className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-              Open daily · 11 AM – 11 PM
+              {hours}
             </li>
             <li className="flex gap-2.5">
               <Phone className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-              +91 98765 43210
+              {phone}
             </li>
           </ul>
         </div>
@@ -83,7 +95,7 @@ export default function Footer({ year }: { year: number }) {
       <div className="border-t border-white/10 px-4 py-5 text-center text-xs leading-relaxed text-[#8a7a63]">
         © {year} The Bite Tale · Made with fire in Kolkata
         <br />
-        No GST charged · FSSAI Lic. No.: [ADD YOUR NUMBER]
+        No GST charged · FSSAI Lic. No.: {fssai}
       </div>
     </footer>
   );

@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/dishes";
+import { DEFAULT_SETTINGS } from "@/lib/settings-shared";
+import { getSiteSettings } from "@/lib/settings";
 import PrintButton from "./PrintButton";
 
 export const metadata = { title: "Bill — Admin" };
@@ -21,19 +23,21 @@ export default async function BillPage({
   if (!isUuid(id)) notFound();
 
   const supabase = await createClient();
-  const [{ data: order }, { data: items }] = await Promise.all([
+  const [{ data: order }, { data: items }, settings] = await Promise.all([
     supabase.from("orders").select("*").eq("id", id).maybeSingle(),
     supabase
       .from("order_items")
       .select("*")
       .eq("order_id", id)
       .order("created_at"),
+    getSiteSettings().catch(() => DEFAULT_SETTINGS),
   ]);
   if (!order) notFound();
 
   const lines = items ?? [];
   const subtotal = lines.reduce((n, l) => n + l.qty * l.unit_price_inr, 0);
-  const delivery = subtotal >= 499 || subtotal === 0 ? 0 : 29;
+  const delivery =
+    subtotal >= settings.freeDeliveryAt || subtotal === 0 ? 0 : settings.deliveryFee;
   const grand = subtotal + delivery;
   const when = new Date(order.created_at).toLocaleString("en-IN", {
     day: "numeric",
@@ -70,7 +74,7 @@ export default async function BillPage({
               Every bite has a story
             </p>
             <p className="mt-2 text-xs text-[#a89880]">
-              23/A Haritaki Bagan Lane, Kolkata 700006 · +91 98765 43210
+              {settings.address} · {settings.phone}
             </p>
           </div>
 
@@ -127,7 +131,7 @@ export default async function BillPage({
             <p className="mt-1 text-xs text-[#77644f]">
               Made with fire in Kolkata · No GST charged
               <br />
-              FSSAI Lic. No.: [ADD YOUR NUMBER]
+              FSSAI Lic. No.: {settings.fssai}
             </p>
             <div
               aria-hidden="true"

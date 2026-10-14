@@ -8,7 +8,15 @@ import { useCart } from "@/lib/cart";
 import { formatINR, type MenuItem } from "@/lib/dishes";
 import { placeOrder } from "./actions";
 
-export default function CheckoutClient({ menu }: { menu: MenuItem[] }) {
+export default function CheckoutClient({
+  menu,
+  deliveryFee,
+  freeDeliveryAt,
+}: {
+  menu: MenuItem[];
+  deliveryFee: number;
+  freeDeliveryAt: number;
+}) {
   const router = useRouter();
   const { lines, clear } = useCart();
   const [pending, startTransition] = useTransition();
@@ -36,7 +44,7 @@ export default function CheckoutClient({ menu }: { menu: MenuItem[] }) {
     (n, l) => n + l.item!.price_inr * l.qty,
     0
   );
-  const delivery = total >= 499 || total === 0 ? 0 : 29;
+  const delivery = total >= freeDeliveryAt || total === 0 ? 0 : deliveryFee;
   const grand = total + delivery;
 
   function submit() {
@@ -241,7 +249,8 @@ export default function CheckoutClient({ menu }: { menu: MenuItem[] }) {
           </div>
         </div>
         <p className="mt-3 text-xs leading-relaxed text-sand/50">
-          Free delivery over ₹499. Prices verified on our server at checkout —
+          Free delivery over {formatINR(freeDeliveryAt)}. Prices verified on our
+          server at checkout —
           what you see is what you pay.
         </p>
       </div>

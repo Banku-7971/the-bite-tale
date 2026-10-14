@@ -1,5 +1,7 @@
 import CheckoutClient from "./CheckoutClient";
 import { getMenuItems } from "@/lib/menu";
+import { DEFAULT_SETTINGS } from "@/lib/settings-shared";
+import { getSiteSettings } from "@/lib/settings";
 
 export const metadata = {
   title: "Checkout — The Bite Tale",
@@ -7,7 +9,10 @@ export const metadata = {
 };
 
 export default async function CheckoutPage() {
-  const menu = await getMenuItems().catch(() => []);
+  const [menu, settings] = await Promise.all([
+    getMenuItems().catch(() => []),
+    getSiteSettings().catch(() => DEFAULT_SETTINGS),
+  ]);
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <p className="text-xs font-bold uppercase tracking-[0.22em] text-gold">
@@ -17,7 +22,11 @@ export default async function CheckoutPage() {
         Checkout
       </h1>
       <div className="mt-8">
-        <CheckoutClient menu={menu} />
+        <CheckoutClient
+          menu={menu}
+          deliveryFee={settings.deliveryFee}
+          freeDeliveryAt={settings.freeDeliveryAt}
+        />
       </div>
     </div>
   );

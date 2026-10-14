@@ -2,6 +2,7 @@ import { cacheLife } from "next/cache";
 import SiteShell from "@/components/SiteShell";
 import { getMenuItems } from "@/lib/menu";
 import { getFestivalState, type FestivalState } from "@/lib/festivals";
+import { getSiteSettings } from "@/lib/settings";
 import type { MenuItem } from "@/lib/dishes";
 
 async function getYear() {
@@ -29,10 +30,19 @@ export default async function SiteLayout({
   } catch {
     menu = [];
   }
-  const [year, festival] = await Promise.all([getYear(), getFestival()]);
+  const [year, festival, settings] = await Promise.all([
+    getYear(),
+    getFestival(),
+    getSiteSettings().catch(() => null),
+  ]);
 
   return (
-    <SiteShell menu={menu} year={year} festival={festival}>
+    <SiteShell
+      menu={menu}
+      year={year}
+      festival={festival}
+      settings={settings}
+    >
       {children}
     </SiteShell>
   );

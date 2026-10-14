@@ -18,7 +18,7 @@ export default function ManualOrderClient({
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState("all");
   const [picked, setPicked] = useState<Record<string, number>>({});
-  const [form, setForm] = useState({ name: "", phone: "", address: "", payment: "cod" as "cod" | "upi" });
+  const [form, setForm] = useState({ name: "", phone: "", address: "", payment: "cod" as "cod" | "upi", distance: "" });
   const [error, setError] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
@@ -47,7 +47,15 @@ export default function ManualOrderClient({
   function submit() {
     setError(null);
     startTransition(async () => {
-      const res = await createManualOrder({ ...form, lines });
+      const d = form.distance.trim() === "" ? undefined : Number(form.distance);
+      const res = await createManualOrder({
+        name: form.name,
+        phone: form.phone,
+        address: form.address,
+        payment: form.payment,
+        distanceKm: typeof d === "number" && Number.isFinite(d) ? d : undefined,
+        lines,
+      });
       if (!res.ok || !res.orderId) {
         setError(res.error ?? "Save failed.");
         return;
@@ -151,6 +159,17 @@ export default function ManualOrderClient({
             maxLength={500}
             onChange={(e) => setForm({ ...form, address: e.target.value })}
             placeholder="Full address"
+          />
+          <input
+            className={inputCls}
+            value={form.distance}
+            inputMode="decimal"
+            maxLength={6}
+            onChange={(e) =>
+              setForm({ ...form, distance: e.target.value.replace(/[^0-9.]/g, "") })
+            }
+            placeholder="Distance in km (optional — auto fee)"
+            autoComplete="off"
           />
           <div className="grid grid-cols-2 gap-2">
             {(

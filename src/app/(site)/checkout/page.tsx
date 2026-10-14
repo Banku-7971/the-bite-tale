@@ -26,6 +26,14 @@ export default async function CheckoutPage() {
           menu={menu}
           deliveryFee={settings.deliveryFee}
           freeDeliveryAt={settings.freeDeliveryAt}
+          zone={{
+            kitchenLat: settings.kitchenLat,
+            kitchenLng: settings.kitchenLng,
+            baseFee: settings.deliveryFee,
+            baseKm: settings.baseKm,
+            perKm: settings.perKm,
+            maxKm: settings.maxKm,
+          }}
         />
       </div>
     </div>

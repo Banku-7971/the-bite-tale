@@ -8,6 +8,11 @@ export type SiteSettings = {
   deliveryFee: number;
   freeDeliveryAt: number;
   announcement: string;
+  kitchenLat: number;
+  kitchenLng: number;
+  baseKm: number;
+  perKm: number;
+  maxKm: number;
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -18,4 +23,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   deliveryFee: 29,
   freeDeliveryAt: 499,
   announcement: "",
+  kitchenLat: 22.5854,
+  kitchenLng: 88.3727,
+  baseKm: 2,
+  perKm: 8,
+  maxKm: 12,
 };

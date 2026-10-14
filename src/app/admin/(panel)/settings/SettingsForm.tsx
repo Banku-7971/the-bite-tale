@@ -70,6 +70,32 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
         </label>
       </div>
 
+      <h2 className="font-display mt-8 text-lg font-bold text-[#2b2118]">
+        Delivery zones <span className="text-xs font-normal text-sand/60">(base fee covers first X km, then ₹/km)</span>
+      </h2>
+      <div className="mt-3 grid gap-4 sm:grid-cols-2">
+        <label className={labelCls}>
+          Kitchen latitude
+          <input name="kitchen_lat" required inputMode="decimal" defaultValue={initial.kitchenLat} className={inputCls} />
+        </label>
+        <label className={labelCls}>
+          Kitchen longitude
+          <input name="kitchen_lng" required inputMode="decimal" defaultValue={initial.kitchenLng} className={inputCls} />
+        </label>
+        <label className={labelCls}>
+          Base km covered
+          <input name="delivery_base_km" required inputMode="decimal" defaultValue={initial.baseKm} className={inputCls} />
+        </label>
+        <label className={labelCls}>
+          ₹ per extra km
+          <input name="delivery_per_km" required inputMode="numeric" defaultValue={initial.perKm} className={inputCls} />
+        </label>
+        <label className={`${labelCls} sm:col-span-2`}>
+          Max delivery km (0 = no limit)
+          <input name="delivery_max_km" required inputMode="numeric" defaultValue={initial.maxKm} className={inputCls} />
+        </label>
+      </div>
+
       {"error" in state && state.error && (
         <p className="mt-4 rounded-xl border border-chili/50 bg-chili/10 px-4 py-3 text-sm text-chili">
           {state.error}

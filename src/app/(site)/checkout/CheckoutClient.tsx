@@ -3,19 +3,45 @@
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Banknote, Loader2, Smartphone } from "lucide-react";
+import { Banknote, Loader2, MapPin, Navigation, Smartphone } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { formatINR, type MenuItem } from "@/lib/dishes";
+import { haversineKm, quoteDelivery, type ZoneConfig } from "@/lib/distance";
 import { placeOrder } from "./actions";
+
+type Coords = { lat: number; lng: number; label: string };
+
+async function geocodeAddress(address: string): Promise<Coords | null> {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 6000);
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=in&q=${encodeURIComponent(address + ", Kolkata")}`,
+      { signal: ctrl.signal, headers: { Accept: "application/json" } }
+    );
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const [hit] = await res.json();
+    if (!hit) return null;
+    const lat = Number(hit.lat);
+    const lng = Number(hit.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+    return { lat, lng, label: String(hit.display_name).split(",").slice(0, 3).join(",") };
+  } catch {
+    return null;
+  }
+}
 
 export default function CheckoutClient({
   menu,
   deliveryFee,
   freeDeliveryAt,
+  zone,
 }: {
   menu: MenuItem[];
   deliveryFee: number;
   freeDeliveryAt: number;
+  zone: ZoneConfig;
 }) {
   const router = useRouter();
   const { lines, clear } = useCart();
@@ -28,6 +54,9 @@ export default function CheckoutClient({
   });
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [coords, setCoords] = useState<Coords | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locNote, setLocNote] = useState<string | null>(null);
   // Bot traps: honeypot (humans never see/fill it) + timestamp of the
   // visitor's first interaction with the form (event handler, not render).
   const [website, setWebsite] = useState("");
@@ -44,8 +73,46 @@ export default function CheckoutClient({
     (n, l) => n + l.item!.price_inr * l.qty,
     0
   );
-  const delivery = total >= freeDeliveryAt || total === 0 ? 0 : deliveryFee;
+  // Distance fee (preview only — the server recomputes authoritatively).
+  // Free delivery above the threshold always wins, with or without location.
+  const distKm =
+    coords === null
+      ? null
+      : Math.round(haversineKm(zone.kitchenLat, zone.kitchenLng, coords.lat, coords.lng) * 10) / 10;
+  const zoneQuote = quoteDelivery(distKm, { ...zone, baseFee: deliveryFee });
+  const delivery =
+    total === 0 || total >= freeDeliveryAt
+      ? 0
+      : !zoneQuote.ok
+        ? deliveryFee
+        : zoneQuote.fee;
+  const outsideZone = total > 0 && total < freeDeliveryAt && !zoneQuote.ok;
   const grand = total + delivery;
+
+  function detectLocation() {
+    setLocNote(null);
+    if (!("geolocation" in navigator)) {
+      setLocNote("This device has no GPS — type your full address instead.");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        setCoords({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          label: "your GPS pin",
+        });
+        setLocNote("Location locked — delivery fee updated.");
+      },
+      () => {
+        setLocating(false);
+        setLocNote("Location blocked — type your full address and we will find it.");
+      },
+      { timeout: 10000, maximumAge: 300000 }
+    );
+  }
 
   function submit() {
     setError(null);
@@ -54,6 +121,15 @@ export default function CheckoutClient({
       return;
     }
     startTransition(async () => {
+      // No GPS pin yet? Try the typed address once (fast, best-effort).
+      let pt = coords;
+      if (!pt && form.address.trim().length >= 10) {
+        const found = await geocodeAddress(form.address);
+        if (found) {
+          pt = found;
+          setCoords(found);
+        }
+      }
       // Only dishes that still exist (ignores stale saved IDs).
       const valid = detailed.map((l) => ({ id: l.id, qty: l.qty }));
       const res = await placeOrder({
@@ -61,6 +137,8 @@ export default function CheckoutClient({
         agreed,
         website,
         renderedAt,
+        lat: pt?.lat,
+        lng: pt?.lng,
         lines: valid,
       });
       if (!res.ok) {
@@ -68,7 +146,9 @@ export default function CheckoutClient({
         return;
       }
       clear();
-      router.push(`/order/success?id=${res.orderId}&total=${res.total}`);
+      router.push(
+        `/order/success?id=${res.orderId}&total=${res.total}&delivery=${res.deliveryFee ?? delivery}&dist=${res.distanceKm ?? distKm ?? ""}`
+      );
     });
   }
 
@@ -154,6 +234,42 @@ export default function CheckoutClient({
               placeholder="Flat, street, landmark, area…"
               autoComplete="street-address"
             />
+          </div>
+          <div>
+            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/60">
+              Delivery location
+            </span>
+            <button
+              type="button"
+              onClick={detectLocation}
+              disabled={locating}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-gold/50 px-4 py-3 text-sm font-bold text-gold transition hover:bg-gold/10 disabled:opacity-60"
+            >
+              {locating ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Navigation className="h-4 w-4" />
+              )}
+              {locating
+                ? "Locating…"
+                : coords
+                  ? "Location locked — tap to re-detect"
+                  : "Use my location (exact delivery fee)"}
+            </button>
+            <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-sand/55">
+              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              {coords
+                ? `~${distKm ?? "?"} km away (${coords.label}). No GPS? Just type the full address — we look it up at checkout.`
+                : "GPS gives the exact km fee. Without it we use your typed address, else the flat base fee."}
+            </p>
+            {locNote && (
+              <p className="mt-1.5 text-xs font-semibold text-gold">{locNote}</p>
+            )}
+            {outsideZone && (
+              <p className="mt-1.5 rounded-lg border border-chili/50 bg-chili/10 px-3 py-2 text-xs font-bold text-chili">
+                That pin looks outside our delivery zone — try a closer address or call us.
+              </p>
+            )}
           </div>
           <div>
             <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/60">

@@ -2,6 +2,8 @@
 
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { DEFAULT_SETTINGS } from "@/lib/settings-shared";
+import { haversineKm, inKolkata, quoteDelivery } from "@/lib/distance";
 
 export type OrderLine = { id: string; qty: number };
 
@@ -16,10 +18,13 @@ export type PlaceOrderInput = {
   website?: string;
   /** ms timestamp (client) when the form first rendered. */
   renderedAt?: number;
+  /** Customer coordinates (GPS pin or geocoded address). */
+  lat?: number;
+  lng?: number;
 };
 
 export type PlaceOrderResult =
-  | { ok: true; orderId: string; total: number }
+  | { ok: true; orderId: string; total: number; deliveryFee: number; distanceKm: number | null }
   | { ok: false; error: string };
 
 function clean(s: string, max: number) {
@@ -45,7 +50,7 @@ export async function placeOrder(
   // ── Bot traps ──
   // Honeypot: silent fake success (humans never trigger it; bots move on).
   if (input.website && input.website.trim().length > 0) {
-    return { ok: true, orderId: "00000000-0000-0000-0000-000000000000", total: 0 };
+    return { ok: true, orderId: "00000000-0000-0000-0000-000000000000", total: 0, deliveryFee: 0, distanceKm: null };
   }
   // Time trap: honest retry error (a fast human just tries again).
   if (
@@ -85,6 +90,48 @@ export async function placeOrder(
 
   const supabase = await createClient();
 
+  // Live zone pricing (admin-editable, never client-trusted).
+  const { data: settingsRows } = await supabase
+    .from("site_settings")
+    .select("key,value")
+    .in("key", [
+      "delivery_fee",
+      "free_delivery_at",
+      "kitchen_lat",
+      "kitchen_lng",
+      "delivery_base_km",
+      "delivery_per_km",
+      "delivery_max_km",
+    ]);
+  const sv = new Map((settingsRows ?? []).map((r) => [r.key, r.value]));
+  const sNum = (k: string, fb: number) => {
+    const n = Number(sv.get(k));
+    return Number.isFinite(n) && n >= 0 ? n : fb;
+  };
+  const kitchenLat = Number(sv.get("kitchen_lat"));
+  const kitchenLng = Number(sv.get("kitchen_lng"));
+  const cfg = {
+    kitchenLat: Number.isFinite(kitchenLat) ? kitchenLat : DEFAULT_SETTINGS.kitchenLat,
+    kitchenLng: Number.isFinite(kitchenLng) ? kitchenLng : DEFAULT_SETTINGS.kitchenLng,
+    baseFee: sNum("delivery_fee", DEFAULT_SETTINGS.deliveryFee),
+    baseKm: sNum("delivery_base_km", DEFAULT_SETTINGS.baseKm),
+    perKm: sNum("delivery_per_km", DEFAULT_SETTINGS.perKm),
+    maxKm: sNum("delivery_max_km", DEFAULT_SETTINGS.maxKm),
+  };
+  const freeAt = sNum("free_delivery_at", DEFAULT_SETTINGS.freeDeliveryAt);
+
+  // Customer pin (validated + bbox-checked — junk coordinates rejected).
+  let distKm: number | null = null;
+  if (
+    typeof input.lat === "number" &&
+    typeof input.lng === "number" &&
+    Number.isFinite(input.lat) &&
+    Number.isFinite(input.lng) &&
+    inKolkata(input.lat, input.lng)
+  ) {
+    distKm = Math.round(haversineKm(cfg.kitchenLat, cfg.kitchenLng, input.lat, input.lng) * 10) / 10;
+  }
+
   // DB-backed per-phone limit: max 5 orders/hour (survives serverless).
   const { data: recent } = await supabase.rpc("recent_order_count", {
     p_phone: phone,
@@ -123,6 +170,16 @@ export async function placeOrder(
   if (total <= 0 || total > 20000)
     return { ok: false, error: "Order total looks wrong. Try again." };
 
+  // Distance fee: free above the threshold, else zone pricing.
+  // No pin → flat base fee so checkout never blocks.
+  let deliveryFee = total >= freeAt ? 0 : cfg.baseFee;
+  if (total < freeAt && distKm !== null) {
+    const q = quoteDelivery(distKm, cfg);
+    if (!q.ok)
+      return { ok: false, error: "Sorry — that address is outside our delivery zone." };
+    deliveryFee = q.fee;
+  }
+
   const { data: order, error: orderError } = await supabase
     .from("orders")
     .insert({
@@ -131,6 +188,8 @@ export async function placeOrder(
       address,
       total_inr: total,
       payment_method: payment,
+      distance_km: distKm,
+      delivery_fee: deliveryFee,
     })
     .select("id")
     .single();
@@ -143,7 +202,7 @@ export async function placeOrder(
   );
 
   if (itemsError)
-    return { ok: true, orderId: order.id, total };
+    return { ok: true, orderId: order.id, total, deliveryFee, distanceKm: distKm };
 
-  return { ok: true, orderId: order.id, total };
+  return { ok: true, orderId: order.id, total, deliveryFee, distanceKm: distKm };
 }

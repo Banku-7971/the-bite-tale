@@ -36,8 +36,17 @@ export default async function BillPage({
 
   const lines = items ?? [];
   const subtotal = lines.reduce((n, l) => n + l.qty * l.unit_price_inr, 0);
+  // Stored at order time (source of truth). Legacy rows predate the columns:
+  // fall back to the live zone rule with the flat fee.
+  const distKm =
+    typeof order.distance_km === "number" ? order.distance_km : null;
   const delivery =
-    subtotal >= settings.freeDeliveryAt || subtotal === 0 ? 0 : settings.deliveryFee;
+    typeof order.delivery_fee === "number" &&
+    (order.delivery_fee > 0 || distKm !== null || subtotal === 0)
+      ? order.delivery_fee
+      : subtotal >= settings.freeDeliveryAt || subtotal === 0
+        ? 0
+        : settings.deliveryFee;
   const grand = subtotal + delivery;
   const when = new Date(order.created_at).toLocaleString("en-IN", {
     day: "numeric",
@@ -84,6 +93,11 @@ export default async function BillPage({
             <span className="uppercase">{order.status.replaceAll("_", " ")}</span>
             <span>{when}</span>
           </div>
+          {distKm !== null && (
+            <p className="border-b border-dashed border-[#2b2118]/20 px-6 py-2 text-center text-xs font-bold text-[#77644f]">
+              Delivering ~{distKm} km from the kitchen
+            </p>
+          )}
 
           {/* customer */}
           <div className="border-b border-dashed border-[#2b2118]/20 px-6 py-3 text-sm">

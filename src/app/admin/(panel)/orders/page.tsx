@@ -36,6 +36,7 @@ export default async function AdminOrdersPage() {
     payment_method: o.payment_method,
     status: o.status,
     created_at: o.created_at,
+    distance_km: typeof o.distance_km === "number" ? o.distance_km : null,
     items: byOrder.get(o.id) ?? [],
   }));
 

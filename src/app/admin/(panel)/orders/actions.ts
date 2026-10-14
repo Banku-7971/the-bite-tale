@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/admin";
+import { quoteDelivery } from "@/lib/distance";
 
 const STATUSES = [
   "placed",
@@ -42,6 +43,7 @@ export type ManualOrderInput = {
   address: string;
   payment: "cod" | "upi";
   lines: { id: string; qty: number }[];
+  distanceKm?: number;
 };
 
 // Staff-entered order (phone counter, walk-in…): same server-side price
@@ -69,6 +71,13 @@ export async function createManualOrder(
   if (address.length < 10)
     return { ok: false, error: "Address too short." };
   if (lines.length === 0) return { ok: false, error: "Add at least one dish." };
+  const distKm =
+    typeof input.distanceKm === "number" &&
+    Number.isFinite(input.distanceKm) &&
+    input.distanceKm >= 0 &&
+    input.distanceKm <= 100
+      ? Math.round(input.distanceKm * 10) / 10
+      : null;
 
   const supabase = await createClient();
   const { data: menu, error: menuError } = await supabase
@@ -99,6 +108,29 @@ export async function createManualOrder(
   if (total <= 0 || total > 50000)
     return { ok: false, error: "Order total looks wrong." };
 
+  // Fee from live zone pricing (flat base fee when distance unknown).
+  const { data: zoneRows } = await supabase
+    .from("site_settings")
+    .select("key,value")
+    .in("key", ["delivery_fee", "delivery_base_km", "delivery_per_km"]);
+  const zm = new Map((zoneRows ?? []).map((r) => [r.key, Number(r.value)]));
+  const zNum = (k: string, fb: number) => {
+    const n = zm.get(k);
+    return typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : fb;
+  };
+  let deliveryFee = zNum("delivery_fee", 29);
+  if (distKm !== null) {
+    const q = quoteDelivery(distKm, {
+      kitchenLat: 0,
+      kitchenLng: 0,
+      baseFee: deliveryFee,
+      baseKm: zNum("delivery_base_km", 2),
+      perKm: zNum("delivery_per_km", 8),
+      maxKm: 0,
+    });
+    if (q.ok) deliveryFee = q.fee;
+  }
+
   const { data: order, error: orderError } = await supabase
     .from("orders")
     .insert({
@@ -107,6 +139,8 @@ export async function createManualOrder(
       address,
       total_inr: total,
       payment_method: payment,
+      distance_km: distKm,
+      delivery_fee: deliveryFee,
     })
     .select("id")
     .single();

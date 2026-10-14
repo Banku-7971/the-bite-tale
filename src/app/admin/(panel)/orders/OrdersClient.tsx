@@ -15,6 +15,7 @@ export type AdminOrder = {
   payment_method: string;
   status: string;
   created_at: string;
+  distance_km: number | null;
   items: { item_name: string; qty: number; unit_price_inr: number }[];
 };
 
@@ -99,6 +100,7 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                   minute: "2-digit",
                 })}{" "}
                 · {o.payment_method.toUpperCase()}
+                {o.distance_km !== null && ` · ~${o.distance_km} km`}
               </p>
 
               <div className="mt-3 flex flex-wrap items-center gap-2">

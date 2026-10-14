@@ -10,6 +10,17 @@ import type { FestivalState } from "@/lib/festivals";
 import { useEffect, useState } from "react";
 import { VegMark } from "./DishCard";
 
+// FNV-style string hash — pure function of its input, so the server render
+// and hydration always agree, while different quotes yield different layouts.
+function hashStr(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
 const CART_EMOJIS = ["🍗", "🍕", "🍔", "🌮", "🍜", "🍛", "🥘", "🍰", "🍩", "🍪", "🥟", "🍚", "🍲", "🍟", "🌯", "🧁", "🥞", "🥐", "🍞", "🍦", "🧋", "🍵", "🍯", "🍤", "🥠", "🍢", "🍡", "🍨"];
 
 // Tons of floating food emojis — positions derive from index + seed, starting
@@ -57,7 +68,10 @@ export default function CartDrawer({ menu, festival }: { menu: MenuItem[]; festi
   const start = Math.max(0, pool.indexOf(festival.quote));
   // Visible rotation: quotes cycle every 30s, emojis reshuffle every 20s.
   const [qi, setQi] = useState(0);
-  const [seed, setSeed] = useState(0);
+  // Layout seed derives from the current quote: a new quote (new visit,
+  // new bucket) always brings a fresh emoji arrangement — no two opens
+  // ever look identical, yet server and client render the same markup.
+  const [seed, setSeed] = useState(() => hashStr(festival.quote) % 1000);
   useEffect(() => {
     if (pool.length < 2) return;
     const t = setInterval(() => setQi((q) => q + 1), 30000);

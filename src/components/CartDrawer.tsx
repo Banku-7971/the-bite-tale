@@ -65,11 +65,30 @@ export default function CartDrawer({
   // wall-clock time on ticks — the drawer is closed until opened, so the
   // first paint never mismatches.
   const [epoch, setEpoch] = useState(0);
+  const [daypart, setDaypart] = useState<"Morning" | "Noon" | "Afternoon" | "Evening" | "Night">("Evening");
   useEffect(() => {
-    const t = setInterval(
-      () => setEpoch(Math.floor(Date.now() / 300000)),
-      30000
-    );
+    const sync = () => {
+      setEpoch(Math.floor(Date.now() / 300000));
+      const h = Number(
+        new Intl.DateTimeFormat("en-IN", {
+          timeZone: "Asia/Kolkata",
+          hour: "numeric",
+          hour12: false,
+        }).format(new Date())
+      );
+      setDaypart(
+        h >= 5 && h < 11
+          ? "Morning"
+          : h >= 11 && h < 15
+            ? "Noon"
+            : h >= 15 && h < 18
+              ? "Afternoon"
+              : h >= 18 && h < 22
+                ? "Evening"
+                : "Night"
+      );
+    };
+    const t = setInterval(sync, 30000);
     return () => clearInterval(t);
   }, []);
 
@@ -78,20 +97,39 @@ export default function CartDrawer({
   const pool = festival.pool.length > 0 ? festival.pool : [festival.quote];
   const liveQuote = pool[epoch % pool.length];
   const seed = epoch;
-  const funLines = [
-    "Khali cart, bhora mon?",
-    "Pet pujo pending…",
-    "Adda plans tonight? Bring food.",
-    "Khide peyeche?",
-  ];
-  const mainLines: string[] = festival.greeting
-    ? [festival.greeting, ...funLines]
-    : ["Adda plans tonight? Bring food.", ...funLines.slice(0, 3)];
-  const headline = mainLines[epoch % mainLines.length];
-  const subline =
-    festival.greeting && headline === festival.greeting
-      ? festival.dayName
-      : festival.greeting;
+  // Order-nudge headlines that know the time of day.
+  const NUDGES: Record<string, string[]> = {
+    Morning: [
+      "Good morning! Breakfast sorted?",
+      "Shokal shokal khide?",
+      "Pujo morning = pet-pujo morning.",
+    ],
+    Noon: [
+      "Dupurer khide? Thali incoming.",
+      "Lunch o'clock — beat the rush.",
+      "Bhaat-ghum later. Food first.",
+    ],
+    Afternoon: [
+      "Bikeler adda needs snacks.",
+      "4pm cravings are real.",
+      "Cha + chop? Say less.",
+    ],
+    Evening: [
+      "Shondhebelar adda? Bring food.",
+      "Evening hunger hits different.",
+      "Pandal-hop fuel first.",
+    ],
+    Night: [
+      "Midnight cravings? Amra achhi.",
+      "Late-night khide, solved.",
+      "Rater adda, gorom khabar.",
+    ],
+  };
+  const nudgePool = NUDGES[daypart];
+  const headline = nudgePool[epoch % nudgePool.length];
+  const subline = festival.dayName
+    ? `${festival.dayName} · ${daypart}`
+    : `${daypart} in Kolkata`;
   const bubbles = ["ekhono khali?", "khali cart?", "oi! khali!", "khali thali?", "khide payni?"];
   const mascots = ["😋", "🪔", "🤤", "🎉", "😍", "🐘", "🤩", "🌸", "😜", "🍽️", "🥳", "🎊"];
   const bubble = bubbles[(epoch + 1) % bubbles.length];

@@ -150,14 +150,15 @@ type PujaYear = {
 const PUJA_YEARS: Record<string, PujaYear> = {
   "2026": {
     mahalaya: "10-10",
-    bijoya: "10-22",
+    bijoya: "10-21",
     days: {
-      "10-16": { day: "Maha Panchami", quote: Q.panchami },
-      "10-17": { day: "Maha Shashthi", quote: Q.shashthi },
-      "10-18": { day: "Maha Saptami", quote: Q.saptami },
-      "10-19": { day: "Maha Ashtami", quote: Q.ashtami },
-      "10-20": { day: "Maha Nabami", quote: Q.nabami },
-      "10-21": { day: "Vijaya Dashami", quote: Q.dashami },
+      "10-15": { day: "Maha Panchami", quote: Q.panchami },
+      "10-16": { day: "Maha Shashthi", quote: Q.shashthi },
+      "10-17": { day: "Maha Saptami", quote: Q.saptami },
+      "10-18": { day: "Maha Ashtami", quote: Q.ashtami },
+      "10-19": { day: "Maha Nabami", quote: Q.nabami },
+      "10-20": { day: "Vijaya Dashami", quote: Q.dashami },
+      "10-22": { day: "Bijoya", quote: Q.bijoya },
     },
   },
   "2027": {
@@ -432,7 +433,7 @@ export function getFestivalState(now: Date): FestivalState {
     if (named)
       return {
         id: "puja",
-        greeting: "Shubho Sharadiya",
+        greeting: named.day === "Bijoya" ? "Shubho Bijoya" : "Shubho Sharadiya",
         dayName: named.day,
         quote: spin([named.quote, ...PUJA_POOL]),
         pool: [named.quote, ...PUJA_POOL],

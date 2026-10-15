@@ -367,7 +367,7 @@ function getFestivalStateInner(now: Date): InnerState {
   // cached state revalidates.
   const bucket = Math.floor(now.getTime() / 600000);
   const spin = <T,>(pool: T[]): T => pool[bucket % pool.length];
-  const fallback: FestivalState = {
+  const fallback: InnerState = {
     id: null,
     greeting: null,
     dayName: null,

@@ -60,14 +60,12 @@ export default function CartDrawer({
   deliveryFee: number;
   freeDeliveryAt: number;
 }) {
-  // Clock buckets (5 mins): everyone ends up on the same face, and it
-  // always moves. Starts at bucket 0 (stable for prerender) and syncs to
-  // wall-clock time on ticks — the drawer is closed until opened, so the
-  // first paint never mismatches.
-  const [epoch, setEpoch] = useState(0);
-  const [daypart, setDaypart] = useState<"Morning" | "Noon" | "Afternoon" | "Evening" | "Night">("Evening");
+  // Clock buckets (5 mins): seeded from the server (always right, even on
+  // first paint) and re-synced on ticks. Same bucket = same face for all.
+  const [epoch, setEpoch] = useState(festival.bucket);
+  const [daypart, setDaypart] = useState(festival.daypart);
   useEffect(() => {
-    const sync = () => {
+    const t = setInterval(() => {
       setEpoch(Math.floor(Date.now() / 300000));
       const h = Number(
         new Intl.DateTimeFormat("en-IN", {
@@ -76,19 +74,19 @@ export default function CartDrawer({
           hour12: false,
         }).format(new Date())
       );
+      const hour = h === 24 ? 0 : h;
       setDaypart(
-        h >= 5 && h < 11
+        hour >= 5 && hour < 11
           ? "Morning"
-          : h >= 11 && h < 15
+          : hour >= 11 && hour < 15
             ? "Noon"
-            : h >= 15 && h < 18
+            : hour >= 15 && hour < 18
               ? "Afternoon"
-              : h >= 18 && h < 22
+              : hour >= 18 && hour < 22
                 ? "Evening"
                 : "Night"
       );
-    };
-    const t = setInterval(sync, 30000);
+    }, 30000);
     return () => clearInterval(t);
   }, []);
 

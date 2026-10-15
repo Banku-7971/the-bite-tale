@@ -38,6 +38,10 @@ export type FestivalState = {
   quote: string;
   /** Full rotation pool (client cycles through these). */
   pool: string[];
+  /** 5-minute wall-clock bucket (server time — everyone agrees). */
+  bucket: number;
+  /** IST time of day (server time). */
+  daypart: "Morning" | "Noon" | "Afternoon" | "Evening" | "Night";
   /** Visual effect set. */
   fx: "petals" | "sparks" | "gulal" | "glow" | "snow" | "none";
 };
@@ -310,12 +314,13 @@ const SARASWATI_YEARS: Record<string, string> = {
   "2030": "02-07",
 };
 
-/** YYYY-MM-DD + MM-DD + day-of-year in Asia/Kolkata (deterministic, SSR-safe). */
+/** YYYY-MM-DD + MM-DD + day-of-year + IST hour in Asia/Kolkata. */
 export function kolkataParts(now: Date): {
   key: string;
   year: string;
   mmdd: string;
   dayOfYear: number;
+  hour: number;
 } {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata",
@@ -329,10 +334,34 @@ export function kolkataParts(now: Date): {
   const mmdd = `${get("month")}-${get("day")}`;
   const start = Date.UTC(Number(year), 0, 0);
   const day = Date.UTC(Number(year), Number(get("month")) - 1, Number(get("day")));
-  return { key, year, mmdd, dayOfYear: Math.round((day - start) / 86400000) };
+  let hour = Number(
+    new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "numeric",
+      hour12: false,
+    }).format(now)
+  );
+  if (hour === 24) hour = 0; // midnight quirk in some implementations
+  return {
+    key,
+    year,
+    mmdd,
+    dayOfYear: Math.round((day - start) / 86400000),
+    hour,
+  };
 }
 
-export function getFestivalState(now: Date): FestivalState {
+export function daypartOf(hour: number): FestivalState["daypart"] {
+  if (hour >= 5 && hour < 11) return "Morning";
+  if (hour >= 11 && hour < 15) return "Noon";
+  if (hour >= 15 && hour < 18) return "Afternoon";
+  if (hour >= 18 && hour < 22) return "Evening";
+  return "Night";
+}
+
+type InnerState = Omit<FestivalState, "bucket" | "daypart">;
+
+function getFestivalStateInner(now: Date): InnerState {
   const { year, mmdd } = kolkataParts(now);
   // 10-minute rotation bucket — quotes change ~every 10 mins as the
   // cached state revalidates.
@@ -470,4 +499,15 @@ export function getFestivalState(now: Date): FestivalState {
       fx: "gulal",
     };
   return fallback;
+}
+
+// Public entry: inner state + wall-clock bucket + IST daypart, so every
+// visitor (and every render) agrees on time without client clock reads.
+export function getFestivalState(now: Date): FestivalState {
+  const { hour } = kolkataParts(now);
+  return {
+    ...getFestivalStateInner(now),
+    bucket: Math.floor(now.getTime() / 300000),
+    daypart: daypartOf(hour),
+  };
 }

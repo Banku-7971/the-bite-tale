@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_SETTINGS } from "@/lib/settings-shared";
+import { verifyCaptcha } from "@/lib/captcha";
 import { haversineKm, inKolkata, quoteDelivery } from "@/lib/distance";
 
 export type OrderLine = { id: string; qty: number };
@@ -18,6 +19,8 @@ export type PlaceOrderInput = {
   website?: string;
   /** ms timestamp (client) when the form first rendered. */
   renderedAt?: number;
+  /** Turnstile captcha token. */
+  captcha?: string | null;
   /** Customer coordinates (GPS pin or geocoded address). */
   lat?: number;
   lng?: number;
@@ -89,6 +92,15 @@ export async function placeOrder(
     return { ok: false, error: "Your cart is empty." };
 
   const supabase = await createClient();
+
+  // Login is mandatory for ordering — checked here, never trusted from UI.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "Please log in to place your order." };
+
+  if (!(await verifyCaptcha(input.captcha, ip)))
+    return { ok: false, error: "Captcha check failed. Tick the box and retry." };
 
   // Live zone pricing (admin-editable, never client-trusted).
   const { data: settingsRows } = await supabase
@@ -190,6 +202,7 @@ export async function placeOrder(
       payment_method: payment,
       distance_km: distKm,
       delivery_fee: deliveryFee,
+      user_id: user.id,
     })
     .select("id")
     .single();

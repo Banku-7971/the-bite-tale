@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Suspense } from "react";
 import { Megaphone } from "lucide-react";
 import { CartProvider } from "@/lib/cart";
 import type { MenuItem } from "@/lib/dishes";
@@ -47,9 +46,7 @@ export default function SiteShell({
       )}
       <Navbar />
       <main className="min-h-[70vh] flex-1">
-        <Suspense fallback={<>{children}</>}>
-          <PageTransition>{children}</PageTransition>
-        </Suspense>
+        <PageTransition>{children}</PageTransition>
       </main>
       <Footer
         year={year}

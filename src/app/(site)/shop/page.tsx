@@ -1,17 +1,28 @@
-import { Suspense } from "react";
 import ShopClient from "@/components/ShopClient";
 import { getCategories, getMenuItems } from "@/lib/menu";
 
+// URL filters are read on the server; this route renders per-request.
+export const instant = false;
+
 export const metadata = {
   title: "Menu — The Bite Tale",
-  description: "Full Kolkata cloud kitchen menu: biryani, rolls, Chinese, kebabs, desserts.",
+  description: "Full Kolkata cloud kitchen menu: bowls, sandwiches, pasta, maggie.",
 };
 
-export default async function ShopPage() {
+export default async function ShopPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ cat?: string; veg?: string; best?: string; max?: string }>;
+}) {
+  const sp = await searchParams;
   const [cats, items] = await Promise.all([
     getCategories().catch(() => []),
     getMenuItems().catch(() => []),
   ]);
+  const valid = new Set(cats.map((c) => c.slug));
+  const initialCat = sp.cat && valid.has(sp.cat) ? sp.cat : "all";
+  const max = Number(sp.max);
+  const initialMax = Number.isFinite(max) && max > 0 ? max : null;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -26,20 +37,14 @@ export default async function ShopPage() {
         check out in a minute.
       </p>
       <div className="mt-8">
-        <Suspense
-          fallback={
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-64 animate-pulse rounded-2xl border border-cream/10 bg-card"
-                />
-              ))}
-            </div>
-          }
-        >
-          <ShopClient cats={cats} items={items} />
-        </Suspense>
+        <ShopClient
+          cats={cats}
+          items={items}
+          initialCat={initialCat}
+          initialVeg={sp.veg === "1"}
+          initialBest={sp.best === "1"}
+          initialMax={initialMax}
+        />
       </div>
     </div>
   );

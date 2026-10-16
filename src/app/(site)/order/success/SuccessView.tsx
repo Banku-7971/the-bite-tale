@@ -1,17 +1,20 @@
-"use client";
-
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { ArrowRight, CheckCircle2, Timer } from "lucide-react";
 
-export default function SuccessView() {
-  const sp = useSearchParams();
-  const id = sp.get("id") ?? "";
-  const total = Number(sp.get("total") ?? 0);
-  const showTotal = Number.isFinite(total) && total > 0;
-  const delivery = Number(sp.get("delivery") ?? NaN);
-  const dist = sp.get("dist") ?? "";
-  const showDelivery = Number.isFinite(delivery) && delivery >= 0;
+export default function SuccessView({
+  id,
+  total,
+  delivery,
+  hasDelivery,
+  dist,
+}: {
+  id: string;
+  total: number;
+  delivery: number;
+  hasDelivery: boolean;
+  dist: string | null;
+}) {
+  const showTotal = total > 0;
 
   return (
     <div className="mx-auto max-w-xl px-4 py-20 text-center sm:px-6">
@@ -35,7 +38,7 @@ export default function SuccessView() {
           Order #{id.slice(0, 8).toUpperCase()}
         </p>
       )}
-      {showDelivery && (
+      {hasDelivery && (
         <p className="mx-auto mt-3 w-fit rounded-full border border-cream/15 bg-card px-4 py-2 text-xs font-semibold text-sand/70">
           {delivery === 0 ? "FREE delivery" : `+ ₹${delivery} delivery`}
           {dist && ` · ~${dist} km away`}

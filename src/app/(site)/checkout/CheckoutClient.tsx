@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Banknote, Loader2, MapPin, Navigation, Smartphone } from "lucide-react";
+import { Banknote, Loader2, LogIn, MapPin, Navigation, Smartphone } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { formatINR, type MenuItem } from "@/lib/dishes";
 import { haversineKm, quoteDelivery, type ZoneConfig } from "@/lib/distance";
+import { createClient } from "@/lib/supabase/client";
+import Captcha from "@/components/Captcha";
 import { placeOrder } from "./actions";
 
 type Coords = { lat: number; lng: number; label: string };
@@ -54,6 +56,24 @@ export default function CheckoutClient({
   });
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [session, setSession] = useState<"checking" | "in" | "out">("checking");
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data }) => {
+      if (alive) setSession(data.user ? "in" : "out");
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+      if (alive) setSession(s?.user ? "in" : "out");
+    });
+    return () => {
+      alive = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
   const [coords, setCoords] = useState<Coords | null>(null);
   const [locating, setLocating] = useState(false);
   const [locNote, setLocNote] = useState<string | null>(null);
@@ -120,6 +140,10 @@ export default function CheckoutClient({
       setError("Please accept the Terms to order.");
       return;
     }
+    if (!captchaToken) {
+      setError("Please tick the captcha box first.");
+      return;
+    }
     startTransition(async () => {
       // No GPS pin yet? Try the typed address once (fast, best-effort).
       let pt = coords;
@@ -137,12 +161,15 @@ export default function CheckoutClient({
         agreed,
         website,
         renderedAt,
+        captcha: captchaToken,
         lat: pt?.lat,
         lng: pt?.lng,
         lines: valid,
       });
       if (!res.ok) {
         setError(res.error);
+        setCaptchaToken(null);
+        setCaptchaKey((k) => k + 1);
         return;
       }
       clear();
@@ -322,9 +349,26 @@ export default function CheckoutClient({
             .
           </span>
         </label>
+        <div className="mt-4">
+          <Captcha onToken={setCaptchaToken} resetKey={captchaKey} />
+        </div>
+        {session === "out" && (
+          <div className="mt-4 rounded-2xl border border-gold/40 bg-gold/5 p-4 text-center">
+            <p className="text-sm font-bold">Log in to place your order</p>
+            <p className="mt-1 text-xs text-sand/60">
+              One account per thali — keeps spam and fake orders out. Your cart is saved.
+            </p>
+            <Link
+              href="/login?next=/checkout"
+              className="mt-3 inline-flex items-center gap-2 rounded-full bg-gold px-6 py-2.5 text-sm font-bold text-[#221809] transition hover:brightness-110"
+            >
+              <LogIn className="h-4 w-4" /> Log in / Sign up
+            </Link>
+          </div>
+        )}
         <button
           onClick={submit}
-          disabled={pending || !agreed}
+          disabled={pending || !agreed || session !== "in"}
           className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-4 font-bold text-[#221809] shadow-xl shadow-gold/25 transition hover:brightness-110 disabled:opacity-60"
         >
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}

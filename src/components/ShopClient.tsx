@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { Leaf, Search, Star, X } from "lucide-react";
 import DishCard from "./DishCard";
 import type { Category, MenuItem } from "@/lib/dishes";
@@ -9,22 +8,23 @@ import type { Category, MenuItem } from "@/lib/dishes";
 export default function ShopClient({
   cats,
   items,
+  initialCat,
+  initialVeg,
+  initialBest,
+  initialMax,
 }: {
   cats: Category[];
   items: MenuItem[];
+  initialCat: string;
+  initialVeg: boolean;
+  initialBest: boolean;
+  initialMax: number | null;
 }) {
-  const params = useSearchParams();
-  const valid = useMemo(() => new Set(cats.map((c) => c.slug)), [cats]);
-  const requested = params.get("cat") ?? "all";
-
   const [query, setQuery] = useState("");
-  const [cat, setCat] = useState(valid.has(requested) ? requested : "all");
-  const [vegOnly, setVegOnly] = useState(params.get("veg") === "1");
-  const [bestOnly, setBestOnly] = useState(params.get("best") === "1");
-  const [maxPrice, setMaxPrice] = useState<number | null>(() => {
-    const m = Number(params.get("max"));
-    return Number.isFinite(m) && m > 0 ? m : null;
-  });
+  const [cat, setCat] = useState(initialCat);
+  const [vegOnly, setVegOnly] = useState(initialVeg);
+  const [bestOnly, setBestOnly] = useState(initialBest);
+  const [maxPrice, setMaxPrice] = useState<number | null>(initialMax);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

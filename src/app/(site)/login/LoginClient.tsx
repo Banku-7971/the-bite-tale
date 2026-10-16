@@ -2,8 +2,8 @@
 
 import { useEffect, useState, useTransition } from "react";
 import Image from "next/image";
-import { useSearchParams } from "next/navigation";
 import { KeyRound, Loader2, LogIn, Send, UserPlus } from "lucide-react";
+import Captcha from "@/components/Captcha";
 import {
   requestOtp,
   signInCustomer,
@@ -12,8 +12,7 @@ import {
 
 type Mode = "in" | "up" | "reset";
 
-export default function LoginClient() {
-  const next = useSearchParams().get("next") ?? "/";
+export default function LoginClient({ next }: { next: string }) {
   const [mode, setMode] = useState<Mode>("in");
   // otpStep: null = collecting email/password, set = code screen.
   const [otpFor, setOtpFor] = useState<null | { email: string; password: string; purpose: "up" | "reset" }>(null);
@@ -23,6 +22,12 @@ export default function LoginClient() {
   const [error, setError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const [pending, startTransition] = useTransition();
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
+  const resetCaptcha = () => {
+    setCaptchaToken(null);
+    setCaptchaKey((k) => k + 1);
+  };
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -35,14 +40,23 @@ export default function LoginClient() {
     setOtpFor(null);
     setCode("");
     setError(null);
+    setCaptchaToken(null);
+    setCaptchaKey((k) => k + 1);
   }
 
   function signIn(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!captchaToken) {
+      setError("Please tick the captcha box first.");
+      return;
+    }
     startTransition(async () => {
-      const res = await signInCustomer(email, password, next);
-      if (!res.ok) setError(res.error ?? "Log in failed.");
+      const res = await signInCustomer(email, password, next, captchaToken);
+      if (!res.ok) {
+        setError(res.error ?? "Log in failed.");
+        resetCaptcha();
+      }
     });
   }
 
@@ -53,18 +67,24 @@ export default function LoginClient() {
       setError("Password must be at least 8 characters.");
       return;
     }
+    if (!captchaToken) {
+      setError("Please tick the captcha box first.");
+      return;
+    }
     const purpose = otpFor?.purpose ?? mode === "reset" ? "reset" : "up";
     const pw = otpFor?.password ?? password;
     startTransition(async () => {
-      const res = await requestOtp(email, purpose as "up" | "reset");
+      const res = await requestOtp(email, purpose as "up" | "reset", captchaToken);
       if (!res.ok) {
         if (res.exists) {
           // Already registered — drop them on the Log in tab with email kept.
           switchMode("in");
           setError("This email already has an account — log in below.");
+          resetCaptcha();
           return;
         }
         setError(res.error ?? "Could not send code.");
+        resetCaptcha();
         return;
       }
       setOtpFor({ email, password: pw, purpose: purpose as "up" | "reset" });
@@ -201,6 +221,9 @@ export default function LoginClient() {
                 {error}
               </p>
             )}
+            <div className="mt-4">
+              <Captcha onToken={setCaptchaToken} resetKey={captchaKey} />
+            </div>
             <button
               type="submit"
               disabled={pending}
@@ -278,6 +301,9 @@ export default function LoginClient() {
                 {error}
               </p>
             )}
+            <div className="mt-4">
+              <Captcha onToken={setCaptchaToken} resetKey={captchaKey} />
+            </div>
             <button
               type="submit"
               disabled={pending}

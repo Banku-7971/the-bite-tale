@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { ShoppingBag } from "lucide-react";
 import { useCart } from "@/lib/cart";
@@ -41,26 +40,6 @@ function NavLinks({ mobile = false }: { mobile?: boolean }) {
   );
 }
 
-function NavLinksFallback({ mobile = false }: { mobile?: boolean }) {
-  return (
-    <>
-      {LINKS.map((l) => (
-        <Link
-          key={l.href}
-          href={l.href}
-          className={
-            mobile
-              ? "rounded-full px-4 py-1.5 text-sm font-medium text-sand/70"
-              : "rounded-full px-4 py-2 text-sm font-medium text-sand/70"
-          }
-        >
-          {l.label}
-        </Link>
-      ))}
-    </>
-  );
-}
-
 export default function Navbar() {
   const { count, openCart } = useCart();
 
@@ -82,9 +61,7 @@ export default function Navbar() {
         </Link>
 
         <nav className="hidden items-center gap-1 sm:flex">
-          <Suspense fallback={<NavLinksFallback />}>
-            <NavLinks />
-          </Suspense>
+          <NavLinks />
         </nav>
 
         <div className="flex items-center gap-2">
@@ -112,9 +89,7 @@ export default function Navbar() {
 
       {/* mobile links */}
       <nav className="flex items-center justify-center gap-1 border-t border-cream/5 px-4 py-2 sm:hidden">
-        <Suspense fallback={<NavLinksFallback mobile />}>
-          <NavLinks mobile />
-        </Suspense>
+        <NavLinks mobile />
       </nav>
     </header>
   );

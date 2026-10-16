@@ -92,6 +92,11 @@ export default function Footer({
           </ul>
         </div>
       </div>
+      <div className="overflow-hidden px-4 pt-10 sm:px-6" aria-hidden="true">
+        <p className="footer-giant mx-auto max-w-6xl whitespace-nowrap text-center text-[13.5vw] xl:text-[10rem]">
+          BITE TALE
+        </p>
+      </div>
       <div className="border-t border-white/10 px-4 py-5 text-center text-xs leading-relaxed text-[#8a7a63]">
         © {year} The Bite Tale · Made with fire in Kolkata
         <br />

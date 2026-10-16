@@ -21,7 +21,7 @@ export function VegMark({ veg }: { veg: boolean }) {
   );
 }
 
-export default function DishCard({ item }: { item: MenuItem }) {
+export default function DishCard({ item, index }: { item: MenuItem; index?: number }) {
   const { lines, add, setQty } = useCart();
   const line = lines.find((l) => l.id === item.id);
 
@@ -78,13 +78,18 @@ export default function DishCard({ item }: { item: MenuItem }) {
             ))}
           </div>
         )}
-        <div className="mt-3 flex items-center justify-between">
+        <div className="mt-3 flex items-center justify-between gap-2">
           <Link
             href={`/dish/${item.slug}`}
-            className="flex items-center gap-1.5 text-xs font-bold text-sand/55 transition hover:gap-2.5 hover:text-gold"
+            className="flex min-w-0 items-center gap-2 text-xs font-bold text-sand/55 transition hover:text-gold"
           >
-            <Clock className="h-3.5 w-3.5" /> {item.prep_time_mins} mins · full story
-            <ArrowRight className="h-3 w-3" />
+            <span className="shrink-0 text-[11px] font-black uppercase tracking-[0.2em] text-gold/80">
+              {typeof index === "number" ? `N°${String(index + 1).padStart(2, "0")}` : "TBT"}
+            </span>
+            <span className="flex items-center gap-1 truncate">
+              <Clock className="h-3.5 w-3.5 shrink-0" /> {item.prep_time_mins} mins · full story
+              <ArrowRight className="h-3 w-3 shrink-0" />
+            </span>
           </Link>
           {!line ? (
             <button

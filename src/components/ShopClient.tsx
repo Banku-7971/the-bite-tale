@@ -137,8 +137,8 @@ export default function ShopClient({
         </div>
       ) : (
         <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((item) => (
-            <DishCard key={item.id} item={item} />
+          {filtered.map((item, i) => (
+            <DishCard key={item.id} item={item} index={i} />
           ))}
         </div>
       )}

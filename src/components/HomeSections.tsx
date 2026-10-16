@@ -60,6 +60,14 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
       </div>
 
       <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-6 sm:pt-24">
+        {/* watermark logo */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 top-1/2 hidden -translate-y-1/2 opacity-[0.07] lg:block"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.jpg" alt="" className="h-[26rem] w-[26rem] rounded-full object-cover" />
+        </div>
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
@@ -71,7 +79,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
             <Flame className="h-3.5 w-3.5" /> North Kolkata · Cooked fresh to order
             <span className="h-px w-6 bg-gold/60" aria-hidden="true" />
           </p>
-          <h1 className="font-display mt-6 text-5xl font-black leading-[1.02] tracking-tight sm:text-7xl">
+          <h1 className="font-display mt-6 text-6xl font-black leading-[0.98] tracking-tight sm:text-8xl">
             Kolkata,
             <br />
             served{" "}
@@ -83,19 +91,26 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
             Park Street-style rolls, wok-tossed Chinese, smoky kebabs and
             sondesh desserts — from our cloud kitchen to your door.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/shop"
-              className="flex items-center gap-2 rounded-full bg-gold px-7 py-3.5 font-bold text-[#221809] shadow-xl shadow-gold/25 transition hover:brightness-110"
+              className="flex items-center gap-2 rounded-full bg-gold px-7 py-3.5 font-bold text-[#221809] shadow-xl shadow-gold/25 transition hover:-translate-y-0.5 hover:brightness-110"
             >
               Order now <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
             </Link>
             <Link
               href="/about"
-              className="rounded-full border border-cream/20 px-7 py-3.5 font-semibold text-cream transition hover:border-gold/60 hover:text-gold"
+              className="rounded-full border border-cream/20 px-7 py-3.5 font-semibold text-cream transition hover:-translate-y-0.5 hover:border-gold/60 hover:text-gold"
             >
               Our story
             </Link>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-sand/55">
+            {["COD · UPI", "~35 min", "Cooked to order"].map((t) => (
+              <span key={t} className="rounded-full border border-cream/15 bg-white/60 px-3.5 py-1.5">
+                {t}
+              </span>
+            ))}
           </div>
 
           <dl className="mt-12 grid max-w-lg grid-cols-3 divide-x divide-[#2b2118]/10">
@@ -166,7 +181,7 @@ export function Bestsellers({ items }: { items: MenuItem[] }) {
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.5, delay: (i % 4) * 0.08 }}
           >
-            <DishCard item={item} />
+            <DishCard item={item} index={i} />
           </motion.div>
         ))}
       </div>

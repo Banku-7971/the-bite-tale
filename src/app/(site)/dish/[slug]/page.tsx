@@ -70,8 +70,8 @@ export default async function DishPage({
         <section className="mt-14">
           <h2 className="font-display text-2xl font-bold">Pairs well with</h2>
           <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {related.map((item) => (
-              <DishCard key={item.id} item={item} />
+            {related.map((item, i) => (
+              <DishCard key={item.id} item={item} index={i} />
             ))}
           </div>
         </section>

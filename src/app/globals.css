@@ -19,6 +19,46 @@
   color: #faf3e6;
 }
 
+/* trailing cursor accent (desktop fine pointers only) */
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 150;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 999px;
+}
+html.has-cursor .cursor-dot,
+html.has-cursor .cursor-ring {
+  opacity: 1;
+}
+.cursor-dot {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: var(--color-gold);
+  box-shadow: 0 0 12px 2px rgba(184, 122, 8, 0.55);
+}
+.cursor-ring {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1.5px solid rgba(184, 122, 8, 0.55);
+}
+
+/* giant footer wordmark */
+.footer-giant {
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(184, 122, 8, 0.4);
+  user-select: none;
+}
+
 html {
   scroll-behavior: smooth;
 }

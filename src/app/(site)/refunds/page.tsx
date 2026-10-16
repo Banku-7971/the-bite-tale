@@ -18,30 +18,33 @@ export default function RefundsPage() {
       <p className="mt-2 text-xs text-sand/50">Last updated: October 2026</p>
 
       <P>
-        Food is perishable and cooked to order, so cancellations are limited — but if
-        we get it wrong, we make it right. Call +91 98765 43210 within 24 hours with
-        your order number.
+        Our food is cooked fresh to order and perishable, so as a rule we do
+        <strong> not offer refunds</strong>. Please read the one exception below.
       </P>
-      <H>1. Cancellations</H>
+      <H>1. The only exception: inedible food</H>
       <P>
-        You may cancel free of charge within 5 minutes of ordering by phone. Once food
-        hits the flame, cancellation isn&apos;t possible (COD orders simply refused at
-        the door will be blacklisted).
+        If your food arrives spoiled, contaminated or otherwise not consumable,
+        call +91 98765 43210 within 2 hours with your order number and a clear
+        photo. After verification we give you a free replacement or a full UPI
+        refund within 3 working days — your choice.
       </P>
-      <H>2. Wrong, missing or unsafe items</H>
+      <H>2. Taste, spice and portion preferences</H>
       <P>
-        Photo proof within 2 hours of delivery gets you a free replacement on your next
-        order or a UPI refund within 3 working days — your choice.
+        Too spicy, too mild, or simply not to your taste is not grounds for a
+        refund — but tell us anyway. Genuine feedback shapes the menu, and
+        repeat issues with a dish get it reworked or removed.
       </P>
       <H>3. Late delivery</H>
       <P>
-        Deliveries beyond 60 minutes (outside rain/festival disruptions) earn a free
-        roll on your next order. Delivery is free on all orders above ₹499 in any case.
+        Timings are estimates. If we are ever beyond 60 minutes (outside
+        rain/festival disruptions), call us and we will make it right with a
+        complimentary add-on on your next order.
       </P>
-      <H>4. How refunds are paid</H>
+      <H>4. Cancellations</H>
       <P>
-        COD orders: UPI refund to the number on the order. UPI orders: reversal to the
-        source account. Refunds never exceed the amount paid for the affected items.
+        You may cancel free of charge within 5 minutes of ordering by phone.
+        Once food hits the flame, cancellation isn&apos;t possible. If WE cancel
+        your order for any reason, you always get a full refund.
       </P>
     </div>
   );

@@ -5,7 +5,7 @@ import { getCategories, getMenuItems } from "@/lib/menu";
 export const instant = false;
 
 export const metadata = {
-  title: "Menu — The Bite Tale",
+  title: "Full Menu — Order Online",
   description: "Full Kolkata cloud kitchen menu: bowls, sandwiches, pasta, maggie.",
 };
 

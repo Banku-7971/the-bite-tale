@@ -3,6 +3,7 @@ import SiteShell from "@/components/SiteShell";
 import { getMenuItems } from "@/lib/menu";
 import { getFestivalState, type FestivalState } from "@/lib/festivals";
 import { getSiteSettings } from "@/lib/settings";
+import { SITE_URL } from "@/lib/site";
 import type { MenuItem } from "@/lib/dishes";
 
 async function getYear() {
@@ -36,14 +37,41 @@ export default async function SiteLayout({
     getSiteSettings().catch(() => null),
   ]);
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    name: "The Bite Tale",
+    slogan: "Every bite has a story",
+    servesCuisine: ["North Indian", "Chinese", "Fast Food", "Healthy"],
+    priceRange: "₹50–₹175",
+    telephone: settings?.phone ?? "+91 98765 43210",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: settings?.address ?? "Beadon Street, Kolkata",
+      addressLocality: "Kolkata",
+      postalCode: "700006",
+      addressCountry: "IN",
+    },
+    openingHours: "Mo-Su 11:00-23:00",
+    url: SITE_URL,
+    image: `${SITE_URL}/logo.jpg`,
+    acceptsReservations: "False",
+  };
+
   return (
-    <SiteShell
-      menu={menu}
-      year={year}
-      festival={festival}
-      settings={settings}
-    >
-      {children}
-    </SiteShell>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <SiteShell
+        menu={menu}
+        year={year}
+        festival={festival}
+        settings={settings}
+      >
+        {children}
+      </SiteShell>
+    </>
   );
 }

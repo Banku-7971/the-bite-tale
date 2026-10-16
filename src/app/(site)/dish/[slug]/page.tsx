@@ -22,8 +22,10 @@ export async function generateMetadata({
 }) {
   const dish = await getDishBySlug((await params).slug);
   return {
-    title: dish ? `${dish.name} — The Bite Tale` : "Dish — The Bite Tale",
-    description: dish?.description ?? "Dish details.",
+    title: dish ? `${dish.name} — Order Online in Kolkata` : "Dish Not Found",
+    description: dish
+      ? `${dish.description} Order ${dish.name} online from The Bite Tale, Kolkata — ₹${dish.price_inr}.`
+      : "Dish details.",
   };
 }
 

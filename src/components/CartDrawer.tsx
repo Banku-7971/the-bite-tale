@@ -60,34 +60,28 @@ export default function CartDrawer({
   deliveryFee: number;
   freeDeliveryAt: number;
 }) {
-  // Clock buckets (5 mins): seeded from the server (always right, even on
-  // first paint) and re-synced on ticks. Same bucket = same face for all.
+  // Real-time tracking: seeded from the server (always right, even on
+  // first paint), then re-synced from the server — device clocks are never
+  // trusted, so a wrong phone clock can't show the wrong daypart.
   const [epoch, setEpoch] = useState(festival.bucket);
   const [daypart, setDaypart] = useState(festival.daypart);
   useEffect(() => {
-    const t = setInterval(() => {
-      setEpoch(Math.floor(Date.now() / 300000));
-      const h = Number(
-        new Intl.DateTimeFormat("en-IN", {
-          timeZone: "Asia/Kolkata",
-          hour: "numeric",
-          hour12: false,
-        }).format(new Date())
-      );
-      const hour = h === 24 ? 0 : h;
-      setDaypart(
-        hour >= 5 && hour < 11
-          ? "Morning"
-          : hour >= 11 && hour < 15
-            ? "Noon"
-            : hour >= 15 && hour < 18
-              ? "Afternoon"
-              : hour >= 18 && hour < 22
-                ? "Evening"
-                : "Night"
-      );
-    }, 30000);
-    return () => clearInterval(t);
+    let live = true;
+    const sync = () => {
+      fetch("/api/now", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!live || !d) return;
+          if (typeof d.bucket === "number") setEpoch(d.bucket);
+          if (typeof d.daypart === "string") setDaypart(d.daypart);
+        })
+        .catch(() => {});
+    };
+    const t = setInterval(sync, 30000);
+    return () => {
+      live = false;
+      clearInterval(t);
+    };
   }, []);
 
   // Everything rotates together on the clock — headline, bubble, mascot,

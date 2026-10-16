@@ -33,6 +33,8 @@ export type FeeQuote =
 
 // Server-authoritative fee. Client previews with the same function,
 // the server action recomputes and enforces.
+// Model: inside the base km delivery is FREE; beyond it, base fee +
+// per started extra km. No pin → flat base fee (never blocks checkout).
 export function quoteDelivery(
   distKm: number | null,
   cfg: ZoneConfig
@@ -41,7 +43,7 @@ export function quoteDelivery(
     return { ok: true, distanceKm: 0, fee: cfg.baseFee }; // no location → flat base fee
   const dist = Math.round(distKm * 10) / 10;
   if (cfg.maxKm > 0 && dist > cfg.maxKm) return { ok: false, outsideZone: true };
-  if (dist <= cfg.baseKm) return { ok: true, distanceKm: dist, fee: cfg.baseFee };
+  if (dist <= cfg.baseKm) return { ok: true, distanceKm: dist, fee: 0 };
   const extra = Math.ceil(dist - cfg.baseKm);
   return { ok: true, distanceKm: dist, fee: cfg.baseFee + extra * cfg.perKm };
 }

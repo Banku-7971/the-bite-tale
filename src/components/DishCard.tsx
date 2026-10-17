@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Clock, Minus, Plus, Star } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Check, Clock, Minus, Plus, Star } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { formatINR, type MenuItem } from "@/lib/dishes";
 
@@ -24,6 +25,16 @@ export function VegMark({ veg }: { veg: boolean }) {
 export default function DishCard({ item, index }: { item: MenuItem; index?: number }) {
   const { lines, add, setQty } = useCart();
   const line = lines.find((l) => l.id === item.id);
+  const [justAdded, setJustAdded] = useState(false);
+  const popTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (popTimer.current) clearTimeout(popTimer.current); }, []);
+
+  function addToCart() {
+    add(item.id);
+    setJustAdded(true);
+    if (popTimer.current) clearTimeout(popTimer.current);
+    popTimer.current = setTimeout(() => setJustAdded(false), 1100);
+  }
 
   return (
     <article className="premium-card group overflow-hidden transition duration-300 hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-[0_28px_60px_-24px_rgba(184,122,8,0.45)]">
@@ -93,10 +104,20 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
           </Link>
           {!line ? (
             <button
-              onClick={() => add(item.id)}
-              className="rounded-full border border-gold/50 px-4 py-1.5 text-sm font-bold text-gold transition hover:bg-gold hover:text-[#221809]"
+              onClick={addToCart}
+              className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
+                justAdded
+                  ? "scale-105 bg-leaf text-white shadow-md shadow-leaf/30"
+                  : "border border-gold/50 text-gold hover:bg-gold hover:text-[#221809]"
+              }`}
             >
-              Add +
+              {justAdded ? (
+                <span className="flex items-center gap-1">
+                  <Check className="h-3.5 w-3.5" strokeWidth={3} /> Added
+                </span>
+              ) : (
+                "Add +"
+              )}
             </button>
           ) : (
             <div className="flex items-center gap-1 rounded-full bg-gold p-1 text-[#221809]">

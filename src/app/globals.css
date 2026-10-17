@@ -490,3 +490,28 @@ body::before {
   0%, 100% { transform: translateY(0) rotate(-1.5deg); }
   50% { transform: translateY(-5px) rotate(1.5deg); }
 }
+
+/* cart badge pop when the count changes */
+.badge-pop {
+  animation: badge-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes badge-pop {
+  0% { transform: scale(0.5); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* ── Reduced motion: respect the OS setting (accessibility) ──
+   Kills decorative animation & smooth scroll, keeps everything usable. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

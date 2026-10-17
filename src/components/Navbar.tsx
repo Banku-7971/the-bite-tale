@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { ShoppingBag } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import AccountButton from "./AccountButton";
+import ScrollProgress from "./ScrollProgress";
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -73,7 +74,10 @@ export default function Navbar() {
           >
             <ShoppingBag className="h-5 w-5" />
             {count > 0 && (
-              <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-[11px] font-bold text-[#221809]">
+              <span
+                key={count}
+                className="badge-pop absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-[11px] font-bold text-[#221809] shadow-sm"
+              >
                 {count}
               </span>
             )}
@@ -91,6 +95,7 @@ export default function Navbar() {
       <nav className="flex items-center justify-center gap-1 border-t border-cream/5 px-4 py-2 sm:hidden">
         <NavLinks mobile />
       </nav>
+      <ScrollProgress />
     </header>
   );
 }

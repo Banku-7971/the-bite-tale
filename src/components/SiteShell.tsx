@@ -9,6 +9,7 @@ import { DEFAULT_SETTINGS, type SiteSettings } from "@/lib/settings-shared";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import CartDrawer from "./CartDrawer";
+import MobileCartBar from "./MobileCartBar";
 import PageTransition from "./PageTransition";
 import FestivalBanner from "./FestivalBanner";
 import FestivalEffects from "./FestivalEffects";
@@ -61,6 +62,7 @@ export default function SiteShell({
         deliveryFee={s.deliveryFee}
         freeDeliveryAt={s.freeDeliveryAt}
       />
+      <MobileCartBar menu={menu} />
     </CartProvider>
   );
 }

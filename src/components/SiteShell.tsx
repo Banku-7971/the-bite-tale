@@ -45,8 +45,8 @@ export default function SiteShell({
           </p>
         </div>
       )}
-      <Navbar />
-      <main className="min-h-[70vh] flex-1">
+      <Navbar hasAnnouncement={Boolean(s.announcement)} />
+      <main className="min-h-[70vh] flex-1 pt-16">
         <PageTransition>{children}</PageTransition>
       </main>
       <Footer

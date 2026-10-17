@@ -1,101 +1,49 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
-import { usePathname } from "next/navigation";
-import { ShoppingBag } from "lucide-react";
+import { House, Info, ShoppingBag, UtensilsCrossed } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import AccountButton from "./AccountButton";
 import ScrollProgress from "./ScrollProgress";
+import { AnimeNavBar, type NavItem } from "./ui/anime-navbar";
 
-const LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/shop", label: "Shop" },
-  { href: "/about", label: "About" },
-];
+// Site navigation as a floating pill with the mascot (ui/anime-navbar).
+// Replaces the old sticky bar — pages get their top spacing from <main>.
 
-function NavLinks({ mobile = false }: { mobile?: boolean }) {
-  const pathname = usePathname();
-  return (
-    <>
-      {LINKS.map((l) => (
-        <Link
-          key={l.href}
-          href={l.href}
-          className={
-            mobile
-              ? `rounded-full px-4 py-1.5 text-sm font-medium ${
-                  pathname === l.href ? "bg-cream/10 text-cream" : "text-sand/70"
-                }`
-              : `rounded-full px-4 py-2 text-sm font-medium transition ${
-                  pathname === l.href
-                    ? "bg-cream/10 text-cream"
-                    : "text-sand/70 hover:bg-cream/5 hover:text-cream"
-                }`
-          }
-        >
-          {l.label}
-        </Link>
-      ))}
-    </>
-  );
-}
-
-export default function Navbar() {
+export default function Navbar({ hasAnnouncement = false }: { hasAnnouncement?: boolean }) {
   const { count, openCart } = useCart();
 
+  const items: NavItem[] = [
+    { name: "Home", url: "/", icon: House },
+    { name: "Menu", url: "/shop", icon: UtensilsCrossed, match: ["/dish"] },
+    { name: "Cart", url: "/cart", icon: ShoppingBag, badge: count, action: openCart },
+    { name: "About", url: "/about", icon: Info },
+  ];
+
   return (
-    <header className="sticky top-0 z-50 border-b border-cream/10 bg-[#faf3e6]/85 shadow-[0_12px_35px_-20px_rgba(122,90,40,0.5)] backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full shadow-lg shadow-gold/20 ring-2 ring-gold/60">
-            <Image src="/logo.jpg" alt="The Bite Tale logo" fill sizes="40px" className="object-cover" />
+    <>
+      {/* floating logo chip — only room for it on wide screens */}
+      <div className="pointer-events-none fixed left-5 top-4 z-[60] hidden lg:block">
+        <Link
+          href="/"
+          className="pointer-events-auto flex items-center gap-2.5 rounded-full border border-white/10 bg-cream/90 py-1.5 pl-1.5 pr-4 shadow-[0_14px_36px_-18px_rgba(43,33,24,0.6)] backdrop-blur-xl"
+          title="The Bite Tale — home"
+        >
+          <span className="relative h-9 w-9 overflow-hidden rounded-full ring-2 ring-gold/60">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.jpg" alt="" className="h-full w-full object-cover" />
           </span>
-          <span className="leading-tight">
-            <span className="font-display block text-lg font-semibold tracking-tight">
-              The Bite Tale
-            </span>
-            <span className="block text-[10px] font-medium uppercase tracking-[0.22em] text-sand/60">
-              Kolkata Cloud Kitchen
-            </span>
-          </span>
+          <span className="font-display text-sm font-semibold text-night">The Bite Tale</span>
         </Link>
-
-        <nav className="hidden items-center gap-1 sm:flex">
-          <NavLinks />
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <AccountButton />
-          <button
-            onClick={openCart}
-            className="relative grid h-10 w-10 place-items-center rounded-full border border-cream/15 bg-cream/5 transition hover:bg-cream/10"
-            aria-label="Open cart"
-          >
-            <ShoppingBag className="h-5 w-5" />
-            {count > 0 && (
-              <span
-                key={count}
-                className="badge-pop absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-[11px] font-bold text-[#221809] shadow-sm"
-              >
-                {count}
-              </span>
-            )}
-          </button>
-          <Link
-            href="/shop"
-            className="hidden rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-[#221809] shadow-lg shadow-gold/25 transition hover:brightness-110 sm:block"
-          >
-            Order Now
-          </Link>
-        </div>
       </div>
 
-      {/* mobile links */}
-      <nav className="flex items-center justify-center gap-1 border-t border-cream/5 px-4 py-2 sm:hidden">
-        <NavLinks mobile />
-      </nav>
+      <AnimeNavBar
+        items={items}
+        // clear the announcement strip at scroll-top when one is showing
+        className={hasAnnouncement ? "top-10 sm:top-12" : "top-2 sm:top-3"}
+        trailing={<AccountButton />}
+      />
       <ScrollProgress />
-    </header>
+    </>
   );
 }

@@ -30,7 +30,7 @@ export default function AccountButton() {
     return (
       <Link
         href="/login"
-        className="grid h-10 w-10 place-items-center rounded-full border border-cream/15 bg-cream/5 transition hover:bg-cream/10"
+        className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/5 text-night transition hover:bg-white/10"
         aria-label="Log in"
         title="Log in to review dishes"
       >

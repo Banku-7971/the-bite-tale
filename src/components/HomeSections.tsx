@@ -1,8 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useVelocity,
+} from "framer-motion";
 import {
   ArrowRight,
   BadgeCheck,
@@ -14,15 +21,94 @@ import {
 import DishCard from "./DishCard";
 import type { Category, MenuItem } from "@/lib/dishes";
 
+// Shared section entrance: rise + "focus in" (blur → sharp). The blur is what
+// makes it read premium — content eases into focus like a camera pull.
 const fadeUp = {
-  initial: { opacity: 0, y: 28 },
-  whileInView: { opacity: 1, y: 0 },
+  initial: { opacity: 0, y: 28, filter: "blur(10px)" },
+  whileInView: { opacity: 1, y: 0, filter: "blur(0px)" },
   viewport: { once: true, margin: "-60px" },
   transition: { duration: 0.6 },
 } as const;
 
+// Animated number for the hero stats. SSR renders the true value (crawlers and
+// no-JS see the right number); real browsers count up from zero on mount.
+function CountUp({ to }: { to: number }) {
+  const reduced = useReducedMotion();
+  const [n, setN] = useState(to);
+
+  useEffect(() => {
+    if (reduced) return;
+    let raf = 0;
+    const start = performance.now();
+    const dur = 1200;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / dur);
+      setN(Math.round(to * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [to, reduced]);
+
+  return <>{n}</>;
+}
+
+// One headline word inside an overflow mask — slides up like a title card.
+function RevealWord({
+  text,
+  i,
+  grad,
+  last,
+}: {
+  text: string;
+  i: number;
+  grad?: boolean;
+  last?: boolean;
+}) {
+  const reduced = useReducedMotion();
+  return (
+    <span
+      className={`inline-block overflow-hidden -mb-[0.14em] pb-[0.14em] align-bottom ${
+        last ? "" : "mr-[0.22em]"
+      }`}
+    >
+      <motion.span
+        className={`inline-block ${
+          grad
+            ? "bg-gradient-to-r from-gold via-chili to-gold bg-clip-text italic text-transparent"
+            : ""
+        }`}
+        initial={reduced ? { y: 0 } : { y: "112%" }}
+        animate={{ y: 0 }}
+        transition={{
+          duration: 0.85,
+          delay: 0.15 + i * 0.09,
+          ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
+        }}
+      >
+        {text}
+      </motion.span>
+    </span>
+  );
+}
+
+function Stat({ value, label }: { value: React.ReactNode; label: string }) {
+  return (
+    <div className="px-5 first:pl-0">
+      <dt className="font-display text-3xl font-black text-[#221809]">{value}</dt>
+      <dd className="mt-1 text-xs uppercase tracking-wider text-sand/60">{label}</dd>
+    </div>
+  );
+}
+
 export function Hero({ dishCount, catCount }: { dishCount: number; catCount: number }) {
   const glowRef = useRef<HTMLDivElement>(null);
+  const { scrollY } = useScroll();
+  // scroll-linked depth: the watermark drifts up + tilts, the orbit badge lags
+  // behind the content — cheap parallax, transform-only.
+  const wmY = useTransform(scrollY, [0, 800], [0, -120]);
+  const wmRotate = useTransform(scrollY, [0, 800], [0, 14]);
+  const orbY = useTransform(scrollY, [0, 800], [0, 60]);
 
   function follow(e: React.MouseEvent<HTMLElement>) {
     const el = glowRef.current;
@@ -42,8 +128,12 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
         style={{ background: "radial-gradient(circle, rgba(233,163,25,0.22), transparent 65%)" }}
       />
 
-      {/* orbiting badge */}
-      <div aria-hidden="true" className="pointer-events-none absolute right-10 top-16 hidden xl:block">
+      {/* orbiting badge — lags the scroll for depth */}
+      <motion.div
+        aria-hidden="true"
+        style={{ y: orbY }}
+        className="pointer-events-none absolute right-10 top-16 hidden xl:block"
+      >
         <div className="animate-orbit relative grid h-44 w-44 place-items-center">
           <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full">
             <defs>
@@ -57,16 +147,18 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
             <Flame className="h-7 w-7 text-[#221809]" strokeWidth={2.5} />
           </span>
         </div>
-      </div>
+      </motion.div>
 
       <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-6 sm:pt-24">
-        {/* watermark logo */}
+        {/* watermark logo — slow drift + tilt on scroll */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-10 top-1/2 hidden -translate-y-1/2 opacity-[0.07] lg:block"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.jpg" alt="" className="h-[26rem] w-[26rem] rounded-full object-cover" />
+          <motion.div style={{ y: wmY, rotate: wmRotate }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.jpg" alt="" className="h-[26rem] w-[26rem] rounded-full object-cover" />
+          </motion.div>
         </div>
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -80,11 +172,13 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
             <span className="h-px w-6 bg-gold/60" aria-hidden="true" />
           </p>
           <h1 className="font-display mt-6 text-6xl font-black leading-[0.98] tracking-tight sm:text-8xl">
-            Kolkata,
-            <br />
-            served{" "}
-            <span className="bg-gradient-to-r from-gold via-chili to-gold bg-clip-text italic text-transparent">
-              steaming hot.
+            <span className="block">
+              <RevealWord text="Kolkata," i={0} />
+            </span>
+            <span className="block">
+              <RevealWord text="served" i={1} />
+              <RevealWord text="steaming" i={2} grad />
+              <RevealWord text="hot." i={3} grad last />
             </span>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-sand/75">
@@ -114,20 +208,9 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
           </div>
 
           <dl className="mt-12 grid max-w-lg grid-cols-3 divide-x divide-[#2b2118]/10">
-            {[
-              [`${dishCount}+`, "dishes on the menu"],
-              [`${catCount}`, "counters & cuisines"],
-              ["COD · UPI", "pay your way"],
-            ].map(([v, l]) => (
-              <div key={l} className="px-5 first:pl-0">
-                <dt className="font-display text-3xl font-black text-[#221809]">
-                  {v}
-                </dt>
-                <dd className="mt-1 text-xs uppercase tracking-wider text-sand/60">
-                  {l}
-                </dd>
-              </div>
-            ))}
+            <Stat value={<><CountUp to={dishCount} />+</>} label="dishes on the menu" />
+            <Stat value={<CountUp to={catCount} />} label="counters & cuisines" />
+            <Stat value="COD · UPI" label="pay your way" />
           </dl>
         </motion.div>
       </div>
@@ -137,9 +220,50 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
 
 export function Marquee({ items }: { items: string[] }) {
   const row = [...items, ...items];
+  const prefersReduced = useReducedMotion();
+  const trackRef = useRef<HTMLDivElement>(null);
+  const { scrollY } = useScroll();
+  const velocity = useSpring(useVelocity(scrollY), { damping: 50, stiffness: 400 });
+
+  // Scroll-velocity inertia: the strip drifts on its own, but scroll fast and
+  // it surges forward and leans (skew) like a reel, then settles back.
+  useEffect(() => {
+    if (prefersReduced) return;
+    const el = trackRef.current;
+    if (!el) return;
+    let v = 0;
+    const unsub = velocity.on("change", (val) => (v = val));
+    let x = 0;
+    let skew = 0;
+    let last = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const dt = Math.min(50, now - last) / 1000;
+      last = now;
+      const extra = Math.max(-380, Math.min(380, v * 0.55));
+      x -= (70 + extra) * dt;
+      const half = el.scrollWidth / 2;
+      if (half > 0) x = ((x % half) + half) % half;
+      const targetSkew = Math.max(-7, Math.min(7, v * 0.008));
+      skew += (targetSkew - skew) * 0.12;
+      el.style.transform = `translate3d(${x.toFixed(2)}px,0,0) skewX(${skew.toFixed(2)}deg)`;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      unsub();
+    };
+  }, [prefersReduced, velocity]);
+
   return (
     <div className="overflow-hidden border-y border-gold/25 bg-gradient-to-r from-golddeep/30 via-gold/15 to-golddeep/30 py-3.5">
-      <div className="animate-marquee flex w-max gap-8 whitespace-nowrap">
+      <div
+        ref={trackRef}
+        className={`flex w-max gap-8 whitespace-nowrap will-change-transform ${
+          prefersReduced ? "animate-marquee" : ""
+        }`}
+      >
         {row.map((t, i) => (
           <span
             key={i}

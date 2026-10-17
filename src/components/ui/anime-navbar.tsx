@@ -141,13 +141,13 @@ export function AnimeNavBar({ items, className, trailing }: NavBarProps) {
                 {isActive && (
                   <motion.div
                     layoutId="bite-mascot"
-                    className="pointer-events-none absolute -top-11 left-1/2 -translate-x-1/2"
+                    className="pointer-events-none absolute -bottom-12 left-1/2 -translate-x-1/2"
                     initial={false}
                     transition={{ type: "spring", stiffness: 300, damping: 30 }}
                   >
                     <div className="relative h-12 w-12">
                       <motion.div
-                        className="absolute left-1/2 top-0 h-10 w-10 -translate-x-1/2 rounded-full bg-[#faf6ec] shadow-[0_6px_16px_-6px_rgba(43,33,24,0.5)]"
+                        className="absolute bottom-0 left-1/2 h-10 w-10 -translate-x-1/2 rounded-full bg-[#faf6ec] shadow-[0_6px_16px_-6px_rgba(43,33,24,0.5)]"
                         animate={
                           hoveredTab
                             ? {
@@ -210,9 +210,9 @@ export function AnimeNavBar({ items, className, trailing }: NavBarProps) {
                           )}
                         </AnimatePresence>
                       </motion.div>
-                      {/* little gold diamond tail */}
+                      {/* little gold diamond tail — points up at the pill */}
                       <motion.div
-                        className="absolute -bottom-1 left-1/2 h-4 w-4 -translate-x-1/2"
+                        className="absolute -top-1 left-1/2 h-4 w-4 -translate-x-1/2"
                         animate={
                           hoveredTab
                             ? { y: [0, -4, 0], transition: { duration: 0.3, repeat: Infinity, repeatType: "reverse" } }

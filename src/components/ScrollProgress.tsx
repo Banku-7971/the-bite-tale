@@ -35,7 +35,7 @@ export default function ScrollProgress() {
       className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px] overflow-hidden"
     >
       <div
-        className="h-full origin-left bg-gradient-to-r from-gold via-chili to-gold transition-opacity duration-300"
+        className="h-full origin-left bg-gradient-to-r from-golddeep via-gold to-[#f2c14e] shadow-[0_0_14px_rgba(184,122,8,0.65)] transition-opacity duration-300"
         style={{
           transform: `scaleX(${pct})`,
           opacity: pct > 0.01 ? 1 : 0,

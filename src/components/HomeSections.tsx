@@ -12,7 +12,6 @@ import {
   Wallet,
 } from "lucide-react";
 import DishCard from "./DishCard";
-import Hero3D from "./Hero3D";
 import type { Category, MenuItem } from "@/lib/dishes";
 
 const fadeUp = {
@@ -34,8 +33,6 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
 
   return (
     <section className="relative overflow-hidden" onMouseMove={follow}>
-      {/* 3D burger scene — streams in client-side, behind the copy */}
-      <Hero3D />
       <div className="animate-drift pointer-events-none absolute -left-32 top-10 h-96 w-96 rounded-full bg-gold/20 blur-[120px]" />
       <div className="pointer-events-none absolute -right-32 top-64 h-96 w-96 rounded-full bg-chili/20 blur-[120px]" />
       <div
@@ -63,6 +60,14 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
       </div>
 
       <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-6 sm:pt-24">
+        {/* watermark logo */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 top-1/2 hidden -translate-y-1/2 opacity-[0.07] lg:block"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.jpg" alt="" className="h-[26rem] w-[26rem] rounded-full object-cover" />
+        </div>
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}

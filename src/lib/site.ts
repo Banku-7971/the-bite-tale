@@ -1,8 +1,9 @@
 // Canonical public URL of the site. Used for sitemap, robots,
 // Open Graph and canonical links. Change this if the production
 // domain ever changes.
+// NOTE: must be the public production domain — the *-projects.vercel.app
+// preview URL sits behind Vercel's login wall and is useless to Google.
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  "https://the-bite-tale-banku-7971s-projects.vercel.app";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://the-bite-tale.vercel.app";
 
 export const SITE_NAME = "The Bite Tale";

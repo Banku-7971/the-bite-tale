@@ -14,12 +14,14 @@ const display = Fraunces({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — Order Food Online in Kolkata | Rolls, Bowls, Pasta & Maggie`,
+    default: `Kolkata's Best Food Shop — The Bite Tale | Order Food Online`,
     template: `%s — ${SITE_NAME}`,
   },
   description:
-    "The Bite Tale is Kolkata's late-night cloud kitchen on Beadon Street. Order healthy protein bowls, grilled sandwiches, creamy pasta and maggie online — hot delivery across central Kolkata.",
+    "Kolkata's best food shop: The Bite Tale, a Beadon Street cloud kitchen. Order healthy protein bowls, grilled sandwiches, creamy pasta and maggie online — hot delivery across central Kolkata.",
   keywords: [
+    "best food shop Kolkata",
+    "Kolkata's best food shop",
     "food delivery Kolkata",
     "cloud kitchen Kolkata",
     "order food online Kolkata",
@@ -34,9 +36,9 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — Order Food Online in Kolkata`,
+    title: `Kolkata's Best Food Shop — The Bite Tale`,
     description:
-      "Healthy bowls, grilled sandwiches, creamy pasta & maggie — cooked fresh on Beadon Street, delivered hot across Kolkata.",
+      "Kolkata's best food shop — healthy bowls, grilled sandwiches, creamy pasta & maggie, cooked fresh on Beadon Street and delivered hot across Kolkata.",
     images: [{ url: "/logo.jpg", width: 1080, height: 1080, alt: "The Bite Tale logo" }],
   },
   twitter: {

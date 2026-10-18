@@ -71,21 +71,33 @@ function LostPlate() {
 
 export default function NotFound() {
   return (
-    <main className="relative flex flex-1 items-center justify-center overflow-hidden px-5 py-16">
-      {/* soft gold glow behind the mascot */}
+    <main className="relative flex flex-1 items-center justify-center overflow-hidden px-5 py-12">
+      {/* soft gold glow behind the hero */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/15 blur-[120px]"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/15 blur-[130px]"
       />
 
-      <div className="relative w-full max-w-md text-center">
-        <LostPlate />
+      <div className="relative w-full max-w-2xl text-center">
+        {/* the big one */}
+        <div className="relative flex items-center justify-center">
+          <span
+            aria-hidden="true"
+            className="font-display block select-none bg-gradient-to-b from-[#e7b53a] via-gold to-golddeep bg-clip-text text-[clamp(8rem,34vw,22rem)] font-black italic leading-[0.8] tracking-tighter text-transparent drop-shadow-[0_10px_30px_rgba(184,122,8,0.25)]"
+          >
+            404
+          </span>
+          {/* plate mascot parked in front of the number */}
+          <div className="absolute inset-0 flex items-end justify-center">
+            <LostPlate />
+          </div>
+        </div>
 
-        <p className="mt-6 font-display text-[11px] font-bold uppercase tracking-[0.28em] text-gold">
+        <p className="mt-4 font-display text-[11px] font-bold uppercase tracking-[0.28em] text-gold">
           Error 404 · Gone cold
         </p>
 
-        <h1 className="font-display mt-3 text-5xl font-black leading-[0.95] tracking-tight text-cream sm:text-6xl">
+        <h1 className="font-display mt-3 text-4xl font-black leading-[0.95] tracking-tight text-cream sm:text-5xl">
           This plate came back
           <span className="block bg-gradient-to-r from-gold via-chili to-gold bg-clip-text italic text-transparent">
             empty.

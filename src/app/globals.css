@@ -501,6 +501,20 @@ body::before {
   100% { transform: scale(1); }
 }
 
+/* ── 404 cartoon: lazy bob for the lost-plate mascot ── */
+@keyframes plate-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+}
+.animate-plate-bob {
+  animation: plate-bob 3.4s ease-in-out infinite;
+}
+
 /* ── Reduced motion: respect the OS setting (accessibility) ──
    Kills decorative animation & smooth scroll, keeps everything usable. */
 @media (prefers-reduced-motion: reduce) {

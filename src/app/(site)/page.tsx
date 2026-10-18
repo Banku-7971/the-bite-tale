@@ -6,6 +6,7 @@ import {
   Marquee,
   WhyUs,
 } from "@/components/HomeSections";
+import HeroScrubSection from "@/components/HeroScrubSection";
 import { getBestsellers, getCategories, getMenuItems } from "@/lib/menu";
 
 export default async function HomePage() {
@@ -17,6 +18,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <HeroScrubSection />
       <Hero dishCount={menu.length} catCount={cats.length} />
       <Marquee
         items={[

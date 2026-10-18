@@ -9,11 +9,11 @@ export const metadata: Metadata = {
 
 // Little worried plate mascot, drawn inline so this page stays self-contained.
 // (Root not-found renders outside the (site) layout — no cart, no navbar.)
-function LostPlate() {
+function LostPlate({ className = "" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 200 200"
-      className="animate-plate-bob h-44 w-44 sm:h-52 sm:w-52"
+      className={`animate-plate-bob shrink-0 ${className}`}
       role="img"
       aria-label="A sad empty plate that never got its food"
     >
@@ -79,22 +79,26 @@ export default function NotFound() {
       />
 
       <div className="relative w-full max-w-2xl text-center">
-        {/* the big one */}
-        <div className="relative flex items-center justify-center">
+        {/* 4 🍽️ 4 — the plate is the zero */}
+        <div className="flex items-center justify-center gap-2 sm:gap-4">
           <span
             aria-hidden="true"
-            className="font-display block select-none bg-gradient-to-b from-[#e7b53a] via-gold to-golddeep bg-clip-text text-[clamp(8rem,34vw,22rem)] font-black italic leading-[0.8] tracking-tighter text-transparent drop-shadow-[0_10px_30px_rgba(184,122,8,0.25)]"
+            className="font-display select-none text-[clamp(7rem,28vw,18rem)] font-black italic leading-[0.8] tracking-tighter text-cream"
           >
-            404
+            4
           </span>
-          {/* plate mascot parked in front of the number */}
-          <div className="absolute inset-0 flex items-end justify-center">
-            <LostPlate />
-          </div>
+          <LostPlate className="h-[clamp(6rem,24vw,15rem)] w-[clamp(6rem,24vw,15rem)]" />
+          <span
+            aria-hidden="true"
+            className="font-display select-none text-[clamp(7rem,28vw,18rem)] font-black italic leading-[0.8] tracking-tighter text-cream"
+          >
+            4
+          </span>
         </div>
+        <span className="sr-only">Error 404 — page not found</span>
 
         <p className="mt-4 font-display text-[11px] font-bold uppercase tracking-[0.28em] text-gold">
-          Error 404 · Gone cold
+          Gone cold
         </p>
 
         <h1 className="font-display mt-3 text-4xl font-black leading-[0.95] tracking-tight text-cream sm:text-5xl">

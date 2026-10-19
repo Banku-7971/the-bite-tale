@@ -1,3 +1,4 @@
+import BurgerExplode from "@/components/BurgerExplode";
 import {
   Bestsellers,
   CategoriesStrip,
@@ -17,6 +18,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <BurgerExplode />
       <Hero dishCount={menu.length} catCount={cats.length} />
       <Marquee
         items={[

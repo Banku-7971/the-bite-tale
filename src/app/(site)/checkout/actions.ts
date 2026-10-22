@@ -1,6 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
+import { clientIp } from "@/lib/ip";
 import { createClient } from "@/lib/supabase/server";
 import { verifyCaptcha } from "@/lib/captcha";
 import { rateLimit } from "@/lib/rate-limit";
@@ -51,13 +51,6 @@ const CAPTCHA_ACTION = "checkout";
 
 function clean(s: string, max: number) {
   return s.trim().replace(/\s+/g, " ").slice(0, max);
-}
-
-async function clientIp(): Promise<string> {
-  const h = await headers();
-  return (
-    h.get("x-forwarded-for")?.split(",")[0]?.trim().slice(0, 60) ?? "unknown"
-  );
 }
 
 /**

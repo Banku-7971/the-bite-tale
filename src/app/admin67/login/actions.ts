@@ -1,8 +1,8 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { clientIp } from "@/lib/ip";
 import { verifyCaptcha } from "@/lib/captcha";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -11,13 +11,6 @@ import { rateLimit } from "@/lib/rate-limit";
 export type LoginState = { error: string | null; attempt: number };
 
 const CAPTCHA_ACTION = "admin_login";
-
-async function clientIp(): Promise<string> {
-  const h = await headers();
-  return (
-    h.get("x-forwarded-for")?.split(",")[0]?.trim().slice(0, 60) ?? "unknown"
-  );
-}
 
 // Generic error on purpose — never reveal whether the email exists.
 export async function signIn(

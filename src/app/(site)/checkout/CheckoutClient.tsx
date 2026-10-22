@@ -3,47 +3,30 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Banknote, Loader2, LogIn, MapPin, Navigation, Smartphone } from "lucide-react";
+import {
+  Banknote,
+  Loader2,
+  LogIn,
+  MapPin,
+  Navigation,
+  Smartphone,
+} from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { formatINR, type MenuItem } from "@/lib/dishes";
-import { haversineKm, quoteDelivery, type ZoneConfig } from "@/lib/distance";
 import { createClient } from "@/lib/supabase/client";
 import Captcha from "@/components/Captcha";
-import { placeOrder } from "./actions";
+import { placeOrder, previewDelivery } from "./actions";
 
 type Coords = { lat: number; lng: number; label: string };
-
-async function geocodeAddress(address: string): Promise<Coords | null> {
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 6000);
-    const res = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=in&q=${encodeURIComponent(address + ", Kolkata")}`,
-      { signal: ctrl.signal, headers: { Accept: "application/json" } }
-    );
-    clearTimeout(timer);
-    if (!res.ok) return null;
-    const [hit] = await res.json();
-    if (!hit) return null;
-    const lat = Number(hit.lat);
-    const lng = Number(hit.lon);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-    return { lat, lng, label: String(hit.display_name).split(",").slice(0, 3).join(",") };
-  } catch {
-    return null;
-  }
-}
 
 export default function CheckoutClient({
   menu,
   deliveryFee,
   freeDeliveryAt,
-  zone,
 }: {
   menu: MenuItem[];
   deliveryFee: number;
   freeDeliveryAt: number;
-  zone: ZoneConfig;
 }) {
   const router = useRouter();
   const { lines, clear } = useCart();
@@ -74,6 +57,7 @@ export default function CheckoutClient({
       sub.subscription.unsubscribe();
     };
   }, []);
+
   const [coords, setCoords] = useState<Coords | null>(null);
   const [locating, setLocating] = useState(false);
   const [locNote, setLocNote] = useState<string | null>(null);
@@ -89,24 +73,46 @@ export default function CheckoutClient({
   const detailed = lines
     .map((l) => ({ ...l, item: byId.get(l.id) }))
     .filter((l) => l.item);
-  const total = detailed.reduce(
-    (n, l) => n + l.item!.price_inr * l.qty,
-    0
-  );
-  // Distance fee (preview only — the server recomputes authoritatively).
-  // Free delivery above the threshold always wins, with or without location.
-  const distKm =
-    coords === null
-      ? null
-      : Math.round(haversineKm(zone.kitchenLat, zone.kitchenLng, coords.lat, coords.lng) * 10) / 10;
-  const zoneQuote = quoteDelivery(distKm, { ...zone, baseFee: deliveryFee });
-  const delivery =
-    total === 0 || total >= freeDeliveryAt
-      ? 0
-      : !zoneQuote.ok
-        ? deliveryFee
-        : zoneQuote.fee;
-  const outsideZone = total > 0 && total < freeDeliveryAt && !zoneQuote.ok;
+  const total = detailed.reduce((n, l) => n + l.item!.price_inr * l.qty, 0);
+
+  // Delivery quote comes from the SERVER (it prices from the address, not
+  // from anything the browser can lie about) — so the number shown here is
+  // exactly the number charged at submit time. The quote is tagged with the
+  // address it was computed for, so a stale quote can never be shown.
+  const [quote, setQuote] = useState<{
+    addr: string;
+    fee: number;
+    distanceKm: number | null;
+    outsideZone: boolean;
+  } | null>(null);
+
+  const trimmedAddress = form.address.trim();
+  const quoteFresh = quote !== null && quote.addr === trimmedAddress;
+  const quoteLoading = trimmedAddress.length >= 10 && !quoteFresh;
+  const delivery = total >= freeDeliveryAt ? 0 : quoteFresh ? quote.fee : deliveryFee;
+
+  useEffect(() => {
+    const addr = trimmedAddress;
+    if (addr.length < 10) return;
+
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      previewDelivery(addr, total).then((r) => {
+        if (cancelled) return;
+        setQuote({
+          addr,
+          fee: total >= freeDeliveryAt ? 0 : r.fee,
+          distanceKm: r.distanceKm,
+          outsideZone: r.outsideZone,
+        });
+      });
+    }, 600);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trimmedAddress, total]);
   const grand = total + delivery;
 
   function detectLocation() {
@@ -124,11 +130,13 @@ export default function CheckoutClient({
           lng: pos.coords.longitude,
           label: "your GPS pin",
         });
-        setLocNote("Location locked — delivery fee updated.");
+        setLocNote("Location locked — we price delivery from your address.");
       },
       () => {
         setLocating(false);
-        setLocNote("Location blocked — type your full address and we will find it.");
+        setLocNote(
+          "Location blocked — type your full address and we will find it."
+        );
       },
       { timeout: 10000, maximumAge: 300000 }
     );
@@ -145,15 +153,6 @@ export default function CheckoutClient({
       return;
     }
     startTransition(async () => {
-      // No GPS pin yet? Try the typed address once (fast, best-effort).
-      let pt = coords;
-      if (!pt && form.address.trim().length >= 10) {
-        const found = await geocodeAddress(form.address);
-        if (found) {
-          pt = found;
-          setCoords(found);
-        }
-      }
       // Only dishes that still exist (ignores stale saved IDs).
       const valid = detailed.map((l) => ({ id: l.id, qty: l.qty }));
       const res = await placeOrder({
@@ -162,8 +161,8 @@ export default function CheckoutClient({
         website,
         renderedAt,
         captcha: captchaToken,
-        lat: pt?.lat,
-        lng: pt?.lng,
+        lat: coords?.lat,
+        lng: coords?.lng,
         lines: valid,
       });
       if (!res.ok) {
@@ -174,7 +173,7 @@ export default function CheckoutClient({
       }
       clear();
       router.push(
-        `/order/success?id=${res.orderId}&total=${res.total}&delivery=${res.deliveryFee ?? delivery}&dist=${res.distanceKm ?? distKm ?? ""}`
+        `/order/success?id=${res.orderId}&total=${res.grandTotal}&subtotal=${res.total}&delivery=${res.deliveryFee}&dist=${res.distanceKm ?? ""}`
       );
     });
   }
@@ -209,7 +208,7 @@ export default function CheckoutClient({
       >
         <h2 className="font-display text-xl font-semibold">Delivery details</h2>
         {/* Honeypot: invisible to humans, irresistible to bots. */}
-        <div aria-hidden="true" className="absolute -left-[9999px] top-0 h-px w-px overflow-hidden">
+        <div aria-hidden="true" hidden className="absolute -left-[9999px] top-0 h-px w-px overflow-hidden">
           <input
             type="text"
             name="website"
@@ -260,7 +259,36 @@ export default function CheckoutClient({
               onChange={(e) => setForm({ ...form, address: e.target.value })}
               placeholder="Flat, street, landmark, area…"
               autoComplete="street-address"
+              aria-describedby="address-help"
             />
+            <p
+              id="address-help"
+              className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-sand/55"
+            >
+              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              {quoteLoading ? (
+                <span className="flex items-center gap-1.5">
+                  <Loader2 className="h-3 w-3 animate-spin" /> Checking your
+                  address…
+                </span>
+              ) : quoteFresh && quote.distanceKm !== null ? (
+                <>
+                  ~{quote.distanceKm} km from the kitchen · delivery{" "}
+                  {delivery === 0 ? "is free" : formatINR(delivery)}
+                </>
+              ) : (
+                <>
+                  Type your full address (house, street, area) so we can work
+                  out the delivery distance.
+                </>
+              )}
+            </p>
+            {quoteFresh && quote.outsideZone && (
+              <p className="mt-1.5 rounded-lg border border-chili/50 bg-chili/10 px-3 py-2 text-xs font-bold text-chili">
+                That address looks outside our delivery zone — try a closer
+                address or call us.
+              </p>
+            )}
           </div>
           <div>
             <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/60">
@@ -281,21 +309,16 @@ export default function CheckoutClient({
                 ? "Locating…"
                 : coords
                   ? "Location locked — tap to re-detect"
-                  : "Use my location (exact delivery fee)"}
+                  : "Use my location (optional)"}
             </button>
             <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-sand/55">
               <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               {coords
-                ? `~${distKm ?? "?"} km away (${coords.label}). No GPS? Just type the full address — we look it up at checkout.`
-                : "GPS gives the exact km fee. Without it we use your typed address, else the flat base fee."}
+                ? `GPS pin captured (${coords.label}). Delivery is priced from your written address.`
+                : "Your address is all we need — GPS just helps us double-check the distance."}
             </p>
             {locNote && (
               <p className="mt-1.5 text-xs font-semibold text-gold">{locNote}</p>
-            )}
-            {outsideZone && (
-              <p className="mt-1.5 rounded-lg border border-chili/50 bg-chili/10 px-3 py-2 text-xs font-bold text-chili">
-                That pin looks outside our delivery zone — try a closer address or call us.
-              </p>
             )}
           </div>
           <div>
@@ -313,6 +336,7 @@ export default function CheckoutClient({
                   key={o.v}
                   type="button"
                   onClick={() => setForm({ ...form, payment: o.v })}
+                  aria-pressed={form.payment === o.v}
                   className={`flex items-center gap-2.5 rounded-xl border px-4 py-3.5 text-sm font-semibold transition ${
                     form.payment === o.v
                       ? "border-gold bg-gold/10 text-gold"
@@ -350,13 +374,18 @@ export default function CheckoutClient({
           </span>
         </label>
         <div className="mt-4">
-          <Captcha onToken={setCaptchaToken} resetKey={captchaKey} />
+          <Captcha
+            onToken={setCaptchaToken}
+            resetKey={captchaKey}
+            action="checkout"
+          />
         </div>
         {session === "out" && (
           <div className="mt-4 rounded-2xl border border-gold/40 bg-gold/5 p-4 text-center">
             <p className="text-sm font-bold">Log in to place your order</p>
             <p className="mt-1 text-xs text-sand/60">
-              One account per thali — keeps spam and fake orders out. Your cart is saved.
+              One account per thali — keeps spam and fake orders out. Your cart
+              is saved.
             </p>
             <Link
               href="/login?next=/checkout"
@@ -374,6 +403,10 @@ export default function CheckoutClient({
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
           {pending ? "Placing order…" : `Place order · ${formatINR(grand)}`}
         </button>
+        <p className="mt-3 text-center text-[11px] text-sand/50">
+          Prices and delivery are verified on our server at checkout — what you
+          see is what you pay.
+        </p>
       </div>
 
       {/* summary */}
@@ -410,8 +443,7 @@ export default function CheckoutClient({
         </div>
         <p className="mt-3 text-xs leading-relaxed text-sand/50">
           Free delivery over {formatINR(freeDeliveryAt)}. Prices verified on our
-          server at checkout —
-          what you see is what you pay.
+          server at checkout — what you see is what you pay.
         </p>
       </div>
     </div>

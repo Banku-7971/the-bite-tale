@@ -37,13 +37,21 @@ export default async function SiteLayout({
     getSiteSettings().catch(() => null),
   ]);
 
+  // Price range follows the live menu instead of a hardcoded string.
+  const prices = menu
+    .map((m) => m.price_inr)
+    .filter((p) => Number.isFinite(p) && p > 0);
+  const priceRange = prices.length
+    ? `₹${Math.min(...prices)}–₹${Math.max(...prices)}`
+    : "₹₹";
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Restaurant",
     name: "The Bite Tale",
     slogan: "Every bite has a story",
     servesCuisine: ["North Indian", "Chinese", "Fast Food", "Healthy"],
-    priceRange: "₹50–₹175",
+    priceRange,
     telephone: settings?.phone ?? "+91 98765 43210",
     address: {
       "@type": "PostalAddress",

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/admin";
 import { quoteDelivery } from "@/lib/distance";
+import { loadZone } from "@/lib/zone";
 
 const STATUSES = [
   "placed",
@@ -12,6 +13,25 @@ const STATUSES = [
   "delivered",
   "cancelled",
 ] as const;
+
+type Status = (typeof STATUSES)[number];
+
+/**
+ * Allowed status moves. Forward progress, cancelling a live order,
+ * re-opening a cancelled order and correcting a mistake (delivering late)
+ * are all allowed. Jumping a cancelled order straight to "delivered" is not.
+ */
+const TRANSITIONS: Record<Status, Status[]> = {
+  placed: ["preparing", "cancelled"],
+  preparing: ["out_for_delivery", "placed", "cancelled"],
+  out_for_delivery: ["delivered", "preparing", "cancelled"],
+  delivered: ["out_for_delivery", "cancelled"],
+  cancelled: ["placed"],
+};
+
+function isStatus(v: string): v is Status {
+  return (STATUSES as readonly string[]).includes(v);
+}
 
 export async function updateOrderStatus(
   orderId: string,
@@ -22,10 +42,27 @@ export async function updateOrderStatus(
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderId)
   )
     return { ok: false, error: "Bad order id." };
-  if (!(STATUSES as readonly string[]).includes(status))
-    return { ok: false, error: "Bad status." };
+  if (!isStatus(status)) return { ok: false, error: "Bad status." };
 
   const supabase = await createClient();
+
+  // Read the current status so we can enforce the transition rules.
+  const { data: current } = await supabase
+    .from("orders")
+    .select("status")
+    .eq("id", orderId)
+    .maybeSingle();
+  if (!current) return { ok: false, error: "Order not found." };
+
+  const from = current.status as Status;
+  if (!isStatus(from)) return { ok: false, error: "Order has a bad status." };
+  if (from !== status && !TRANSITIONS[from].includes(status)) {
+    return {
+      ok: false,
+      error: `Cannot move an order from "${from.replaceAll("_", " ")}" to "${status.replaceAll("_", " ")}".`,
+    };
+  }
+
   const { error } = await supabase
     .from("orders")
     .update({ status })
@@ -90,69 +127,55 @@ export async function createManualOrder(
   if (menuError || !menu || menu.length !== lines.length)
     return { ok: false, error: "A dish changed. Refresh and retry." };
 
-  const priceOf = new Map(menu.map((m) => [m.id, m]));
   for (const m of menu) {
     if (!m.is_available)
       return { ok: false, error: `${m.name} is currently hidden.` };
   }
-  const items = lines.map((l) => {
-    const m = priceOf.get(l.id)!;
-    return {
-      menu_item_id: m.id,
-      item_name: m.name,
-      qty: l.qty,
-      unit_price_inr: m.price_inr,
-    };
-  });
-  const total = items.reduce((n, i) => n + i.qty * i.unit_price_inr, 0);
+
+  const items = lines.map((l) => ({
+    menu_item_id: l.id,
+    qty: l.qty,
+  }));
+  const total = items.reduce((n, i) => {
+    const m = menu.find((x) => x.id === i.menu_item_id)!;
+    return n + i.qty * m.price_inr;
+  }, 0);
   if (total <= 0 || total > 50000)
     return { ok: false, error: "Order total looks wrong." };
 
   // Fee from live zone pricing (flat base fee when distance unknown).
-  const { data: zoneRows } = await supabase
-    .from("site_settings")
-    .select("key,value")
-    .in("key", ["delivery_fee", "delivery_base_km", "delivery_per_km"]);
-  const zm = new Map((zoneRows ?? []).map((r) => [r.key, Number(r.value)]));
-  const zNum = (k: string, fb: number) => {
-    const n = zm.get(k);
-    return typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : fb;
-  };
-  let deliveryFee = zNum("delivery_fee", 29);
+  const cfg = await loadZone();
+  let deliveryFee = cfg.baseFee;
   if (distKm !== null) {
-    const q = quoteDelivery(distKm, {
-      kitchenLat: 0,
-      kitchenLng: 0,
-      baseFee: deliveryFee,
-      baseKm: zNum("delivery_base_km", 2),
-      perKm: zNum("delivery_per_km", 8),
-      maxKm: 0,
-    });
+    const q = quoteDelivery(distKm, cfg);
     if (q.ok) deliveryFee = q.fee;
   }
 
-  const { data: order, error: orderError } = await supabase
-    .from("orders")
-    .insert({
-      customer_name: name,
-      customer_phone: phone,
-      address,
-      total_inr: total,
-      payment_method: payment,
-      distance_km: distKm,
-      delivery_fee: deliveryFee,
-    })
-    .select("id")
-    .single();
-  if (orderError || !order)
-    return { ok: false, error: "Could not save the order." };
-
-  const { error: itemsError } = await supabase.from("order_items").insert(
-    items.map((i) => ({ ...i, order_id: order.id }))
+  // Atomic insert (order + line items) through the admin-only RPC.
+  const { data: orderId, error: orderError } = await supabase.rpc(
+    "place_manual_order",
+    {
+      p_name: name,
+      p_phone: phone,
+      p_address: address,
+      p_payment: payment,
+      p_delivery_fee: deliveryFee,
+      p_distance_km: distKm,
+      p_items: items,
+    }
   );
-  if (itemsError) return { ok: false, error: "Order saved without items — check it." };
+
+  if (orderError || !orderId) {
+    const msg = orderError?.message ?? "";
+    if (/PGRST202|42883|does not exist/i.test(msg))
+      return {
+        ok: false,
+        error: "Database needs the latest update — run supabase/security-hardening.sql.",
+      };
+    return { ok: false, error: "Could not save the order." };
+  }
 
   revalidatePath("/admin/orders");
   revalidatePath("/admin");
-  return { ok: true, orderId: order.id };
+  return { ok: true, orderId: orderId as string };
 }

@@ -91,7 +91,7 @@ export default function ReviewsSection({
   function remove(id: string) {
     if (!window.confirm("Delete your review?")) return;
     startTransition(async () => {
-      const res = await deleteReview({ id, menuItemId });
+      const res = await deleteReview({ id });
       if (!res.ok) {
         setMsg({ ok: false, text: res.error ?? "Delete failed." });
         return;

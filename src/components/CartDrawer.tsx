@@ -7,7 +7,7 @@ import { ArrowRight, Bike, Minus, Plus, Shuffle, Trash2, X } from "lucide-react"
 import { useCart } from "@/lib/cart";
 import { formatINR, type MenuItem } from "@/lib/dishes";
 import type { FestivalState } from "@/lib/festivals";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { VegMark } from "./DishCard";
 
 const CART_EMOJIS = ["🍗", "🍕", "🍔", "🌮", "🍜", "🍛", "🥘", "🍰", "🍩", "🍪", "🥟", "🍚", "🍲", "🍟", "🌯", "🧁", "🥞", "🥐", "🍞", "🍦", "🧋", "🍵", "🍯", "🍤", "🥠", "🍢", "🍡", "🍨"];
@@ -127,6 +127,29 @@ export default function CartDrawer({
   const bubble = bubbles[(epoch + 1) % bubbles.length];
   const mascot = mascots[(epoch + 2) % mascots.length];
   const { lines, isOpen, closeCart, setQty, remove, add } = useCart();
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  // Escape closes the drawer and focus returns to the close button — a
+  // keyboard user must never be trapped in the cart.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        closeCart();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    const t = setTimeout(() => closeRef.current?.focus(), 60);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      clearTimeout(t);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen, closeCart]);
+
   const byId = new Map(menu.map((m) => [m.id, m]));
   const detailed = lines
     .map((l) => ({ ...l, item: byId.get(l.id) }))
@@ -154,6 +177,9 @@ export default function CartDrawer({
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Your thali"
             className="fixed right-0 top-0 z-[80] flex h-full w-full max-w-md flex-col border-l border-cream/10 bg-coal"
           >
             <div className="flex items-center justify-between border-b border-cream/10 bg-gradient-to-r from-gold/10 via-transparent to-chili/10 p-4">
@@ -169,6 +195,7 @@ export default function CartDrawer({
                 </p>
               </div>
               <button
+                ref={closeRef}
                 onClick={closeCart}
                 className="grid h-9 w-9 place-items-center rounded-full bg-cream/5 transition hover:bg-cream/10"
                 aria-label="Close cart"
@@ -317,7 +344,7 @@ export default function CartDrawer({
                             <button
                               onClick={() => remove(l.id)}
                               className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-sand/40 transition hover:bg-chili/20 hover:text-chili"
-                              aria-label="Remove item"
+                              aria-label={`Remove ${l.item!.name} from your thali`}
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -327,7 +354,7 @@ export default function CartDrawer({
                               <button
                                 onClick={() => setQty(l.id, l.qty - 1)}
                                 className="grid h-6 w-6 place-items-center rounded-full transition hover:bg-night/15 active:scale-90"
-                                aria-label="Decrease"
+                                aria-label={`One fewer ${l.item!.name}`}
                               >
                                 <Minus className="h-3.5 w-3.5" strokeWidth={3} />
                               </button>
@@ -342,7 +369,7 @@ export default function CartDrawer({
                               <button
                                 onClick={() => setQty(l.id, l.qty + 1)}
                                 className="grid h-6 w-6 place-items-center rounded-full transition hover:bg-night/15 active:scale-90"
-                                aria-label="Increase"
+                                aria-label={`One more ${l.item!.name}`}
                               >
                                 <Plus className="h-3.5 w-3.5" strokeWidth={3} />
                               </button>

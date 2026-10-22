@@ -74,12 +74,14 @@ export default function ManualOrderClient({
       <div className="rounded-2xl border border-cream/10 bg-white p-5">
         <label className="flex items-center gap-2.5 rounded-full border border-cream/20 bg-[#faf3e6] px-5 py-2.5 focus-within:border-gold/60">
           <Search className="h-4 w-4 shrink-0 text-sand/50" />
+          <span className="sr-only">Search dishes</span>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search dishes…"
             className="w-full bg-transparent text-sm text-[#2b2118] outline-none placeholder:text-sand/40"
             maxLength={60}
+            type="search"
           />
         </label>
         <div className="nice-scroll mt-3 flex gap-2 overflow-x-auto pb-1">
@@ -111,7 +113,7 @@ export default function ManualOrderClient({
                   type="button"
                   onClick={() => setQty(it.id, (picked[it.id] ?? 0) - 1)}
                   className="grid h-7 w-7 place-items-center rounded-full text-[#2b2118] transition hover:bg-cream/20"
-                  aria-label="Decrease"
+                  aria-label={`One fewer ${it.name}`}
                 >
                   <Minus className="h-3.5 w-3.5" strokeWidth={3} />
                 </button>
@@ -122,7 +124,7 @@ export default function ManualOrderClient({
                   type="button"
                   onClick={() => setQty(it.id, (picked[it.id] ?? 0) + 1)}
                   className="grid h-7 w-7 place-items-center rounded-full text-[#2b2118] transition hover:bg-cream/20"
-                  aria-label="Increase"
+                  aria-label={`One more ${it.name}`}
                 >
                   <Plus className="h-3.5 w-3.5" strokeWidth={3} />
                 </button>

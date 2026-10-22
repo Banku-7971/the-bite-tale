@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useTransition } from "react";
-import { LogOut, User } from "lucide-react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { LogOut, PackageOpen, User } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { signOut } from "@/app/(site)/login/actions";
 
@@ -10,6 +10,8 @@ export default function AccountButton() {
   const [email, setEmail] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [, startTransition] = useTransition();
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let alive = true;
@@ -26,6 +28,19 @@ export default function AccountButton() {
     };
   }, []);
 
+  // Escape closes the menu and returns focus to the trigger.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
   if (!email) {
     return (
       <Link
@@ -40,11 +55,14 @@ export default function AccountButton() {
   }
 
   return (
-    <div className="relative">
+    <div className="relative" ref={wrapRef}>
       <button
+        ref={buttonRef}
         onClick={() => setOpen((o) => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
         className="grid h-10 w-10 place-items-center rounded-full bg-gold font-display text-lg font-black text-[#221809]"
-        aria-label="Account"
+        aria-label={`Account menu for ${email}`}
         title={email}
       >
         {email.charAt(0).toUpperCase()}
@@ -52,11 +70,24 @@ export default function AccountButton() {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-cream/10 bg-coal p-3 shadow-2xl">
+          <div
+            role="menu"
+            aria-label="Account"
+            className="absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-cream/10 bg-coal p-3 shadow-2xl"
+          >
             <p className="truncate px-2 py-1.5 text-xs text-sand/60">{email}</p>
+            <Link
+              href="/orders"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 rounded-xl px-2 py-2 text-sm font-semibold text-cream transition hover:bg-cream/10"
+            >
+              <PackageOpen className="h-4 w-4" /> My orders
+            </Link>
             <button
+              role="menuitem"
               onClick={() => startTransition(() => signOut())}
-              className="mt-1 flex w-full items-center gap-2 rounded-xl px-2 py-2 text-sm font-semibold text-chili transition hover:bg-chili/10"
+              className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-sm font-semibold text-chili transition hover:bg-chili/10"
             >
               <LogOut className="h-4 w-4" /> Log out
             </button>

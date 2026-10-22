@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/admin";
 
@@ -12,6 +12,7 @@ const PHOTO_TYPES: Record<string, string> = {
 };
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 const BUCKET = "dish-photos";
+const MENU_TAG = "dishes";
 
 export type DishResult = { ok: boolean; error?: string };
 
@@ -38,17 +39,68 @@ function pathFromPublicUrl(url: string | null): string | null {
   return i === -1 ? null : url.slice(i + BUCKET.length + 1);
 }
 
+/**
+ * Detect the real image type from its magic bytes.
+ * The browser-supplied MIME type is attacker-controlled, so the bytes are
+ * the only trustworthy signal — and they decide the Content-Type the file
+ * is served with.
+ */
+function sniffImageType(bytes: Uint8Array): "jpg" | "png" | "webp" | null {
+  if (bytes.length < 12) return null;
+  // JPEG: FF D8 FF
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "jpg";
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47 &&
+    bytes[4] === 0x0d &&
+    bytes[5] === 0x0a &&
+    bytes[6] === 0x1a &&
+    bytes[7] === 0x0a
+  )
+    return "png";
+  // WEBP: "RIFF" ???? "WEBP"
+  if (
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  )
+    return "webp";
+  return null;
+}
+
 async function uploadPhoto(
   supabase: Awaited<ReturnType<typeof createClient>>,
   file: File
 ): Promise<string> {
-  const ext = PHOTO_TYPES[file.type];
-  if (!ext) throw new Error("Photo must be JPG, PNG or WebP.");
+  const declared = PHOTO_TYPES[file.type];
+  if (!declared) throw new Error("Photo must be JPG, PNG or WebP.");
   if (file.size > MAX_PHOTO_BYTES) throw new Error("Photo must be under 2MB.");
-  const path = `dishes/${randomUUID()}.${ext}`;
+
+  const buffer = await file.arrayBuffer();
+  if (buffer.byteLength > MAX_PHOTO_BYTES)
+    throw new Error("Photo must be under 2MB.");
+
+  const sniffed = sniffImageType(new Uint8Array(buffer));
+  if (!sniffed) throw new Error("That file is not a valid JPG, PNG or WebP.");
+  if (sniffed !== declared)
+    throw new Error("That file's contents do not match its file type.");
+
+  const path = `dishes/${randomUUID()}.${sniffed}`;
   const { error } = await supabase.storage
     .from(BUCKET)
-    .upload(path, file, { contentType: file.type, upsert: false });
+    .upload(path, buffer, {
+      contentType: `image/${sniffed === "jpg" ? "jpeg" : sniffed}`,
+      upsert: false,
+      cacheControl: "31536000",
+    });
   if (error) throw new Error("Photo upload failed.");
   return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
@@ -146,6 +198,8 @@ export async function saveDish(formData: FormData): Promise<DishResult> {
     return { ok: false, error: e instanceof Error ? e.message : "Save failed." };
   }
 
+  // Expire every cached menu read immediately (shop, dish pages, sitemap).
+  updateTag(MENU_TAG);
   revalidatePath("/admin/menu");
   revalidatePath("/shop");
   revalidatePath("/");
@@ -163,6 +217,7 @@ export async function toggleAvailable(
     .update({ is_available: available })
     .eq("id", id);
   if (error) return { ok: false, error: "Update failed." };
+  updateTag(MENU_TAG);
   revalidatePath("/admin/menu");
   revalidatePath("/shop");
   revalidatePath("/");
@@ -184,6 +239,7 @@ export async function deleteDish(id: string): Promise<DishResult> {
 
   const old = pathFromPublicUrl(cur.image_url);
   if (old) await supabase.storage.from(BUCKET).remove([old]).catch(() => {});
+  updateTag(MENU_TAG);
   revalidatePath("/admin/menu");
   revalidatePath("/shop");
   revalidatePath("/");

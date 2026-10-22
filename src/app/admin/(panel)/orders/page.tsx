@@ -33,6 +33,7 @@ export default async function AdminOrdersPage() {
     customer_phone: o.customer_phone,
     address: o.address,
     total_inr: o.total_inr,
+    delivery_fee: typeof o.delivery_fee === "number" ? o.delivery_fee : 0,
     payment_method: o.payment_method,
     status: o.status,
     created_at: o.created_at,

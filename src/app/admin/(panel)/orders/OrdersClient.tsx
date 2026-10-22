@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
-import { ChevronDown, Loader2, Phone, ReceiptText } from "lucide-react";
+import {
+  ChevronDown,
+  Loader2,
+  Phone,
+  ReceiptText,
+  TriangleAlert,
+} from "lucide-react";
 import { formatINR } from "@/lib/dishes";
 import { updateOrderStatus } from "./actions";
 
@@ -12,6 +18,7 @@ export type AdminOrder = {
   customer_phone: string;
   address: string;
   total_inr: number;
+  delivery_fee: number;
   payment_method: string;
   status: string;
   created_at: string;
@@ -33,6 +40,7 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
   const [filter, setFilter] = useState("all");
   const [open, setOpen] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ id: string; text: string } | null>(null);
   const [, startTransition] = useTransition();
 
   const filtered = useMemo(
@@ -42,9 +50,13 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
 
   function setStatus(id: string, status: string) {
     setPendingId(id);
+    setNotice(null);
     startTransition(async () => {
-      await updateOrderStatus(id, status);
+      const res = await updateOrderStatus(id, status);
       setPendingId(null);
+      if (!res.ok) {
+        setNotice({ id, text: res.error ?? "Could not update that order." });
+      }
     });
   }
 
@@ -55,6 +67,7 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
           <button
             key={f}
             onClick={() => setFilter(f)}
+            aria-pressed={filter === f}
             className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold capitalize transition ${
               filter === f
                 ? "bg-gold text-[#221809]"
@@ -72,81 +85,107 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
         </p>
       ) : (
         <ul className="mt-4 space-y-3">
-          {filtered.map((o) => (
-            <li key={o.id} className="premium-card p-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className={`rounded-full px-3 py-1 text-xs font-bold capitalize ${PILL[o.status] ?? PILL.placed}`}>
-                  {o.status.replaceAll("_", " ")}
-                </span>
-                <span className="text-sm font-bold">{o.customer_name}</span>
-                <a
-                  href={`tel:${o.customer_phone}`}
-                  className="flex items-center gap-1 text-sm text-sand/60 transition hover:text-gold"
-                >
-                  <Phone className="h-3.5 w-3.5" /> {o.customer_phone}
-                </a>
-                <span className="ml-auto font-display text-xl font-bold text-gold">
-                  {formatINR(o.total_inr)}
-                </span>
-              </div>
+          {filtered.map((o) => {
+            const delivery = o.delivery_fee ?? 0;
+            const grand = o.total_inr + delivery;
+            return (
+              <li key={o.id} className="premium-card p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`rounded-full px-3 py-1 text-xs font-bold capitalize ${PILL[o.status] ?? PILL.placed}`}>
+                    {o.status.replaceAll("_", " ")}
+                  </span>
+                  <span className="text-sm font-bold">{o.customer_name}</span>
+                  <a
+                    href={`tel:${o.customer_phone}`}
+                    className="flex items-center gap-1 text-sm text-sand/60 transition hover:text-gold"
+                    aria-label={`Call ${o.customer_name} on ${o.customer_phone}`}
+                  >
+                    <Phone className="h-3.5 w-3.5" /> {o.customer_phone}
+                  </a>
+                  <span className="ml-auto font-display text-xl font-bold text-gold">
+                    {formatINR(grand)}
+                  </span>
+                </div>
 
-              <p className="mt-2 text-sm text-sand/65">{o.address}</p>
-              <p className="mt-1 text-xs text-sand/45">
-                #{o.id.slice(0, 8).toUpperCase()} ·{" "}
-                {new Date(o.created_at).toLocaleString("en-IN", {
-                  day: "numeric",
-                  month: "short",
-                  hour: "numeric",
-                  minute: "2-digit",
-                })}{" "}
-                · {o.payment_method.toUpperCase()}
-                {o.distance_km !== null && ` · ~${o.distance_km} km`}
-              </p>
+                <p className="mt-2 text-sm text-sand/65">{o.address}</p>
+                <p className="mt-1 text-xs text-sand/45">
+                  #{o.id.slice(0, 8).toUpperCase()} ·{" "}
+                  {new Date(o.created_at).toLocaleString("en-IN", {
+                    day: "numeric",
+                    month: "short",
+                    hour: "numeric",
+                    minute: "2-digit",
+                  })}{" "}
+                  · {o.payment_method.toUpperCase()}
+                  {delivery > 0 ? ` · +${formatINR(delivery)} delivery` : " · FREE delivery"}
+                  {o.distance_km !== null && ` · ~${o.distance_km} km`}
+                </p>
 
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <button
-                  onClick={() => setOpen(open === o.id ? null : o.id)}
-                  className="flex items-center gap-1 rounded-full border border-cream/15 px-3.5 py-1.5 text-xs font-bold text-sand/70 transition hover:text-cream"
-                >
-                  {o.items.length} items
-                  <ChevronDown className={`h-3.5 w-3.5 transition ${open === o.id ? "rotate-180" : ""}`} />
-                </button>
-                <select
-                  value={o.status}
-                  disabled={pendingId === o.id}
-                  onChange={(e) => setStatus(o.id, e.target.value)}
-                  className="rounded-full border border-gold/40 bg-[#faf3e6] px-3.5 py-1.5 text-xs font-bold text-gold outline-none"
-                  aria-label="Update status"
-                >
-                  {FILTERS.slice(1).map((s) => (
-                    <option key={s} value={s}>
-                      → {s.replaceAll("_", " ")}
-                    </option>
-                  ))}
-                </select>
-                <Link
-                  href={`/admin/orders/${o.id}/bill`}
-                  className="flex items-center gap-1 rounded-full border border-cream/20 px-3.5 py-1.5 text-xs font-bold text-sand/70 transition hover:border-gold/60 hover:text-gold"
-                >
-                  <ReceiptText className="h-3.5 w-3.5" /> Bill
-                </Link>
-                {pendingId === o.id && <Loader2 className="h-4 w-4 animate-spin text-gold" />}
-              </div>
+                {notice?.id === o.id && (
+                  <p
+                    role="alert"
+                    className="mt-3 flex items-start gap-2 rounded-xl border border-chili/50 bg-chili/10 px-3.5 py-2.5 text-xs font-semibold text-chili"
+                  >
+                    <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    {notice.text}
+                  </p>
+                )}
 
-              {open === o.id && (
-                <ul className="mt-3 space-y-1.5 border-t border-cream/10 pt-3 text-sm">
-                  {o.items.map((it, i) => (
-                    <li key={i} className="flex justify-between gap-3">
-                      <span className="text-sand/80">
-                        <span className="font-bold text-cream">{it.qty}×</span> {it.item_name}
-                      </span>
-                      <span className="font-semibold">{formatINR(it.unit_price_inr * it.qty)}</span>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={() => setOpen(open === o.id ? null : o.id)}
+                    aria-expanded={open === o.id}
+                    className="flex items-center gap-1 rounded-full border border-cream/15 px-3.5 py-1.5 text-xs font-bold text-sand/70 transition hover:text-cream"
+                  >
+                    {o.items.length} items
+                    <ChevronDown className={`h-3.5 w-3.5 transition ${open === o.id ? "rotate-180" : ""}`} />
+                  </button>
+                  <select
+                    value=""
+                    disabled={pendingId === o.id}
+                    onChange={(e) => {
+                      if (e.target.value) setStatus(o.id, e.target.value);
+                    }}
+                    className="rounded-full border border-gold/40 bg-[#faf3e6] px-3.5 py-1.5 text-xs font-bold text-gold outline-none disabled:opacity-50"
+                    aria-label={`Update status for order ${o.id.slice(0, 8).toUpperCase()}`}
+                  >
+                    <option value="">Move to…</option>
+                    {FILTERS.slice(1)
+                      .filter((s) => s !== o.status)
+                      .map((s) => (
+                        <option key={s} value={s}>
+                          {s.replaceAll("_", " ")}
+                        </option>
+                      ))}
+                  </select>
+                  <Link
+                    href={`/admin/orders/${o.id}/bill`}
+                    className="flex items-center gap-1 rounded-full border border-cream/20 px-3.5 py-1.5 text-xs font-bold text-sand/70 transition hover:border-gold/60 hover:text-gold"
+                  >
+                    <ReceiptText className="h-3.5 w-3.5" /> Bill
+                  </Link>
+                  {pendingId === o.id && <Loader2 className="h-4 w-4 animate-spin text-gold" />}
+                </div>
+
+                {open === o.id && (
+                  <ul className="mt-3 space-y-1.5 border-t border-cream/10 pt-3 text-sm">
+                    {o.items.map((it, i) => (
+                      <li key={i} className="flex justify-between gap-3">
+                        <span className="text-sand/80">
+                          <span className="font-bold text-cream">{it.qty}×</span> {it.item_name}
+                        </span>
+                        <span className="font-semibold">{formatINR(it.unit_price_inr * it.qty)}</span>
+                      </li>
+                    ))}
+                    <li className="flex justify-between gap-3 border-t border-cream/10 pt-1.5 font-bold">
+                      <span>Total</span>
+                      <span className="text-gold">{formatINR(grand)}</span>
                     </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

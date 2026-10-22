@@ -1,14 +1,19 @@
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Category, MenuItem } from "./dishes";
 
 export type { Category, MenuItem };
+
+// Every menu read is tagged "dishes" so an admin edit can expire them all
+// immediately with updateTag("dishes") in the admin menu actions.
+const MENU_TAG = "dishes";
 
 // NOTE: these never throw — pages fall back to empty menus instead of
 // failing the build if Supabase is briefly unreachable.
 export async function getCategories(): Promise<Category[]> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(MENU_TAG);
   try {
     const supabase = createPublicClient();
     const { data, error } = await supabase
@@ -26,6 +31,7 @@ export async function getCategories(): Promise<Category[]> {
 export async function getMenuItems(): Promise<MenuItem[]> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(MENU_TAG);
   try {
     const supabase = createPublicClient();
     const { data, error } = await supabase
@@ -44,6 +50,7 @@ export async function getMenuItems(): Promise<MenuItem[]> {
 export async function getBestsellers(): Promise<MenuItem[]> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(MENU_TAG);
   try {
     const supabase = createPublicClient();
     const { data, error } = await supabase

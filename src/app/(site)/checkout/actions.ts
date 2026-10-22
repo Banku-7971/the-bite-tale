@@ -2,9 +2,11 @@
 
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
-import { DEFAULT_SETTINGS } from "@/lib/settings-shared";
 import { verifyCaptcha } from "@/lib/captcha";
+import { rateLimit } from "@/lib/rate-limit";
 import { haversineKm, inKolkata, quoteDelivery } from "@/lib/distance";
+import { geocodeAddress } from "@/lib/geocode";
+import { loadZone, type ZoneCfg } from "@/lib/zone";
 
 export type OrderLine = { id: string; qty: number };
 
@@ -21,30 +23,151 @@ export type PlaceOrderInput = {
   renderedAt?: number;
   /** Turnstile captcha token. */
   captcha?: string | null;
-  /** Customer coordinates (GPS pin or geocoded address). */
+  /** Customer coordinates (GPS pin). Display hint only — never priced. */
   lat?: number;
   lng?: number;
 };
 
 export type PlaceOrderResult =
-  | { ok: true; orderId: string; total: number; deliveryFee: number; distanceKm: number | null }
+  | {
+      ok: true;
+      orderId: string;
+      total: number;
+      deliveryFee: number;
+      grandTotal: number;
+      distanceKm: number | null;
+    }
   | { ok: false; error: string };
+
+export type DeliveryPreview = {
+  ok: boolean;
+  distanceKm: number | null;
+  fee: number;
+  outsideZone: boolean;
+};
+
+const CAPTCHA_ACTION = "checkout";
 
 function clean(s: string, max: number) {
   return s.trim().replace(/\s+/g, " ").slice(0, max);
 }
 
-// Best-effort per-instance flood guard (serverless instances are ephemeral,
-// so the DB-backed per-phone limit below is the real enforcement).
-const ipHits = new Map<string, number[]>();
-function ipAllowed(ip: string): boolean {
-  const now = Date.now();
-  const windowStart = now - 60 * 60 * 1000;
-  const hits = (ipHits.get(ip) ?? []).filter((t) => t > windowStart);
-  hits.push(now);
-  ipHits.set(ip, hits);
-  if (ipHits.size > 5000) ipHits.clear();
-  return hits.length <= 30;
+async function clientIp(): Promise<string> {
+  const h = await headers();
+  return (
+    h.get("x-forwarded-for")?.split(",")[0]?.trim().slice(0, 60) ?? "unknown"
+  );
+}
+
+/**
+ * Authoritative delivery distance + fee.
+ *
+ * The distance is derived from the ADDRESS on the server (Nominatim), not
+ * from anything the browser sends — a client could otherwise lie about its
+ * location to dodge the zone check or the per-km fee. The GPS pin is only
+ * used to reject addresses that are obviously out of range.
+ */
+async function resolveDelivery(
+  address: string,
+  cfg: ZoneCfg,
+  hint?: { lat?: number; lng?: number }
+): Promise<
+  | { ok: true; fee: number; distanceKm: number | null }
+  | { ok: false; error: string }
+> {
+  const geo = await geocodeAddress(address);
+
+  if (!geo) {
+    // Could not resolve the address. Fall back to the flat base fee (never
+    // free) and sanity-check the GPS hint so an out-of-area order is still
+    // caught. The hint can only cause a refusal, never a discount.
+    if (
+      hint &&
+      typeof hint.lat === "number" &&
+      typeof hint.lng === "number" &&
+      Number.isFinite(hint.lat) &&
+      Number.isFinite(hint.lng)
+    ) {
+      const d = haversineKm(cfg.kitchenLat, cfg.kitchenLng, hint.lat, hint.lng);
+      if (d > Math.max(cfg.maxKm, 12) + 20) {
+        return {
+          ok: false,
+          error: "Sorry — that address looks outside our delivery zone.",
+        };
+      }
+    }
+    return { ok: true, fee: cfg.baseFee, distanceKm: null };
+  }
+
+  // Resolved, but clearly not our service area.
+  if (!inKolkata(geo.lat, geo.lng)) {
+    return {
+      ok: false,
+      error: "Sorry — we don't deliver to that address yet.",
+    };
+  }
+
+  const distanceKm = Math.round(haversineKm(cfg.kitchenLat, cfg.kitchenLng, geo.lat, geo.lng) * 10) / 10;
+  const q = quoteDelivery(distanceKm, cfg);
+  if (!q.ok) {
+    return {
+      ok: false,
+      error: "Sorry — that address is outside our delivery zone.",
+    };
+  }
+  return { ok: true, fee: q.fee, distanceKm };
+}
+
+/**
+ * Live delivery quote for the checkout preview. The client shows exactly
+ * what the server will charge — no surprise fees at submit time.
+ */
+export async function previewDelivery(
+  address: string,
+  subtotal: number
+): Promise<DeliveryPreview> {
+  const addr = clean(address ?? "", 500);
+  if (addr.length < 10) {
+    return { ok: false, distanceKm: null, fee: 0, outsideZone: false };
+  }
+  // Guard the geocoder: this action is browser-callable.
+  const ip = await clientIp();
+  if (!rateLimit(`preview-ip:${ip}`, 120, 60 * 60 * 1000)) {
+    return { ok: false, distanceKm: null, fee: 0, outsideZone: false };
+  }
+
+  const cfg = await loadZone();
+  const res = await resolveDelivery(addr, cfg);
+  if (!res.ok) {
+    return { ok: false, distanceKm: null, fee: cfg.baseFee, outsideZone: true };
+  }
+  const free = Number.isFinite(subtotal) && subtotal >= cfg.freeAt;
+  return {
+    ok: true,
+    distanceKm: res.distanceKm,
+    fee: free ? 0 : res.fee,
+    outsideZone: false,
+  };
+}
+
+function rpcErrorMessage(message: string): string {
+  if (/rate_limited/i.test(message))
+    return "Too many orders from this number. Try again later.";
+  if (/item_unavailable/i.test(message))
+    return "One of those dishes just sold out. Review your cart and retry.";
+  if (/item_not_found|bad_items|bad_qty/i.test(message))
+    return "Some items changed. Please review your cart.";
+  if (/bad_total|bad_fee/i.test(message))
+    return "Order total looks wrong. Please review your cart.";
+  if (/bad_name|bad_phone|bad_address|bad_payment/i.test(message))
+    return "Please check your name, phone, address and payment method.";
+  if (/not_authenticated/i.test(message))
+    return "Please log in to place your order.";
+  if (/not_allowed/i.test(message))
+    return "Not allowed.";
+  if (/PGRST202|42883|does not exist/i.test(message))
+    return "Checkout is unavailable — the database needs the latest update.";
+  return "Could not place the order. Try again.";
 }
 
 export async function placeOrder(
@@ -53,7 +176,14 @@ export async function placeOrder(
   // ── Bot traps ──
   // Honeypot: silent fake success (humans never trigger it; bots move on).
   if (input.website && input.website.trim().length > 0) {
-    return { ok: true, orderId: "00000000-0000-0000-0000-000000000000", total: 0, deliveryFee: 0, distanceKm: null };
+    return {
+      ok: true,
+      orderId: "00000000-0000-0000-0000-000000000000",
+      total: 0,
+      deliveryFee: 0,
+      grandTotal: 0,
+      distanceKm: null,
+    };
   }
   // Time trap: honest retry error (a fast human just tries again).
   if (
@@ -64,10 +194,8 @@ export async function placeOrder(
     return { ok: false, error: "That was too fast — please review and try again." };
   }
 
-  const h = await headers();
-  const ip =
-    h.get("x-forwarded-for")?.split(",")[0]?.trim().slice(0, 60) ?? "unknown";
-  if (!ipAllowed(ip)) {
+  const ip = await clientIp();
+  if (!rateLimit(`order-ip:${ip}`, 30, 60 * 60 * 1000)) {
     return { ok: false, error: "Too many orders. Please try again later." };
   }
 
@@ -88,8 +216,7 @@ export async function placeOrder(
     return { ok: false, error: "Enter a valid 10-digit mobile number." };
   if (address.length < 10)
     return { ok: false, error: "Please enter your full delivery address." };
-  if (lines.length === 0)
-    return { ok: false, error: "Your cart is empty." };
+  if (lines.length === 0) return { ok: false, error: "Your cart is empty." };
 
   const supabase = await createClient();
 
@@ -99,123 +226,70 @@ export async function placeOrder(
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: "Please log in to place your order." };
 
-  if (!(await verifyCaptcha(input.captcha, ip)))
+  if (!(await verifyCaptcha(input.captcha, ip, CAPTCHA_ACTION)))
     return { ok: false, error: "Captcha check failed. Tick the box and retry." };
 
-  // Live zone pricing (admin-editable, never client-trusted).
-  const { data: settingsRows } = await supabase
-    .from("site_settings")
-    .select("key,value")
-    .in("key", [
-      "delivery_fee",
-      "free_delivery_at",
-      "kitchen_lat",
-      "kitchen_lng",
-      "delivery_base_km",
-      "delivery_per_km",
-      "delivery_max_km",
-    ]);
-  const sv = new Map((settingsRows ?? []).map((r) => [r.key, r.value]));
-  const sNum = (k: string, fb: number) => {
-    const n = Number(sv.get(k));
-    return Number.isFinite(n) && n >= 0 ? n : fb;
-  };
-  const kitchenLat = Number(sv.get("kitchen_lat"));
-  const kitchenLng = Number(sv.get("kitchen_lng"));
-  const cfg = {
-    kitchenLat: Number.isFinite(kitchenLat) ? kitchenLat : DEFAULT_SETTINGS.kitchenLat,
-    kitchenLng: Number.isFinite(kitchenLng) ? kitchenLng : DEFAULT_SETTINGS.kitchenLng,
-    baseFee: sNum("delivery_fee", DEFAULT_SETTINGS.deliveryFee),
-    baseKm: sNum("delivery_base_km", DEFAULT_SETTINGS.baseKm),
-    perKm: sNum("delivery_per_km", DEFAULT_SETTINGS.perKm),
-    maxKm: sNum("delivery_max_km", DEFAULT_SETTINGS.maxKm),
-  };
-  const freeAt = sNum("free_delivery_at", DEFAULT_SETTINGS.freeDeliveryAt);
-
-  // Customer pin (validated + bbox-checked — junk coordinates rejected).
-  let distKm: number | null = null;
-  if (
-    typeof input.lat === "number" &&
-    typeof input.lng === "number" &&
-    Number.isFinite(input.lat) &&
-    Number.isFinite(input.lng) &&
-    inKolkata(input.lat, input.lng)
-  ) {
-    distKm = Math.round(haversineKm(cfg.kitchenLat, cfg.kitchenLng, input.lat, input.lng) * 10) / 10;
-  }
-
-  // DB-backed per-phone limit: max 5 orders/hour (survives serverless).
-  const { data: recent } = await supabase.rpc("recent_order_count", {
-    p_phone: phone,
-  });
-  if (typeof recent === "number" && recent >= 5) {
-    return { ok: false, error: "Too many orders from this number. Try again later." };
-  }
-
-  const ids = lines.map((l) => l.id);
+  const cfg = await loadZone();
 
   // Authoritative prices — never trust client totals.
   const { data: menu, error: menuError } = await supabase
     .from("menu_items")
     .select("id,name,price_inr,is_available")
-    .in("id", ids);
+    .in(
+      "id",
+      lines.map((l) => l.id)
+    );
 
-  if (menuError || !menu || menu.length !== ids.length)
+  if (menuError || !menu || menu.length !== lines.length)
     return { ok: false, error: "Some items changed. Please review your cart." };
 
-  const priceOf = new Map(menu.map((m) => [m.id, m]));
   for (const m of menu) {
     if (!m.is_available)
       return { ok: false, error: `${m.name} just sold out. Remove it and retry.` };
   }
 
-  const items = lines.map((l) => {
-    const m = priceOf.get(l.id)!;
-    return {
-      menu_item_id: m.id,
-      item_name: m.name,
-      qty: l.qty,
-      unit_price_inr: m.price_inr,
-    };
-  });
-  const total = items.reduce((n, i) => n + i.qty * i.unit_price_inr, 0);
+  const items = lines.map((l) => ({
+    menu_item_id: l.id,
+    qty: l.qty,
+  }));
+  const total = items.reduce((n, i) => {
+    const m = menu.find((x) => x.id === i.menu_item_id)!;
+    return n + i.qty * m.price_inr;
+  }, 0);
   if (total <= 0 || total > 20000)
     return { ok: false, error: "Order total looks wrong. Try again." };
 
-  // Distance fee: free above the threshold, else zone pricing.
-  // No pin → flat base fee so checkout never blocks.
-  let deliveryFee = total >= freeAt ? 0 : cfg.baseFee;
-  if (total < freeAt && distKm !== null) {
-    const q = quoteDelivery(distKm, cfg);
-    if (!q.ok)
-      return { ok: false, error: "Sorry — that address is outside our delivery zone." };
-    deliveryFee = q.fee;
-  }
+  // Distance + fee (server-authoritative, from the address itself).
+  const delivery = await resolveDelivery(address, cfg, {
+    lat: input.lat,
+    lng: input.lng,
+  });
+  if (!delivery.ok) return { ok: false, error: delivery.error };
 
-  const { data: order, error: orderError } = await supabase
-    .from("orders")
-    .insert({
-      customer_name: name,
-      customer_phone: phone,
-      address,
-      total_inr: total,
-      payment_method: payment,
-      distance_km: distKm,
-      delivery_fee: deliveryFee,
-      user_id: user.id,
-    })
-    .select("id")
-    .single();
+  const deliveryFee = total >= cfg.freeAt ? 0 : delivery.fee;
+  const grandTotal = total + deliveryFee;
 
-  if (orderError || !order)
-    return { ok: false, error: "Could not place the order. Try again." };
+  // The order + its line items are written by one SECURITY DEFINER
+  // function: atomic, and impossible to forge from outside the app.
+  const { data: orderId, error: orderError } = await supabase.rpc("place_order", {
+    p_name: name,
+    p_phone: phone,
+    p_address: address,
+    p_payment: payment,
+    p_delivery_fee: deliveryFee,
+    p_distance_km: delivery.distanceKm,
+    p_items: items,
+  });
 
-  const { error: itemsError } = await supabase.from("order_items").insert(
-    items.map((i) => ({ ...i, order_id: order.id }))
-  );
+  if (orderError || !orderId)
+    return { ok: false, error: rpcErrorMessage(orderError?.message ?? "") };
 
-  if (itemsError)
-    return { ok: true, orderId: order.id, total, deliveryFee, distanceKm: distKm };
-
-  return { ok: true, orderId: order.id, total, deliveryFee, distanceKm: distKm };
+  return {
+    ok: true,
+    orderId: orderId as string,
+    total,
+    deliveryFee,
+    grandTotal,
+    distanceKm: delivery.distanceKm,
+  };
 }

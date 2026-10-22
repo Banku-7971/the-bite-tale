@@ -37,7 +37,8 @@ export async function upsertReview(input: {
     .maybeSingle();
   if (!dish) return { ok: false, error: "Dish not found." };
 
-  // Update own review if it exists (never touches is_approved),
+  // Update own review if it exists (never touches is_approved — the
+  // database trigger pins it for non-admins anyway),
   // otherwise insert a fresh one.
   const { data: existing } = await supabase
     .from("reviews")
@@ -67,7 +68,6 @@ export async function upsertReview(input: {
 
 export async function deleteReview(input: {
   id: string;
-  menuItemId: string;
 }): Promise<ReviewResult> {
   const supabase = await createClient();
   const {

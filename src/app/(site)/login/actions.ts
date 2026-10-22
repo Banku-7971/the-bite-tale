@@ -5,12 +5,12 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { verifyCaptcha } from "@/lib/captcha";
+import { rateLimit } from "@/lib/rate-limit";
+import { safeNextPath } from "@/lib/safe-redirect";
 
 export type OtpResult = { ok: boolean; error?: string };
 
-function safeNext(next: string): string {
-  return next.startsWith("/") && !next.startsWith("//") ? next.slice(0, 200) : "/";
-}
+const CAPTCHA_ACTION = "login";
 
 function validEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -22,19 +22,9 @@ function cleanEmail(email: string) {
 
 async function clientIp(): Promise<string> {
   const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim().slice(0, 60) ?? "unknown";
-}
-
-// Best-effort per-instance throttles (Supabase Auth also rate-limits).
-const ipHits = new Map<string, number[]>();
-const emailHits = new Map<string, number[]>();
-function throttled(key: string, store: Map<string, number[]>, max: number, windowMs: number): boolean {
-  const now = Date.now();
-  const hits = (store.get(key) ?? []).filter((t) => now - t < windowMs);
-  hits.push(now);
-  if (store.size > 5000) store.clear();
-  store.set(key, hits);
-  return hits.length > max;
+  return (
+    h.get("x-forwarded-for")?.split(",")[0]?.trim().slice(0, 60) ?? "unknown"
+  );
 }
 
 // Plain password sign-in (account must already exist + be confirmed).
@@ -49,7 +39,14 @@ export async function signInCustomer(
     return { ok: false, error: "Invalid email or password." };
 
   const ip = await clientIp();
-  if (!(await verifyCaptcha(captcha, ip)))
+
+  // Credential-stuffing guards (per instance; Supabase Auth also limits).
+  if (!rateLimit(`signin-ip:${ip}`, 30, 15 * 60 * 1000))
+    return { ok: false, error: "Too many attempts. Try again in a few minutes." };
+  if (!rateLimit(`signin-email:${clean}`, 10, 15 * 60 * 1000))
+    return { ok: false, error: "Too many attempts. Try again in a few minutes." };
+
+  if (!(await verifyCaptcha(captcha, ip, CAPTCHA_ACTION)))
     return { ok: false, error: "Captcha check failed. Tick the box and retry." };
 
   const supabase = await createClient();
@@ -63,16 +60,17 @@ export async function signInCustomer(
         ok: false,
         error: "Please verify your email first — request a fresh code below.",
       };
+    // Generic message — never reveal whether the email exists.
     return { ok: false, error: "Invalid email or password." };
   }
 
   revalidatePath("/", "layout");
-  redirect(safeNext(next));
+  redirect(safeNextPath(next));
 }
 
 // Step 1 (signup & reset): email a 6-digit code.
 // Signup: refuses + flags `exists` when the email already has an account.
-// Reset: refuses + flags `missing` when nothing exists to reset.
+// Reset: never confirms or denies whether the address exists.
 export async function requestOtp(
   email: string,
   mode: "up" | "reset",
@@ -82,11 +80,11 @@ export async function requestOtp(
   if (!validEmail(clean)) return { ok: false, error: "Enter a valid email." };
 
   const ip = await clientIp();
-  if (!(await verifyCaptcha(captcha, ip)))
+  if (!(await verifyCaptcha(captcha, ip, CAPTCHA_ACTION)))
     return { ok: false, error: "Captcha check failed. Tick the box and retry." };
-  if (throttled(`otp-ip:${ip}`, ipHits, 20, 3600000))
+  if (!rateLimit(`otp-ip:${ip}`, 20, 60 * 60 * 1000))
     return { ok: false, error: "Too many requests. Try again later." };
-  if (throttled(`otp-email:${clean}`, emailHits, 5, 3600000))
+  if (!rateLimit(`otp-email:${clean}`, 5, 60 * 60 * 1000))
     return { ok: false, error: "Too many codes for this email. Try again later." };
 
   const supabase = await createClient();
@@ -98,14 +96,16 @@ export async function requestOtp(
 
   if (mode === "up") {
     // Probe without creating: success means the account already exists.
+    // (For a known address this sends exactly one code — the "exists" hint
+    // below is a deliberate UX affordance; it is captcha + rate limited.)
     const probe = await send(false);
     if (!probe.error) return { ok: false, exists: true };
-    if (/rate limit/i.test(probe.error.message))
+    if (/rate limit|too many/i.test(probe.error.message))
       return { ok: false, error: "Too many codes sent. Wait a minute and retry." };
     // New address — send for real.
     const { error } = await send(true);
     if (error) {
-      if (/rate limit/i.test(error.message))
+      if (/rate limit|too many/i.test(error.message))
         return { ok: false, error: "Too many codes sent. Wait a minute and retry." };
       return { ok: false, error: "Could not send code. Try again." };
     }
@@ -115,13 +115,14 @@ export async function requestOtp(
   // Reset: only existing accounts may receive a code (never create here).
   const { error } = await send(false);
   if (!error) return { ok: true };
-  if (/rate limit/i.test(error.message))
+  if (/rate limit|too many/i.test(error.message))
     return { ok: false, error: "Too many codes sent. Wait a minute and retry." };
-  return {
-    ok: false,
-    missing: true,
-    error: "No account found with this email. Check it or sign up first.",
-  };
+  if (/signups not allowed/i.test(error.message)) {
+    // No account for this address. Answer exactly like the happy path so the
+    // form cannot be used to discover which emails are registered.
+    return { ok: true };
+  }
+  return { ok: false, error: "Could not send code. Try again." };
 }
 
 // Step 2 (signup & reset): verify the code, then set the password.
@@ -140,6 +141,13 @@ export async function verifyOtpAndSetPassword(
     return { ok: false, error: "Password must be at least 8 characters." };
   if (token.length !== 6) return { ok: false, error: "Enter the 6-digit code." };
 
+  const ip = await clientIp();
+  // 6 digits = 1,000,000 guesses — cap the attempts per address.
+  if (!rateLimit(`verify-ip:${ip}`, 40, 15 * 60 * 1000))
+    return { ok: false, error: "Too many attempts. Request a fresh code." };
+  if (!rateLimit(`verify-email:${clean}`, 10, 15 * 60 * 1000))
+    return { ok: false, error: "Too many attempts. Request a fresh code." };
+
   const supabase = await createClient();
   const { error: otpError } = await supabase.auth.verifyOtp({
     email: clean,
@@ -156,7 +164,7 @@ export async function verifyOtpAndSetPassword(
   }
 
   revalidatePath("/", "layout");
-  redirect(safeNext(next));
+  redirect(safeNextPath(next));
 }
 
 export async function signOut() {

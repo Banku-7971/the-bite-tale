@@ -71,7 +71,8 @@ export default function LoginClient({ next }: { next: string }) {
       setError("Please tick the captcha box first.");
       return;
     }
-    const purpose = otpFor?.purpose ?? mode === "reset" ? "reset" : "up";
+    const purpose: "up" | "reset" =
+      otpFor?.purpose ?? (mode === "reset" ? "reset" : "up");
     const pw = otpFor?.password ?? password;
     startTransition(async () => {
       const res = await requestOtp(email, purpose as "up" | "reset", captchaToken);
@@ -87,7 +88,7 @@ export default function LoginClient({ next }: { next: string }) {
         resetCaptcha();
         return;
       }
-      setOtpFor({ email, password: pw, purpose: purpose as "up" | "reset" });
+      setOtpFor({ email, password: pw, purpose });
       setCooldown(30);
     });
   }
@@ -126,7 +127,9 @@ export default function LoginClient({ next }: { next: string }) {
       </h1>
       <p className="mt-1 text-center text-sm text-sand/60">
         {otpFor
-          ? `6-digit code sent to ${otpFor.email}`
+          ? otpFor.purpose === "reset"
+            ? `If that address has an account, we've sent a 6-digit code to ${otpFor.email}`
+            : `6-digit code sent to ${otpFor.email}`
           : mode === "in"
             ? "Log in with your email and password."
             : mode === "up"
@@ -222,7 +225,11 @@ export default function LoginClient({ next }: { next: string }) {
               </p>
             )}
             <div className="mt-4">
-              <Captcha onToken={setCaptchaToken} resetKey={captchaKey} />
+              <Captcha
+                onToken={setCaptchaToken}
+                resetKey={captchaKey}
+                action="login"
+              />
             </div>
             <button
               type="submit"
@@ -302,7 +309,11 @@ export default function LoginClient({ next }: { next: string }) {
               </p>
             )}
             <div className="mt-4">
-              <Captcha onToken={setCaptchaToken} resetKey={captchaKey} />
+              <Captcha
+                onToken={setCaptchaToken}
+                resetKey={captchaKey}
+                action="login"
+              />
             </div>
             <button
               type="submit"

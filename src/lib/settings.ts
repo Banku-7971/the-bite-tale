@@ -1,8 +1,19 @@
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import { DEFAULT_SETTINGS, type SiteSettings } from "./settings-shared";
 
 export type { SiteSettings };
+
+export const SETTINGS_TAG = "site-settings";
+
+// Placeholder values that must never reach the UI (the seeded FSSAI
+// number is literally "[ADD YOUR NUMBER]").
+function isPlaceholder(v: string | undefined): boolean {
+  if (!v) return true;
+  const t = v.trim();
+  if (!t) return true;
+  return /^\[.*\]$/.test(t) || /\badd your\b/i.test(t) || /^n\/?a$/i.test(t);
+}
 
 function num(v: string | undefined, fallback: number): number {
   const n = Number(v);
@@ -18,6 +29,7 @@ function coord(v: string | undefined, fallback: number): number {
 export async function getSiteSettings(): Promise<SiteSettings> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(SETTINGS_TAG);
   try {
     const supabase = createPublicClient();
     const { data, error } = await supabase
@@ -30,13 +42,17 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       return typeof v === "string" && v.length > 0 ? v : fb;
     };
     const baseKmRaw = Number(m.get("delivery_base_km"));
+    const fssai = m.get("fssai");
     return {
       phone: get("phone", DEFAULT_SETTINGS.phone).slice(0, 30),
       address: get("address", DEFAULT_SETTINGS.address).slice(0, 200),
       hours: get("hours", DEFAULT_SETTINGS.hours).slice(0, 80),
-      fssai: (m.get("fssai") ?? DEFAULT_SETTINGS.fssai).slice(0, 30),
+      fssai: isPlaceholder(fssai) ? "" : fssai!.slice(0, 30),
       deliveryFee: num(m.get("delivery_fee"), DEFAULT_SETTINGS.deliveryFee),
-      freeDeliveryAt: num(m.get("free_delivery_at"), DEFAULT_SETTINGS.freeDeliveryAt),
+      freeDeliveryAt: num(
+        m.get("free_delivery_at"),
+        DEFAULT_SETTINGS.freeDeliveryAt
+      ),
       announcement: (m.get("announcement") ?? "").slice(0, 160),
       kitchenLat: coord(m.get("kitchen_lat"), DEFAULT_SETTINGS.kitchenLat),
       kitchenLng: coord(m.get("kitchen_lng"), DEFAULT_SETTINGS.kitchenLng),

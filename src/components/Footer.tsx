@@ -15,6 +15,10 @@ export default function Footer({
   hours: string;
   fssai: string;
 }) {
+  // Digits only for the tel: link.
+  const tel = phone.replace(/[^\d+]/g, "");
+  const mapsQuery = encodeURIComponent(`${address}, Kolkata`);
+
   return (
     <footer className="bg-[#241a10] text-[#cfc2ad]">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:grid-cols-3 sm:px-6">
@@ -31,8 +35,8 @@ export default function Footer({
             Every bite has a story
           </p>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#a89880]">
-            Kolkata&apos;s cloud kitchen for rolls, Chinese, kebabs and
-            sondesh desserts — cooked fresh in Haritaki Bagan, delivered hot.
+            Kolkata&apos;s cloud kitchen for bowls, sandwiches, pasta and
+            maggie — cooked fresh in Haritaki Bagan, delivered hot.
           </p>
         </div>
         <div className="text-sm">
@@ -42,7 +46,14 @@ export default function Footer({
           <ul className="mt-4 space-y-3 text-[#cfc2ad]">
             <li className="flex gap-2.5">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-              {address}
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${mapsQuery}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition hover:text-gold"
+              >
+                {address}
+              </a>
             </li>
             <li className="flex gap-2.5">
               <Clock className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
@@ -50,7 +61,13 @@ export default function Footer({
             </li>
             <li className="flex gap-2.5">
               <Phone className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-              {phone}
+              <a
+                href={`tel:${tel}`}
+                className="transition hover:text-gold"
+                aria-label={`Call ${phone}`}
+              >
+                {phone}
+              </a>
             </li>
           </ul>
         </div>
@@ -67,6 +84,11 @@ export default function Footer({
             <li>
               <Link href="/checkout" className="transition hover:text-gold">
                 Checkout
+              </Link>
+            </li>
+            <li>
+              <Link href="/orders" className="transition hover:text-gold">
+                My orders
               </Link>
             </li>
             <li>
@@ -100,7 +122,8 @@ export default function Footer({
       <div className="border-t border-white/10 px-4 py-5 text-center text-xs leading-relaxed text-[#8a7a63]">
         © {year} The Bite Tale · Made with fire in Kolkata
         <br />
-        No GST charged · FSSAI Lic. No.: {fssai}
+        No GST charged
+        {fssai ? ` · FSSAI Lic. No.: ${fssai}` : ""}
       </div>
     </footer>
   );

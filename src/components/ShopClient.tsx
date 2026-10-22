@@ -26,6 +26,14 @@ export default function ShopClient({
   const [bestOnly, setBestOnly] = useState(initialBest);
   const [maxPrice, setMaxPrice] = useState<number | null>(initialMax);
 
+  // The price ceiling follows the live menu instead of a hardcoded number.
+  const priceCap = useMemo(() => {
+    const prices = items.map((i) => i.price_inr).filter((p) => p > 0);
+    if (!prices.length) return 200;
+    const rounded = Math.ceil(Math.max(...prices) / 50) * 50;
+    return Math.max(100, rounded);
+  }, [items]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter((it) => {
@@ -33,8 +41,7 @@ export default function ShopClient({
       if (vegOnly && !it.is_veg) return false;
       if (bestOnly && !it.is_bestseller) return false;
       if (maxPrice !== null && it.price_inr > maxPrice) return false;
-      if (q && !`${it.name} ${it.description}`.toLowerCase().includes(q))
-        return false;
+      if (q && !`${it.name} ${it.description}`.includes(q)) return false;
       return true;
     });
   }, [items, cat, vegOnly, bestOnly, maxPrice, query]);
@@ -47,23 +54,29 @@ export default function ShopClient({
     setQuery("");
   }
 
+  const filtersActive =
+    bestOnly || maxPrice !== null || vegOnly || cat !== "all" || !!query;
+
   return (
     <div>
       {/* search + filters */}
       <div className="flex flex-col gap-3 sm:flex-row">
         <label className="flex flex-1 items-center gap-2.5 rounded-full border border-cream/15 bg-card px-5 py-3 focus-within:border-gold/60">
           <Search className="h-4 w-4 shrink-0 text-sand/50" />
+          <span className="sr-only">Search the menu</span>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search rolls, chilli chicken, sondesh…"
+            placeholder="Search bowls, sandwiches, pasta, maggie…"
             className="w-full bg-transparent text-sm outline-none placeholder:text-sand/40"
             maxLength={60}
+            type="search"
           />
         </label>
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setVegOnly((v) => !v)}
+            aria-pressed={vegOnly}
             className={`flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-bold transition ${
               vegOnly
                 ? "border-leaf bg-leaf/20 text-cream"
@@ -74,6 +87,7 @@ export default function ShopClient({
           </button>
           <button
             onClick={() => setBestOnly((v) => !v)}
+            aria-pressed={bestOnly}
             className={`flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-bold transition ${
               bestOnly
                 ? "border-gold bg-gold/15 text-gold"
@@ -83,42 +97,47 @@ export default function ShopClient({
             <Star className="h-4 w-4" /> Specials
           </button>
           <button
-            onClick={() => setMaxPrice((m) => (m === null ? 200 : null))}
+            onClick={() => setMaxPrice((m) => (m === null ? priceCap : null))}
+            aria-pressed={maxPrice !== null}
             className={`rounded-full border px-4 py-3 text-sm font-bold transition ${
               maxPrice !== null
                 ? "border-gold bg-gold/15 text-gold"
                 : "border-cream/15 bg-card text-sand/70 hover:border-gold/50"
             }`}
           >
-            Under ₹200
+            Under ₹{priceCap}
           </button>
         </div>
       </div>
 
       {/* categories */}
       <div className="nice-scroll mt-4 flex gap-2 overflow-x-auto pb-1">
-        {[{ slug: "all", name: "Everything" }, ...cats].map((c) => (
-          <button
-            key={c.slug}
-            onClick={() => setCat(c.slug)}
-            className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold transition ${
-              cat === c.slug
-                ? "bg-gold text-[#221809] shadow-lg shadow-gold/25"
-                : "border border-cream/15 bg-card text-sand/70 hover:border-gold/50 hover:text-cream"
-            }`}
-          >
-            {c.name}
-          </button>
-        ))}
+        {[{ slug: "all", name: "Everything" }, ...cats].map((c) => {
+          const active = cat === c.slug;
+          return (
+            <button
+              key={c.slug}
+              onClick={() => setCat(c.slug)}
+              aria-pressed={active}
+              className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold transition ${
+                active
+                  ? "bg-gold text-[#221809] shadow-lg shadow-gold/25"
+                  : "border border-cream/15 bg-card text-sand/70 hover:border-gold/50 hover:text-cream"
+              }`}
+            >
+              {c.name}
+            </button>
+          );
+        })}
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-sand/55">
-        <p>
+        <p aria-live="polite">
           Showing{" "}
           <span className="font-bold text-cream">{filtered.length}</span> of{" "}
           {items.length} dishes
         </p>
-        {(bestOnly || maxPrice !== null || vegOnly || cat !== "all" || query) && (
+        {filtersActive && (
           <button
             onClick={clearFilters}
             className="flex items-center gap-1 rounded-full border border-cream/15 px-3 py-1 text-xs font-bold text-sand/70 transition hover:border-chili/60 hover:text-chili"

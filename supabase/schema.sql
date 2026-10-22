@@ -62,14 +62,21 @@ drop policy if exists "public read menu" on public.menu_items;
 create policy "public read menu"
   on public.menu_items for select to anon, authenticated using (is_available = true);
 
--- Ordering: anyone can place an order (insert only — no reading others' orders)
+-- Ordering: NO public insert policies.
+-- Orders are created only through place_order() / place_manual_order()
+-- (SECURITY DEFINER functions that re-validate price, stock and the
+-- per-phone flood limit). A public `with check (true)` insert policy would
+-- let anyone with the anon key — which ships in the browser bundle — bypass
+-- the login check, the captcha and every rate limit.
+-- → See supabase/security-hardening.sql for the RPC definitions.
 drop policy if exists "anon insert orders" on public.orders;
-create policy "anon insert orders"
-  on public.orders for insert to anon, authenticated with check (true);
-
 drop policy if exists "anon insert order items" on public.order_items;
-create policy "anon insert order items"
-  on public.order_items for insert to anon, authenticated with check (true);
+
+-- Customers may read their own orders (read-only).
+drop policy if exists "users read own orders" on public.orders;
+create policy "users read own orders"
+  on public.orders for select to authenticated
+  using (auth.uid() = user_id);
 
 -- ── Seed: categories ────────────────────────────────────
 insert into public.categories (name, slug, sort_order) values

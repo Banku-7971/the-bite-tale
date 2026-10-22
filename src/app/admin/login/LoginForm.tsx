@@ -1,12 +1,17 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Image from "next/image";
 import { Loader2, Lock } from "lucide-react";
-import { signIn } from "./actions";
+import Captcha from "@/components/Captcha";
+import { signIn, type LoginState } from "./actions";
 
 export default function LoginForm() {
-  const [state, action, pending] = useActionState(signIn, { error: null });
+  const [state, action, pending] = useActionState<LoginState, FormData>(
+    signIn,
+    { error: null, attempt: 0 }
+  );
+  const [captcha, setCaptcha] = useState<string | null>(null);
 
   return (
     <form
@@ -43,9 +48,23 @@ export default function LoginForm() {
           required
           autoComplete="current-password"
           placeholder="••••••••"
-          className="mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm outline-none transition placeholder:text-sand/35 focus:border-gold/70"
+          className="mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm font-normal normal-case tracking-normal outline-none transition placeholder:text-sand/35 focus:border-gold/70"
         />
       </label>
+
+      {/* Turnstile token travels with the form submit. */}
+      <input type="hidden" name="captcha" value={captcha ?? ""} />
+
+      <div className="mt-4">
+        {/* Remounting on every failed attempt gives a fresh (single-use)
+            Turnstile token. */}
+        <Captcha
+          key={state.attempt}
+          onToken={setCaptcha}
+          resetKey={0}
+          action="admin_login"
+        />
+      </div>
 
       {state.error && (
         <p className="mt-4 rounded-xl border border-chili/50 bg-chili/10 px-4 py-3 text-sm text-chili">

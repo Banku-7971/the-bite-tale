@@ -1,3 +1,5 @@
+import { getSiteSettings } from "@/lib/settings";
+
 export const metadata = { title: "Privacy Policy — The Bite Tale" };
 
 function H({ children }: { children: React.ReactNode }) {
@@ -8,7 +10,10 @@ function P({ children }: { children: React.ReactNode }) {
   return <p className="mt-3 text-sm leading-relaxed text-sand/75">{children}</p>;
 }
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const settings = await getSiteSettings().catch(() => null);
+  const phone = settings?.phone ?? "+91 98765 43210";
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
       <p className="text-xs font-bold uppercase tracking-[0.22em] text-gold">Legal</p>
@@ -23,7 +28,8 @@ export default function PrivacyPage() {
       <P>
         Name, 10-digit mobile number, delivery address and order contents — provided by
         you at checkout. We also see basic technical data (IP address) used only for
-        fraud/abuse prevention. No account is required to order.
+        fraud/abuse prevention. An account is required to order so we can keep spam
+        and fake orders out.
       </P>
       <H>2. How we use it</H>
       <P>
@@ -31,19 +37,28 @@ export default function PrivacyPage() {
         handling refunds, and (rarely) informing you of menu changes. No marketing SMS
         without your consent.
       </P>
-      <H>3. Storage &amp; sharing</H>
+      <H>3. Delivery distance</H>
+      <P>
+        To work out the distance from our kitchen (and therefore your delivery
+        charge) we look up the address you typed using OpenStreetMap Nominatim, a free
+        open geocoding service. Only the address text is sent, the result is a
+        coordinate we keep for 24 hours, and we never share your name or phone number
+        with them. If you grant browser location permission we may compare it against
+        that lookup, but the price is always calculated from your written address.
+      </P>
+      <H>4. Storage &amp; sharing</H>
       <P>
         Order data lives in our secured database (Supabase, Mumbai region) with
         row-level access controls. We share data only with delivery staff fulfilling
         your order, or with authorities when legally required.
       </P>
-      <H>4. Retention &amp; your rights</H>
+      <H>5. Retention &amp; your rights</H>
       <P>
         Order records are kept for tax/accounting purposes up to 8 years, then deleted.
         You may request a copy, correction or deletion of your personal data (subject
-        to legal retention) by calling +91 98765 43210. We respond within 72 hours.
+        to legal retention) by calling {phone}. We respond within 72 hours.
       </P>
-      <H>5. Cookies</H>
+      <H>6. Cookies</H>
       <P>
         We use only essential storage: your cart (on your device) and login sessions
         for staff. No advertising trackers.

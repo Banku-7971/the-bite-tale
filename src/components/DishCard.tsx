@@ -105,6 +105,7 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
           {!line ? (
             <button
               onClick={addToCart}
+              aria-label={`Add ${item.name} to your thali`}
               className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
                 justAdded
                   ? "scale-105 bg-leaf text-white shadow-md shadow-leaf/30"

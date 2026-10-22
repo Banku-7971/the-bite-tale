@@ -144,8 +144,12 @@ export default async function BillPage({
             <p className="font-display text-lg font-black">Dhonnobad for ordering!</p>
             <p className="mt-1 text-xs text-[#77644f]">
               Made with fire in Kolkata · No GST charged
-              <br />
-              FSSAI Lic. No.: {settings.fssai}
+              {settings.fssai ? (
+                <>
+                  <br />
+                  FSSAI Lic. No.: {settings.fssai}
+                </>
+              ) : null}
             </p>
             <div
               aria-hidden="true"

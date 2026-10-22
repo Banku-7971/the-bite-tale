@@ -15,17 +15,27 @@ function num(v: string | string[] | undefined): number {
 export default async function OrderSuccessPage({
   searchParams,
 }: {
-  searchParams: Promise<{ id?: string; total?: string; delivery?: string; dist?: string }>;
+  searchParams: Promise<{
+    id?: string;
+    total?: string;
+    subtotal?: string;
+    delivery?: string;
+    dist?: string;
+  }>;
 }) {
   const sp = await searchParams;
   const id = typeof sp.id === "string" ? sp.id : "";
   const dist = typeof sp.dist === "string" && sp.dist ? sp.dist : null;
+  const subtotal = num(sp.subtotal);
+  const delivery = num(sp.delivery);
+  const total = num(sp.total) || subtotal + delivery;
 
   return (
     <SuccessView
       id={id}
-      total={num(sp.total)}
-      delivery={num(sp.delivery)}
+      total={total}
+      subtotal={subtotal}
+      delivery={delivery}
       hasDelivery={sp.delivery !== undefined}
       dist={dist}
     />

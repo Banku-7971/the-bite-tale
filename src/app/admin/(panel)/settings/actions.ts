@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/admin";
+import { SETTINGS_TAG } from "@/lib/settings";
 
 export type SaveResult = { ok: boolean; error?: string };
 
@@ -64,6 +65,8 @@ export async function saveSettings(
     .upsert(rows, { onConflict: "key" });
   if (error) return { ok: false, error: "Save failed. Try again." };
 
+  // Expire the cached settings immediately so the change is live at once.
+  updateTag(SETTINGS_TAG);
   revalidatePath("/", "layout");
   return { ok: true };
 }

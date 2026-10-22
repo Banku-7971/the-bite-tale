@@ -1,0 +1,9 @@
+
+> the-bite-tale@0.1.0 start
+> next start -p 3118
+
+▲ Next.js 16.4.0
+- Local:         http://localhost:3118
+- Network:       http://192.168.0.108:3118
+✓ Ready in 988ms
+✓ Running next.config.ts took 121ms

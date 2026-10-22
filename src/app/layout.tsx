@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Geist } from "next/font/google";
 import "./globals.css";
-import Cursor from "@/components/Cursor";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -68,7 +67,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <span />
           </span>
         </div>
-        <Cursor />
         {children}
       </body>
     </html>

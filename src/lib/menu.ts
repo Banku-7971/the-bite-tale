@@ -60,11 +60,14 @@ export async function getBestsellers(): Promise<MenuItem[]> {
     const { data, error } = await supabase
       .from("menu_items")
       .select("*, categories(name,slug)")
-      .eq("is_available", true)
       .eq("is_bestseller", true)
-      .limit(4);
+      .limit(8);
     if (error) throw error;
-    return (data ?? []) as MenuItem[];
+    // Same rule as the full menu: a switched-off bestseller keeps its card,
+    // greyed out, instead of disappearing from the home page.
+    return ((data ?? []) as MenuItem[])
+      .sort((a, b) => Number(b.is_available) - Number(a.is_available))
+      .slice(0, 4);
   } catch (e) {
     console.error("getBestsellers failed:", e);
     return [];

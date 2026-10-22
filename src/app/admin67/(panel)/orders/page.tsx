@@ -51,7 +51,7 @@ export default async function AdminOrdersPage() {
           </p>
         </div>
         <Link
-          href="/admin/orders/new"
+          href="/admin67/orders/new"
           className="flex items-center gap-1.5 rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-[#221809] shadow-lg shadow-gold/25 transition hover:brightness-110"
         >
           <Plus className="h-4 w-4" strokeWidth={3} /> Manual order

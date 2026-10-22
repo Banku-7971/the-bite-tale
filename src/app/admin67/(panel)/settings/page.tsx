@@ -1,3 +1,4 @@
+import KitchenStatusCard from "./KitchenStatusCard";
 import SettingsForm from "./SettingsForm";
 import { getSiteSettings } from "@/lib/settings";
 
@@ -12,6 +13,12 @@ export default async function AdminSettingsPage() {
         Change anything here — phone, address, delivery charges, announcement.
         It goes live on the site by itself.
       </p>
+
+      <KitchenStatusCard
+        accepting={settings.acceptingOrders}
+        closedNote={settings.closedNote}
+      />
+
       <SettingsForm initial={settings} />
     </div>
   );

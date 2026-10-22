@@ -62,6 +62,9 @@ export async function getSiteSettings(): Promise<SiteSettings> {
           : DEFAULT_SETTINGS.baseKm,
       perKm: num(m.get("delivery_per_km"), DEFAULT_SETTINGS.perKm),
       maxKm: num(m.get("delivery_max_km"), DEFAULT_SETTINGS.maxKm),
+      // Anything other than an explicit "false" means the kitchen is open.
+      acceptingOrders: (m.get("accepting_orders") ?? "true").trim() !== "false",
+      closedNote: (m.get("closed_note") ?? "").slice(0, 120),
     };
   } catch {
     return DEFAULT_SETTINGS;

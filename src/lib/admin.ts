@@ -34,7 +34,7 @@ export async function getAdminUser(): Promise<User | null> {
 // Logged in but NOT admin → 404 (strangers can't confirm admin area exists).
 export async function requireAdminPage(): Promise<User> {
   const user = await getSessionUser();
-  if (!user) redirect("/admin/login");
+  if (!user) redirect("/admin67/login");
   if (!(await isAdmin(user.id))) notFound();
   return user;
 }

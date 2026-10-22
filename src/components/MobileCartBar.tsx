@@ -14,7 +14,13 @@ const notMounted = () => false;
 
 // Thumb-reachable cart summary on phones. Appears the moment the cart has
 // items, hides again when empty or on checkout/order pages (no duplicate CTAs).
-export default function MobileCartBar({ menu }: { menu: MenuItem[] }) {
+export default function MobileCartBar({
+  menu,
+  acceptingOrders = true,
+}: {
+  menu: MenuItem[];
+  acceptingOrders?: boolean;
+}) {
   const pathname = usePathname();
   const { lines, count, openCart, isOpen } = useCart();
   const hasMounted = useSyncExternalStore(emptySubscribe, mounted, notMounted);
@@ -58,9 +64,13 @@ export default function MobileCartBar({ menu }: { menu: MenuItem[] }) {
             </div>
             <button
               onClick={openCart}
-              className="shrink-0 rounded-full bg-gold px-6 py-3 text-sm font-bold text-[#221809] shadow-lg shadow-gold/30 transition active:scale-95"
+              className={`shrink-0 rounded-full px-6 py-3 text-sm font-bold transition active:scale-95 ${
+                acceptingOrders
+                  ? "bg-gold text-[#221809] shadow-lg shadow-gold/30"
+                  : "bg-cream/10 text-sand/60"
+              }`}
             >
-              View cart
+              {acceptingOrders ? "View cart" : "Kitchen closed"}
             </button>
           </div>
         </motion.div>

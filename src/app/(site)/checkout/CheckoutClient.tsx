@@ -23,10 +23,14 @@ export default function CheckoutClient({
   menu,
   deliveryFee,
   freeDeliveryAt,
+  acceptingOrders = true,
+  closedNote = "",
 }: {
   menu: MenuItem[];
   deliveryFee: number;
   freeDeliveryAt: number;
+  acceptingOrders?: boolean;
+  closedNote?: string;
 }) {
   const router = useRouter();
   const { lines, clear } = useCart();
@@ -397,16 +401,27 @@ export default function CheckoutClient({
         )}
         <button
           onClick={submit}
-          disabled={pending || !agreed || session !== "in"}
+          disabled={pending || !agreed || session !== "in" || !acceptingOrders}
           className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-4 font-bold text-[#221809] shadow-xl shadow-gold/25 transition hover:brightness-110 disabled:opacity-60"
         >
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-          {pending ? "Placing order…" : `Place order · ${formatINR(grand)}`}
+          {pending
+            ? "Placing order…"
+            : !acceptingOrders
+              ? "Kitchen is closed"
+              : `Place order · ${formatINR(grand)}`}
         </button>
-        <p className="mt-3 text-center text-[11px] text-sand/50">
-          Prices and delivery are verified on our server at checkout — what you
-          see is what you pay.
-        </p>
+        {!acceptingOrders ? (
+          <p className="mt-3 rounded-xl border border-chili/40 bg-chili/10 px-4 py-3 text-center text-sm font-semibold text-chili">
+            We are not taking orders right now
+            {closedNote ? ` — ${closedNote}` : "."}
+          </p>
+        ) : (
+          <p className="mt-3 text-center text-[11px] text-sand/50">
+            Prices and delivery are verified on our server at checkout — what you
+            see is what you pay.
+          </p>
+        )}
       </div>
 
       {/* summary */}

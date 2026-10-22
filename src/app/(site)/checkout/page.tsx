@@ -26,6 +26,8 @@ export default async function CheckoutPage() {
           menu={menu}
           deliveryFee={settings.deliveryFee}
           freeDeliveryAt={settings.freeDeliveryAt}
+          acceptingOrders={settings.acceptingOrders}
+          closedNote={settings.closedNote}
         />
       </div>
     </div>

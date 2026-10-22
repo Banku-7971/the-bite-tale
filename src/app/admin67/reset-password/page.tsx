@@ -1,6 +1,9 @@
 import ResetPasswordClient from "./ResetPasswordClient";
 
-export const metadata = { title: "Reset password — The Bite Tale" };
+export const metadata = {
+  title: "Reset password — The Bite Tale",
+  robots: { index: false, follow: false, nocache: true },
+};
 
 export default function ResetPasswordPage() {
   return (

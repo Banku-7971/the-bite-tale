@@ -7,5 +7,5 @@ import { deleteReview } from "@/app/(site)/dish/actions";
 export async function deleteReviewForm(formData: FormData): Promise<void> {
   const id = String(formData.get("id") ?? "");
   if (id) await deleteReview({ id });
-  revalidatePath("/admin");
+  revalidatePath("/admin67");
 }

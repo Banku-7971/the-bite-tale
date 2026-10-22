@@ -200,7 +200,7 @@ export async function saveDish(formData: FormData): Promise<DishResult> {
 
   // Expire every cached menu read immediately (shop, dish pages, sitemap).
   updateTag(MENU_TAG);
-  revalidatePath("/admin/menu");
+  revalidatePath("/admin67/menu");
   revalidatePath("/shop");
   revalidatePath("/");
   return { ok: true };
@@ -218,7 +218,7 @@ export async function toggleAvailable(
     .eq("id", id);
   if (error) return { ok: false, error: "Update failed." };
   updateTag(MENU_TAG);
-  revalidatePath("/admin/menu");
+  revalidatePath("/admin67/menu");
   revalidatePath("/shop");
   revalidatePath("/");
   return { ok: true };
@@ -240,7 +240,7 @@ export async function deleteDish(id: string): Promise<DishResult> {
   const old = pathFromPublicUrl(cur.image_url);
   if (old) await supabase.storage.from(BUCKET).remove([old]).catch(() => {});
   updateTag(MENU_TAG);
-  revalidatePath("/admin/menu");
+  revalidatePath("/admin67/menu");
   revalidatePath("/shop");
   revalidatePath("/");
   return { ok: true };

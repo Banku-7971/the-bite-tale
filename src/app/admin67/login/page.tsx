@@ -1,6 +1,9 @@
 import LoginForm from "./LoginForm";
 
-export const metadata = { title: "Admin login — The Bite Tale" };
+export const metadata = {
+  title: "Admin login — The Bite Tale",
+  robots: { index: false, follow: false, nocache: true },
+};
 
 export default function AdminLoginPage() {
   return (

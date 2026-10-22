@@ -54,5 +54,5 @@ export async function signIn(
   });
 
   if (error) return { error: "Invalid email or password.", attempt };
-  redirect("/admin");
+  redirect("/admin67");
 }

@@ -56,7 +56,7 @@ export default function ResetPasswordClient() {
       // Clean the tokens out of the address bar, then enter.
       window.location.hash = "";
       setPhase("done");
-      setTimeout(() => router.push("/admin"), 1200);
+      setTimeout(() => router.push("/admin67"), 1200);
     });
   }
 

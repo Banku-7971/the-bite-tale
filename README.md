@@ -40,6 +40,7 @@ Run these in **Supabase → SQL Editor**, in order:
 5. `supabase/delivery.sql`, `supabase/orders-user.sql`, `supabase/settings.sql`
 6. `supabase/real-menu.sql` — the live menu
 7. **`supabase/security-hardening.sql`** — ⚠️ **required**
+8. **`supabase/admin-panel-v2.sql`** — ⚠️ **required** (traffic tracking + kitchen switch)
 
 ### ⚠️ `security-hardening.sql` (run this before deploying the new code)
 
@@ -61,6 +62,51 @@ editing/removing categories.
 > Run the SQL **first**, then deploy. If you deploy first, checkout reports
 > *"Checkout is unavailable — the database needs the latest update."*
 
+### ⚠️ `admin-panel-v2.sql` (run this before deploying the new code)
+
+Adds the back office's data layer:
+
+- **`page_views`** — first-party traffic log (no Google Analytics, no
+  third-party cookies, no fingerprinting — just a random visitor id in a
+  first-party cookie)
+- **`track_page_view()`** — the write path. Anonymous, rate-limited to 300
+  views per visitor per hour so the table can never be flooded
+- **`admin_analytics()`** — one round trip for the whole dashboard
+  (visitors, views, sessions, orders, revenue, AOV, conversion, 14-day
+  series, traffic sources, top pages, device split, orders by hour, top
+  dishes). Days are bucketed in **IST**, because "today's revenue" has to
+  mean the kitchen's today
+- **`accepting_orders` / `closed_note`** settings — the kitchen switch
+
+## Back office
+
+The admin panel lives at **`/admin67`** (not `/admin` — the old path is a
+hard 404). It is invisible to outsiders by design:
+
+| Defence | How |
+| --- | --- |
+| Unguessable URL | `/admin67` — `/admin` no longer exists at all |
+| Redirect | Strangers hitting `/admin67/*` get a 307 to `/admin67/login` |
+| Authorisation | `requireAdminPage()` → `notFound()` for logged-in non-admins, so the panel does not even admit it exists |
+| RLS | Every table the panel reads is gated by `is_admin()` — the anon key cannot read a single row |
+| Indexing | `robots: noindex` on every admin page + `Disallow: /admin67` in `robots.txt` |
+| Brute force | Turnstile + per-IP/per-email rate limits on the admin login |
+
+### What is in it
+
+- **Kitchen command centre** — live visitors, 14-day traffic + revenue
+  charts, conversion funnel, AOV, traffic sources, device split, top pages,
+  orders by hour, top dishes, latest orders
+- **Kitchen switch** — one tap in the sidebar (or the settings page) to
+  pause/resume *all* orders. Enforced **server-side** in `placeOrder()`,
+  so it cannot be bypassed from the browser. Customers see a closed banner,
+  the cart's checkout button is replaced, and the checkout page refuses.
+- **Per-dish availability** — a switch on every dish row, plus
+  *Show all* / *Hide all* bulk buttons and live/hidden filters
+- **Orders** — status transitions are validated (a cancelled order cannot
+  jump straight to *delivered*), with a reason shown when a move is
+  rejected
+
 ## Promoting an admin
 
 ```sql
@@ -69,16 +115,20 @@ select id from auth.users where email = 'you@example.com'
 on conflict do nothing;
 ```
 
+Then sign in at **`/admin67/login`**.
+
 ## Security model
 
 | Layer | Mechanism |
 | --- | --- |
 | Session | Supabase auth cookies (`secure`, `sameSite=lax`), refreshed in `src/proxy.ts` with `getClaims()` (local JWT verification, no network round trip) |
-| Admin gate | proxy redirect → `requireAdminPage()` layout guard → `is_admin()` RLS on every table |
+| Admin gate | `/admin67` → proxy redirect → `requireAdminPage()` layout guard → `is_admin()` RLS on every table |
 | Orders | `place_order()` RPC — price/stock/flood-limit validated inside the transaction; no public insert policy |
 | Reviews | RLS + a `BEFORE UPDATE` trigger that pins `is_approved`, `user_id`, `menu_item_id`, `created_at` for non-admins |
 | Delivery pricing | Server-side geocode of the **written address** — client coordinates are never priced |
+| Kitchen switch | `accepting_orders` read inside `placeOrder()` — the pause cannot be bypassed from the browser |
 | Abuse | Turnstile (action- and hostname-bound), per-instance rate limits, plus a DB-backed 5-orders/phone/hour cap inside the RPC |
+| Tracking | First-party `page_views` only — no third-party cookies, no fingerprinting; admin-read RLS |
 | Headers | CSP, HSTS, `nosniff`, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` |
 
 ### CSP and nonces

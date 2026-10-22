@@ -159,7 +159,7 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                       ))}
                   </select>
                   <Link
-                    href={`/admin/orders/${o.id}/bill`}
+                    href={`/admin67/orders/${o.id}/bill`}
                     className="flex items-center gap-1 rounded-full border border-cream/20 px-3.5 py-1.5 text-xs font-bold text-sand/70 transition hover:border-gold/60 hover:text-gold"
                   >
                     <ReceiptText className="h-3.5 w-3.5" /> Bill

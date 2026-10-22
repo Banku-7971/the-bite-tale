@@ -69,8 +69,8 @@ export async function updateOrderStatus(
     .eq("id", orderId);
 
   if (error) return { ok: false, error: "Update failed. Try again." };
-  revalidatePath("/admin/orders");
-  revalidatePath("/admin");
+  revalidatePath("/admin67/orders");
+  revalidatePath("/admin67");
   return { ok: true };
 }
 
@@ -175,7 +175,7 @@ export async function createManualOrder(
     return { ok: false, error: "Could not save the order." };
   }
 
-  revalidatePath("/admin/orders");
-  revalidatePath("/admin");
+  revalidatePath("/admin67/orders");
+  revalidatePath("/admin67");
   return { ok: true, orderId: orderId as string };
 }

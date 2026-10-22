@@ -61,7 +61,7 @@ export default function ManualOrderClient({
         return;
       }
       // Bill is created automatically — land straight on it.
-      router.push(`/admin/orders/${res.orderId}/bill`);
+      router.push(`/admin67/orders/${res.orderId}/bill`);
     });
   }
 

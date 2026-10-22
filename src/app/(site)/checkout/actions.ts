@@ -7,6 +7,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { haversineKm, inKolkata, quoteDelivery } from "@/lib/distance";
 import { geocodeAddress } from "@/lib/geocode";
 import { loadZone, type ZoneCfg } from "@/lib/zone";
+import { getSiteSettings } from "@/lib/settings";
 
 export type OrderLine = { id: string; qty: number };
 
@@ -230,6 +231,18 @@ export async function placeOrder(
     return { ok: false, error: "Captcha check failed. Tick the box and retry." };
 
   const cfg = await loadZone();
+
+  // Global kill switch — the kitchen can pause orders at any moment.
+  // Checked here on the server so it cannot be bypassed from the browser.
+  const site = await getSiteSettings().catch(() => null);
+  if (site && !site.acceptingOrders) {
+    return {
+      ok: false,
+      error: site.closedNote
+        ? `We are not taking orders right now — ${site.closedNote}`
+        : "We are not taking orders right now. Please check back soon.",
+    };
+  }
 
   // Authoritative prices — never trust client totals.
   const { data: menu, error: menuError } = await supabase

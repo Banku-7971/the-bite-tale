@@ -54,11 +54,15 @@ export default function CartDrawer({
   festival,
   deliveryFee,
   freeDeliveryAt,
+  acceptingOrders = true,
+  closedNote = "",
 }: {
   menu: MenuItem[];
   festival: FestivalState;
   deliveryFee: number;
   freeDeliveryAt: number;
+  acceptingOrders?: boolean;
+  closedNote?: string;
 }) {
   // Real-time tracking: seeded from the server (always right, even on
   // first paint), then re-synced from the server — device clocks are never
@@ -425,13 +429,24 @@ export default function CartDrawer({
                   + {total >= freeDeliveryAt ? "FREE" : formatINR(deliveryFee)} delivery ·
                   pay on arrival
                 </p>
-                <Link
-                  href="/checkout"
-                  onClick={closeCart}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-gold py-4 font-black uppercase tracking-wider text-[#221809] shadow-xl shadow-gold/25 transition hover:brightness-110 active:scale-[0.98]"
-                >
-                  Checkout <ArrowRight className="h-4 w-4" strokeWidth={3} />
-                </Link>
+                {acceptingOrders ? (
+                  <Link
+                    href="/checkout"
+                    onClick={closeCart}
+                    className="flex w-full items-center justify-center gap-2 rounded-full bg-gold py-4 font-black uppercase tracking-wider text-[#221809] shadow-xl shadow-gold/25 transition hover:brightness-110 active:scale-[0.98]"
+                  >
+                    Checkout <ArrowRight className="h-4 w-4" strokeWidth={3} />
+                  </Link>
+                ) : (
+                  <div className="rounded-2xl border border-chili/40 bg-chili/10 px-4 py-3.5 text-center">
+                    <p className="text-sm font-bold text-chili">
+                      We are not taking orders right now
+                    </p>
+                    {closedNote && (
+                      <p className="mt-1 text-xs text-sand/70">{closedNote}</p>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </motion.aside>

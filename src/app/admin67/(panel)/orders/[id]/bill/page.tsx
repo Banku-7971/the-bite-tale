@@ -60,7 +60,7 @@ export default async function BillPage({
     <div>
       <div className="no-print mb-5 flex flex-wrap items-center gap-3">
         <Link
-          href="/admin/orders"
+          href="/admin67/orders"
           className="flex items-center gap-1.5 rounded-full border border-cream/20 px-4 py-2 text-sm font-semibold text-sand/70 transition hover:text-cream"
         >
           <ArrowLeft className="h-4 w-4" /> All orders

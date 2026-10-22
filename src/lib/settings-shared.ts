@@ -13,6 +13,10 @@ export type SiteSettings = {
   baseKm: number;
   perKm: number;
   maxKm: number;
+  /** Global kill switch — false means the kitchen is not taking orders. */
+  acceptingOrders: boolean;
+  /** Shown to customers while the kitchen is paused. */
+  closedNote: string;
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -28,4 +32,6 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   baseKm: 2,
   perKm: 8,
   maxKm: 12,
+  acceptingOrders: true,
+  closedNote: "",
 };

@@ -31,8 +31,14 @@ export default function MobileCartBar({
     return m;
   }, [menu]);
 
+  const availableOf = useMemo(() => {
+    const m = new Map<string, boolean>();
+    for (const d of menu) m.set(d.id, d.is_available !== false);
+    return m;
+  }, [menu]);
+
   const total = lines.reduce(
-    (s, l) => s + (priceOf.get(l.id) ?? 0) * l.qty,
+    (s, l) => s + (availableOf.get(l.id) === false ? 0 : (priceOf.get(l.id) ?? 0) * l.qty),
     0
   );
   const hide =

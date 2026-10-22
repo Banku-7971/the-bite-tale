@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { Clock, Minus, Plus, ShoppingBag, Star } from "lucide-react";
 import { useCart } from "@/lib/cart";
@@ -30,10 +31,12 @@ export default function DishDetail({
 }) {
   const { add, openCart } = useCart();
   const [qty, setQty] = useState(1);
+  // Switched off in the kitchen — still visible, but not orderable.
+  const available = dish.is_available !== false;
 
   return (
     <div className="mt-6 grid gap-8 lg:grid-cols-2">
-      <div className="dish-art relative min-h-72 overflow-hidden rounded-3xl shadow-[0_30px_70px_-30px_rgba(122,90,40,0.55)] ring-1 ring-[#2b2118]/10 lg:min-h-96">
+      <div className={`dish-art relative min-h-72 overflow-hidden rounded-3xl shadow-[0_30px_70px_-30px_rgba(122,90,40,0.55)] ring-1 ring-[#2b2118]/10 lg:min-h-96 ${available ? "" : "grayscale"}`}>
         {dish.image_url && (
           <Image
             src={dish.image_url}
@@ -50,6 +53,11 @@ export default function DishDetail({
           {dish.is_bestseller && (
             <span className="flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-[#221809]">
               <Star className="h-3 w-3 fill-[#221809]" /> Bestseller
+            </span>
+          )}
+          {!available && (
+            <span className="flex items-center gap-1 rounded-full bg-cream px-2.5 py-1 text-[11px] font-bold text-[#faf3e6]">
+              Not available
             </span>
           )}
         </div>
@@ -100,33 +108,53 @@ export default function DishDetail({
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1 rounded-full border border-cream/15 p-1.5">
-            <button
-              onClick={() => setQty((q) => Math.max(1, q - 1))}
-              className="grid h-9 w-9 place-items-center rounded-full transition hover:bg-cream/10"
-              aria-label="Decrease quantity"
-            >
-              <Minus className="h-4 w-4" strokeWidth={3} />
-            </button>
-            <span className="min-w-8 text-center text-lg font-bold">{qty}</span>
-            <button
-              onClick={() => setQty((q) => Math.min(20, q + 1))}
-              className="grid h-9 w-9 place-items-center rounded-full transition hover:bg-cream/10"
-              aria-label="Increase quantity"
-            >
-              <Plus className="h-4 w-4" strokeWidth={3} />
-            </button>
-          </div>
-          <button
-            onClick={() => {
-              add(dish.id, qty);
-              openCart();
-            }}
-            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-bold text-[#221809] shadow-xl shadow-gold/25 transition hover:brightness-110 sm:flex-none sm:px-8"
-          >
-            <ShoppingBag className="h-4 w-4" strokeWidth={2.5} />
-            Add · {formatINR(dish.price_inr * qty)}
-          </button>
+          {available ? (
+            <>
+              <div className="flex items-center gap-1 rounded-full border border-cream/15 p-1.5">
+                <button
+                  onClick={() => setQty((q) => Math.max(1, q - 1))}
+                  className="grid h-9 w-9 place-items-center rounded-full transition hover:bg-cream/10"
+                  aria-label="Decrease quantity"
+                >
+                  <Minus className="h-4 w-4" strokeWidth={3} />
+                </button>
+                <span className="min-w-8 text-center text-lg font-bold">{qty}</span>
+                <button
+                  onClick={() => setQty((q) => Math.min(20, q + 1))}
+                  className="grid h-9 w-9 place-items-center rounded-full transition hover:bg-cream/10"
+                  aria-label="Increase quantity"
+                >
+                  <Plus className="h-4 w-4" strokeWidth={3} />
+                </button>
+              </div>
+              <button
+                onClick={() => {
+                  add(dish.id, qty);
+                  openCart();
+                }}
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-bold text-[#221809] shadow-xl shadow-gold/25 transition hover:brightness-110 sm:flex-none sm:px-8"
+              >
+                <ShoppingBag className="h-4 w-4" strokeWidth={2.5} />
+                Add · {formatINR(dish.price_inr * qty)}
+              </button>
+            </>
+          ) : (
+            <div className="w-full rounded-2xl border border-chili/40 bg-chili/10 px-5 py-4">
+              <p className="font-display text-lg font-bold text-chili">
+                Not available right now
+              </p>
+              <p className="mt-1 text-sm text-sand/70">
+                We have run out of this one for today. It is still on the menu —
+                check back later or browse the rest of the spread.
+              </p>
+              <Link
+                href="/shop"
+                className="mt-3 inline-flex items-center gap-2 rounded-full border border-cream/20 px-5 py-2.5 text-sm font-bold transition hover:border-gold/60 hover:text-gold"
+              >
+                Browse the menu
+              </Link>
+            </div>
+          )}
         </div>
         <p className="mt-3 text-xs text-sand/50">
           Cooked fresh after you order · Free delivery over ₹499

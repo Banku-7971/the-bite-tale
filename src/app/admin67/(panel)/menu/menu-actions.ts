@@ -206,24 +206,6 @@ export async function saveDish(formData: FormData): Promise<DishResult> {
   return { ok: true };
 }
 
-export async function toggleAvailable(
-  id: string,
-  available: boolean
-): Promise<DishResult> {
-  if (!(await getAdminUser())) return { ok: false, error: "Not allowed." };
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("menu_items")
-    .update({ is_available: available })
-    .eq("id", id);
-  if (error) return { ok: false, error: "Update failed." };
-  updateTag(MENU_TAG);
-  revalidatePath("/admin67/menu");
-  revalidatePath("/shop");
-  revalidatePath("/");
-  return { ok: true };
-}
-
 export async function deleteDish(id: string): Promise<DishResult> {
   if (!(await getAdminUser())) return { ok: false, error: "Not allowed." };
   const supabase = await createClient();

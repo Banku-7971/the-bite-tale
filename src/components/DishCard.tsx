@@ -29,7 +29,12 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
   const popTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (popTimer.current) clearTimeout(popTimer.current); }, []);
 
+  // A dish the kitchen has switched off stays on the menu — it is just
+  // marked "Not available" and cannot be ordered.
+  const available = item.is_available !== false;
+
   function addToCart() {
+    if (!available) return;
     add(item.id);
     setJustAdded(true);
     if (popTimer.current) clearTimeout(popTimer.current);
@@ -37,10 +42,18 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
   }
 
   return (
-    <article className="premium-card group overflow-hidden transition duration-300 hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-[0_28px_60px_-24px_rgba(184,122,8,0.45)]">
+    <article
+      className={`premium-card group overflow-hidden transition duration-300 ${
+        available
+          ? "hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-[0_28px_60px_-24px_rgba(184,122,8,0.45)]"
+          : "opacity-70"
+      }`}
+    >
       <Link
         href={`/dish/${item.slug}`}
-        className="dish-art m-2 flex h-36 items-end justify-between rounded-2xl p-3 ring-1 ring-[#2b2118]/10"
+        className={`dish-art m-2 flex h-36 items-end justify-between rounded-2xl p-3 ring-1 ring-[#2b2118]/10 ${
+          available ? "" : "grayscale"
+        }`}
         aria-label={`View ${item.name}`}
       >
         {item.image_url && (
@@ -58,6 +71,11 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
           {item.is_bestseller && (
             <span className="flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-[#221809]">
               <Star className="h-3 w-3 fill-[#221809]" /> Bestseller
+            </span>
+          )}
+          {!available && (
+            <span className="flex items-center gap-1 rounded-full bg-cream px-2.5 py-1 text-[11px] font-bold text-[#faf3e6]">
+              Not available
             </span>
           )}
         </div>
@@ -102,7 +120,11 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
               <ArrowRight className="h-3 w-3 shrink-0" />
             </span>
           </Link>
-          {!line ? (
+          {!available ? (
+            <span className="shrink-0 rounded-full bg-cream/10 px-4 py-1.5 text-sm font-bold text-sand/60">
+              Sold out
+            </span>
+          ) : !line ? (
             <button
               onClick={addToCart}
               aria-label={`Add ${item.name} to your thali`}
@@ -125,7 +147,7 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
               <button
                 onClick={() => setQty(item.id, line.qty - 1)}
                 className="grid h-6 w-6 place-items-center rounded-full transition hover:bg-night/15"
-                aria-label="Decrease"
+                aria-label={`One fewer ${item.name}`}
               >
                 <Minus className="h-3.5 w-3.5" strokeWidth={3} />
               </button>
@@ -135,7 +157,7 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
               <button
                 onClick={() => setQty(item.id, line.qty + 1)}
                 className="grid h-6 w-6 place-items-center rounded-full transition hover:bg-night/15"
-                aria-label="Increase"
+                aria-label={`One more ${item.name}`}
               >
                 <Plus className="h-3.5 w-3.5" strokeWidth={3} />
               </button>

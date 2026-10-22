@@ -25,6 +25,7 @@ export default function ShopClient({
   const [vegOnly, setVegOnly] = useState(initialVeg);
   const [bestOnly, setBestOnly] = useState(initialBest);
   const [maxPrice, setMaxPrice] = useState<number | null>(initialMax);
+  const [availableOnly, setAvailableOnly] = useState(false);
 
   // The price ceiling follows the live menu instead of a hardcoded number.
   const priceCap = useMemo(() => {
@@ -34,28 +35,40 @@ export default function ShopClient({
     return Math.max(100, rounded);
   }, [items]);
 
+  const soldOutCount = useMemo(
+    () => items.filter((i) => i.is_available === false).length,
+    [items]
+  );
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter((it) => {
       if (cat !== "all" && it.categories?.slug !== cat) return false;
       if (vegOnly && !it.is_veg) return false;
       if (bestOnly && !it.is_bestseller) return false;
+      if (availableOnly && it.is_available === false) return false;
       if (maxPrice !== null && it.price_inr > maxPrice) return false;
       if (q && !`${it.name} ${it.description}`.includes(q)) return false;
       return true;
     });
-  }, [items, cat, vegOnly, bestOnly, maxPrice, query]);
+  }, [items, cat, vegOnly, bestOnly, maxPrice, query, availableOnly]);
 
   function clearFilters() {
     setCat("all");
     setVegOnly(false);
     setBestOnly(false);
     setMaxPrice(null);
+    setAvailableOnly(false);
     setQuery("");
   }
 
   const filtersActive =
-    bestOnly || maxPrice !== null || vegOnly || cat !== "all" || !!query;
+    bestOnly ||
+    maxPrice !== null ||
+    vegOnly ||
+    availableOnly ||
+    cat !== "all" ||
+    !!query;
 
   return (
     <div>
@@ -107,6 +120,19 @@ export default function ShopClient({
           >
             Under ₹{priceCap}
           </button>
+          {soldOutCount > 0 && (
+            <button
+              onClick={() => setAvailableOnly((v) => !v)}
+              aria-pressed={availableOnly}
+              className={`rounded-full border px-4 py-3 text-sm font-bold transition ${
+                availableOnly
+                  ? "border-chili bg-chili/15 text-chili"
+                  : "border-cream/15 bg-card text-sand/70 hover:border-chili/50"
+              }`}
+            >
+              Hide sold out ({soldOutCount})
+            </button>
+          )}
         </div>
       </div>
 

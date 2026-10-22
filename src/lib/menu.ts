@@ -37,10 +37,14 @@ export async function getMenuItems(): Promise<MenuItem[]> {
     const { data, error } = await supabase
       .from("menu_items")
       .select("*, categories(name,slug)")
-      .eq("is_available", true)
       .order("is_bestseller", { ascending: false });
     if (error) throw error;
-    return (data ?? []) as MenuItem[];
+    // Unavailable dishes are returned too — the shop shows them marked
+    // "Not available" instead of hiding them. Ordering keeps the
+    // orderable dishes on top.
+    return ((data ?? []) as MenuItem[]).sort(
+      (a, b) => Number(b.is_available) - Number(a.is_available)
+    );
   } catch (e) {
     console.error("getMenuItems failed:", e);
     return [];

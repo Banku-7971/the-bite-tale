@@ -59,18 +59,46 @@ export async function setDishAvailable(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("menu_items")
-    .update({ is_available: available })
-    .eq("id", id);
-  if (error) return { ok: false, error: "Could not update the dish." };
 
-  updateTag("dishes");
-  revalidatePath("/admin67/menu");
-  revalidatePath("/admin67");
-  revalidatePath("/shop");
-  revalidatePath("/");
-  return { ok: true, accepting: available };
+  // Preferred path: the SECURITY DEFINER RPC, which checks is_admin()
+  // itself and is immune to the table's row policies.
+  const { data, error } = await supabase.rpc("set_dish_availability", {
+    p_id: id,
+    p_available: available,
+  });
+
+  if (!error) {
+    if (!data) return { ok: false, error: "That dish no longer exists." };
+    updateTag("dishes");
+    revalidatePath("/admin67/menu");
+    revalidatePath("/admin67");
+    revalidatePath("/shop");
+    revalidatePath("/");
+    return { ok: true, accepting: available };
+  }
+
+  // The RPC is not installed yet (supabase/menu-availability-fix.sql has not
+  // been run). Fall back to a direct write so the panel still works.
+  if (error.code === "PGRST202" || /does not exist/i.test(error.message)) {
+    const { error: directError } = await supabase
+      .from("menu_items")
+      .update({ is_available: available })
+      .eq("id", id);
+    if (!directError) {
+      updateTag("dishes");
+      revalidatePath("/admin67/menu");
+      revalidatePath("/admin67");
+      revalidatePath("/shop");
+      revalidatePath("/");
+      return { ok: true, accepting: available };
+    }
+    return { ok: false, error: "Could not update the dish." };
+  }
+
+  if (/not_allowed/i.test(error.message)) {
+    return { ok: false, error: "Not allowed." };
+  }
+  return { ok: false, error: "Could not update the dish." };
 }
 
 /** Bulk availability — used by the "hide all" / "show all" buttons. */
@@ -80,15 +108,38 @@ export async function setAllDishesAvailable(
   if (!(await getAdminUser())) return { ok: false, error: "Not allowed." };
 
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("menu_items")
-    .update({ is_available: available });
-  if (error) return { ok: false, error: "Could not update the menu." };
 
-  updateTag("dishes");
-  revalidatePath("/admin67/menu");
-  revalidatePath("/admin67");
-  revalidatePath("/shop");
-  revalidatePath("/");
-  return { ok: true, accepting: available };
+  const { error } = await supabase.rpc("set_all_dishes_availability", {
+    p_available: available,
+  });
+
+  if (!error) {
+    updateTag("dishes");
+    revalidatePath("/admin67/menu");
+    revalidatePath("/admin67");
+    revalidatePath("/shop");
+    revalidatePath("/");
+    return { ok: true, accepting: available };
+  }
+
+  // RPC not installed yet — fall back to a direct write.
+  if (error.code === "PGRST202" || /does not exist/i.test(error.message)) {
+    const { error: directError } = await supabase
+      .from("menu_items")
+      .update({ is_available: available });
+    if (!directError) {
+      updateTag("dishes");
+      revalidatePath("/admin67/menu");
+      revalidatePath("/admin67");
+      revalidatePath("/shop");
+      revalidatePath("/");
+      return { ok: true, accepting: available };
+    }
+    return { ok: false, error: "Could not update the menu." };
+  }
+
+  if (/not_allowed/i.test(error.message)) {
+    return { ok: false, error: "Not allowed." };
+  }
+  return { ok: false, error: "Could not update the menu." };
 }

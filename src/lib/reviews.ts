@@ -26,8 +26,8 @@ export async function getDishBySlug(slug: string): Promise<MenuItem | null> {
     .from("menu_items")
     .select("*, categories(name,slug)")
     .eq("slug", slug)
-    .eq("is_available", true)
     .maybeSingle();
+  // Unavailable dishes still have a page — they are shown as "Not available".
   if (error || !data) return null;
   return data as MenuItem;
 }

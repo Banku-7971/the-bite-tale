@@ -17,7 +17,10 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero dishCount={menu.length} catCount={cats.length} />
+      <Hero
+        dishCount={menu.filter((m) => m.is_available !== false).length}
+        catCount={cats.length}
+      />
       <Marquee
         items={[
           "Tikka Rolls",

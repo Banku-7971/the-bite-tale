@@ -160,8 +160,10 @@ export default function CartDrawer({
     .filter((l) => l.item);
   // Count only dishes that still exist (stale saved IDs are ignored).
   const visibleCount = detailed.reduce((n, l) => n + l.qty, 0);
+  // Anything the kitchen has switched off since it was added to the cart.
+  const unavailable = detailed.filter((l) => l.item!.is_available === false);
   const total = detailed.reduce(
-    (n, l) => n + l.item!.price_inr * l.qty,
+    (n, l) => n + (l.item!.is_available === false ? 0 : l.item!.price_inr * l.qty),
     0
   );
 
@@ -379,9 +381,20 @@ export default function CartDrawer({
                               </button>
                             </div>
                             <p className="text-sm font-black">
-                              {formatINR(l.item!.price_inr * l.qty)}
+                              {l.item!.is_available === false ? (
+                                <span className="text-sand/45 line-through">
+                                  {formatINR(l.item!.price_inr * l.qty)}
+                                </span>
+                              ) : (
+                                formatINR(l.item!.price_inr * l.qty)
+                              )}
                             </p>
                           </div>
+                          {l.item!.is_available === false && (
+                            <p className="mt-1.5 rounded-lg border border-chili/40 bg-chili/10 px-2.5 py-1 text-[11px] font-bold text-chili">
+                              Not available — remove it to continue
+                            </p>
+                          )}
                         </div>
                       </motion.li>
                     ))}
@@ -429,7 +442,17 @@ export default function CartDrawer({
                   + {total >= freeDeliveryAt ? "FREE" : formatINR(deliveryFee)} delivery ·
                   pay on arrival
                 </p>
-                {acceptingOrders ? (
+                {unavailable.length > 0 ? (
+                  <div className="rounded-2xl border border-chili/40 bg-chili/10 px-4 py-3.5 text-center">
+                    <p className="text-sm font-bold text-chili">
+                      {unavailable.length} item{unavailable.length === 1 ? "" : "s"} no
+                      longer available
+                    </p>
+                    <p className="mt-1 text-xs text-sand/70">
+                      Remove {unavailable.length === 1 ? "it" : "them"} to check out.
+                    </p>
+                  </div>
+                ) : acceptingOrders ? (
                   <Link
                     href="/checkout"
                     onClick={closeCart}

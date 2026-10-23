@@ -73,11 +73,6 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
               <Star className="h-3 w-3 fill-[#221809]" /> Bestseller
             </span>
           )}
-          {!available && (
-            <span className="flex items-center gap-1 rounded-full bg-cream px-2.5 py-1 text-[11px] font-bold text-[#faf3e6]">
-              Not available
-            </span>
-          )}
         </div>
         <span className="font-display relative z-10 text-4xl font-black text-[#faf3e6]/25 transition group-hover:text-[#faf3e6]/40">
           {item.name.charAt(0)}
@@ -122,7 +117,7 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
           </Link>
           {!available ? (
             <span className="shrink-0 rounded-full bg-cream/10 px-4 py-1.5 text-sm font-bold text-sand/60">
-              Sold out
+              Not available
             </span>
           ) : !line ? (
             <button

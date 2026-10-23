@@ -148,7 +148,7 @@ function rpcErrorMessage(message: string): string {
   if (/rate_limited/i.test(message))
     return "Too many orders from this number. Try again later.";
   if (/item_unavailable/i.test(message))
-    return "One of those dishes just sold out. Review your cart and retry.";
+    return "One of those dishes just went unavailable. Review your cart and retry.";
   if (/item_not_found|bad_items|bad_qty/i.test(message))
     return "Some items changed. Please review your cart.";
   if (/bad_total|bad_fee/i.test(message))
@@ -251,7 +251,10 @@ export async function placeOrder(
 
   for (const m of menu) {
     if (!m.is_available)
-      return { ok: false, error: `${m.name} just sold out. Remove it and retry.` };
+      return {
+        ok: false,
+        error: `${m.name} is not available right now. Remove it and retry.`,
+      };
   }
 
   const items = lines.map((l) => ({

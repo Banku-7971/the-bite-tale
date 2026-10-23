@@ -35,7 +35,7 @@ export default function ShopClient({
     return Math.max(100, rounded);
   }, [items]);
 
-  const soldOutCount = useMemo(
+  const notAvailableCount = useMemo(
     () => items.filter((i) => i.is_available === false).length,
     [items]
   );
@@ -120,7 +120,7 @@ export default function ShopClient({
           >
             Under ₹{priceCap}
           </button>
-          {soldOutCount > 0 && (
+          {notAvailableCount > 0 && (
             <button
               onClick={() => setAvailableOnly((v) => !v)}
               aria-pressed={availableOnly}
@@ -130,7 +130,7 @@ export default function ShopClient({
                   : "border-cream/15 bg-card text-sand/70 hover:border-chili/50"
               }`}
             >
-              Hide sold out ({soldOutCount})
+              Available only ({notAvailableCount} off)
             </button>
           )}
         </div>

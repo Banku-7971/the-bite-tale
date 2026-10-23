@@ -23,12 +23,12 @@ export default async function HomePage() {
       />
       <Marquee
         items={[
-          "Tikka Rolls",
-          "Chilli Chicken",
-          "Malai Kebab",
-          "Hakka Noodles",
-          "Sondesh Fusion",
-          "Free Delivery Over ₹499",
+          "Protein Bowls & Crunch",
+          "Freshly Grilled Sandwiches",
+          "Creamy Pasta Affair",
+          "Korean Spicy Maggie",
+          "Extra Egg +₹10 · Extra Chicken +₹20",
+          "Free Delivery within 2 km",
         ]}
       />
       {best.length > 0 && <Bestsellers items={best} />}

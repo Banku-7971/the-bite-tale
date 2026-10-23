@@ -182,8 +182,8 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
             </span>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-sand/75">
-            Park Street-style rolls, wok-tossed Chinese, smoky kebabs and
-            sondesh desserts — from our cloud kitchen to your door.
+            Protein bowls, grilled sandwiches, creamy pasta and
+            Korean-spicy maggie — from our cloud kitchen to your door.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
@@ -317,8 +317,8 @@ export function WhyUs() {
   const cards = [
     {
       icon: Flame,
-      title: "Coal fire & wok hei",
-      body: "Tikkas over real coals, noodles tossed on high flame. No shortcuts, no frozen patties.",
+      title: "Grill, wok & bowl",
+      body: "Sandwiches pressed golden, pasta tossed to order, bowls built protein-first. No shortcuts, no packets reheated.",
     },
     {
       icon: Bike,
@@ -328,7 +328,7 @@ export function WhyUs() {
     {
       icon: Wallet,
       title: "Honest Kolkata pricing",
-      body: "Full plates from ₹79. Student-friendly, family-approved, no delivery ambush.",
+      body: "Full plates from ₹50. Student-friendly, family-approved, no delivery ambush.",
     },
   ];
   return (

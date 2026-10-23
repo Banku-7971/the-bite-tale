@@ -50,7 +50,7 @@ export default async function SiteLayout({
     "@type": "Restaurant",
     name: "The Bite Tale",
     slogan: "Every bite has a story",
-    servesCuisine: ["North Indian", "Chinese", "Fast Food", "Healthy"],
+    servesCuisine: ["North Indian", "Italian", "Fast Food", "Healthy"],
     priceRange,
     telephone: settings?.phone ?? "+91 98765 43210",
     address: {

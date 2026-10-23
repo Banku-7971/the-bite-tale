@@ -290,7 +290,7 @@ export default function MenuClient({
                 maxLength={80}
                 required
                 onChange={(e) => setF({ ...f, name: e.target.value })}
-                placeholder="e.g. Kolkata Fish Fry"
+                placeholder="e.g. Egg Chicken Bowl"
                 className={`${inputCls} mt-1.5`}
               />
             </label>

@@ -83,7 +83,7 @@ const MAA_ASCHE_POOL = [
 const PUJA_POOL = [
   "Pujo mane pet-pujo. Khali thali cholbe na.",
   "Dhaak bajche, pet dakche — order kore fel.",
-  "Pandal-hopping fuel: ekta roll, ekta hashi.",
+  "Pandal-hopping fuel: ekta sandwich, ekta hashi.",
   "Ebar Pujoy pet-pujo first, diet pore.",
   "Bhog khabe? Age cart bhoro.",
   "Dhunuchi nacher age pet-pujo.",
@@ -100,17 +100,17 @@ const HOLI_POOL = [
   "Rong laguk, khabar o laguk.",
   "Bura na mano — khali thali mano na.",
   "Rong khela sheshe khide — amra achhi.",
-  "Abeer makho, roll khao.",
+  "Abeer makho, bowl khao.",
 ];
 const POhela_POOL = [
   "Notun bochore khali thali? Cholbe na.",
   "Haalkhatar age pet-khata.",
-  "Panta-ilish pore, age roll.",
+  "Panta-ilish pore, age maggie.",
   "Boishakhi khide? Solved.",
 ];
 const XMAS_POOL = [
   "Santa checks his list twice. Your cart? Zero times.",
-  "Fruitcake can wait. Rolls cannot.",
+  "Fruitcake can wait. Maggie cannot.",
   "Cake katbe? Age pet pujo.",
   "Santa-r jhola khali, tomar cart khali?",
 ];
@@ -122,7 +122,7 @@ const NEWYEAR_POOL = [
 ];
 const SARASWATI_POOL = [
   "Shubho Saraswati Puja — bidya + pet-pujo, perfect balance.",
-  "Holud saree, kul-er achar, ar ekta roll.",
+  "Holud saree, kul-er achar, ar ekta bowl.",
   "Maa Saraswati ke pronam, pet ke khabar.",
 ];
 const NATIONAL_POOL = [

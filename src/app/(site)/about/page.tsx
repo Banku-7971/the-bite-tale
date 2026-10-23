@@ -17,17 +17,18 @@ export default function AboutPage() {
       </h1>
       <div className="mt-8 space-y-5 leading-relaxed text-sand/75">
         <p>
-          The Bite Tale started with one handi of biryani and a stubborn
-          belief: Kolkata deserves cloud-kitchen food that tastes like
-          someone&apos;s thakuma supervised it. No frozen patties, no
-          syrupy shortcuts — just dum, dhunuchi smoke and wok fire.
+          The Bite Tale started with one loaded bowl and a stubborn belief:
+          Kolkata deserves cloud-kitchen food that tastes like someone&apos;s
+          thakuma supervised it. No frozen patties, no syrupy shortcuts —
+          fresh bazaar veg, real chicken, a griddle that never cools and a
+          wok that never lies.
         </p>
         <p>
-          We cook only after you order. Rice is aged, chicken is marinated
-          overnight, and the aloo in our biryani gets the respect it
-          deserves. If a dish can&apos;t survive a 30-minute delivery and
-          still make you close your eyes on the first bite, it never makes
-          the menu.
+          We cook only after you order. Bowls are built protein-first,
+          sandwiches are pressed golden on demand, and the Korean garlic
+          maggie gets the respect it deserves. If a dish can&apos;t survive
+          a 30-minute delivery and still make you close your eyes on the
+          first bite, it never makes the menu.
         </p>
       </div>
 
@@ -35,7 +36,7 @@ export default function AboutPage() {
         {[
           { icon: Flame, t: "Cooked to order", d: "Nothing pre-fried, nothing reheated." },
           { icon: Leaf, t: "Honest sourcing", d: "Daily bazaar runs, local farms first." },
-          { icon: HeartHandshake, t: "Para promise", d: "Late delivery? Next roll is free." },
+          { icon: HeartHandshake, t: "Para promise", d: "Late delivery? Next maggie is free." },
         ].map((c) => (
           <div
             key={c.t}

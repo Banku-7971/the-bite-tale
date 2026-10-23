@@ -1,3 +1,5 @@
+import { getSiteSettings } from "@/lib/settings";
+
 export const metadata = { title: "Terms of Service — The Bite Tale" };
 
 function H({ children }: { children: React.ReactNode }) {
@@ -8,7 +10,16 @@ function P({ children }: { children: React.ReactNode }) {
   return <p className="mt-3 text-sm leading-relaxed text-sand/75">{children}</p>;
 }
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const settings = await getSiteSettings().catch(() => null);
+  const phone = settings?.phone ?? "+91 8584090990";
+  const baseKm = settings?.baseKm ?? 2;
+  const deliveryFee = settings?.deliveryFee ?? 39;
+  const perKm = settings?.perKm ?? 8;
+  const maxKm = settings?.maxKm ?? 12;
+  const freeDeliveryAt = settings?.freeDeliveryAt ?? 499;
+  const fssai = settings?.fssai ?? "";
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
       <p className="text-xs font-bold uppercase tracking-[0.22em] text-gold">Legal</p>
@@ -23,23 +34,27 @@ export default function TermsPage() {
       <H>1. Orders &amp; pricing</H>
       <P>
         All prices are in Indian Rupees and no GST is charged — we are a newly
-        opened kitchen below the GST threshold. Menu items, prices and
-        availability may change without notice. An order is confirmed only when you see
-        the confirmation screen; we may cancel an order (with full refund) if an item is
-        unavailable or an address is outside our delivery zone.
+        opened kitchen below the GST threshold. Optional extras (&quot;add-ons&quot;) you
+        tick before checkout are charged as separate lines on the same bill. Menu items,
+        prices and availability may change without notice. An order is confirmed only when
+        you see the confirmation screen; we may cancel an order (with full refund) if an
+        item is unavailable or an address is outside our delivery zone.
       </P>
-      <H>2. Delivery</H>
+      <H>2. Delivery &amp; fees</H>
       <P>
-        We deliver across select Kolkata areas, typically within ~35 minutes. Timings are
-        estimates, not guarantees — traffic, weather and festive rush can delay orders.
-        Please ensure someone is reachable on the phone number provided; undelivered
-        orders after two contact attempts may be cancelled without refund.
+        Delivery is free within {baseKm} km of the kitchen. Farther addresses pay a
+        ₹{deliveryFee} base fee plus ₹{perKm} for every additional started kilometre (we
+        deliver up to {maxKm} km away). Orders of ₹{freeDeliveryAt} or more always get
+        free delivery. Every dish is cooked after you order, so we do not quote
+        delivery-time promises — the kitchen queue, traffic and weather decide when your
+        doorbell rings. Please ensure someone is reachable on the phone number provided;
+        undelivered orders after two contact attempts may be cancelled without refund.
       </P>
       <H>3. Food safety &amp; allergies</H>
       <P>
-        Our kitchen follows FSSAI food-safety norms (FSSAI Lic. No.: [ADD YOUR NUMBER]).
+        Our kitchen follows FSSAI food-safety norms{fssai ? ` (FSSAI Lic. No.: ${fssai})` : ""}.
         Dishes may contain allergens (gluten, dairy, nuts, egg, soy). If you have a
-        severe allergy, call us before ordering — shared equipment means we cannot
+        severe allergy, call {phone} before ordering — shared equipment means we cannot
         guarantee zero cross-contact.
       </P>
       <H>4. Fair use</H>
@@ -57,7 +72,7 @@ export default function TermsPage() {
       </P>
       <H>6. Contact</H>
       <P>
-        Grievances: phone +91 98765 43210 (11 AM – 11 PM) or write to us from the
+        Grievances: phone {phone} (11 AM – 11 PM) or write to us from the
         address in the footer. We acknowledge complaints within 48 hours per the
         Consumer Protection (E-Commerce) Rules, 2020.
       </P>

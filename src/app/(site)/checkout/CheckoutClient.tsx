@@ -267,7 +267,7 @@ export default function CheckoutClient({
               onChange={(e) =>
                 setForm({ ...form, phone: e.target.value.replace(/\D/g, "") })
               }
-              placeholder="98765 43210"
+              placeholder="90000 00000"
               autoComplete="tel"
             />
           </div>

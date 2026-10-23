@@ -1,3 +1,5 @@
+import { getSiteSettings } from "@/lib/settings";
+
 export const metadata = { title: "Refunds & Cancellations — The Bite Tale" };
 
 function H({ children }: { children: React.ReactNode }) {
@@ -8,7 +10,10 @@ function P({ children }: { children: React.ReactNode }) {
   return <p className="mt-3 text-sm leading-relaxed text-sand/75">{children}</p>;
 }
 
-export default function RefundsPage() {
+export default async function RefundsPage() {
+  const settings = await getSiteSettings().catch(() => null);
+  const phone = settings?.phone ?? "+91 8584090990";
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
       <p className="text-xs font-bold uppercase tracking-[0.22em] text-gold">Legal</p>
@@ -24,9 +29,10 @@ export default function RefundsPage() {
       <H>1. The only exception: inedible food</H>
       <P>
         If your food arrives spoiled, contaminated or otherwise not consumable,
-        call +91 98765 43210 within 2 hours with your order number and a clear
-        photo. After verification we give you a free replacement or a full UPI
-        refund within 3 working days — your choice.
+        call {phone} within 2 hours with your order number and a clear photo.
+        After verification we give you a free replacement or a full UPI refund
+        within 3 working days — your choice. The refund covers everything you
+        paid for the order: the dish, its add-ons and the delivery fee.
       </P>
       <H>2. Taste, spice and portion preferences</H>
       <P>
@@ -36,15 +42,16 @@ export default function RefundsPage() {
       </P>
       <H>3. Late delivery</H>
       <P>
-        Timings are estimates. If we are ever beyond 60 minutes (outside
-        rain/festival disruptions), call us and we will make it right with a
+        Every dish is cooked after you order, so we don&apos;t quote delivery-time
+        promises. If your order is ever unusually late (outside rain, festival or
+        traffic disruptions), call {phone} — we&apos;ll make it right with a
         complimentary add-on on your next order.
       </P>
       <H>4. Cancellations</H>
       <P>
-        You may cancel free of charge within 5 minutes of ordering by phone.
-        Once food hits the flame, cancellation isn&apos;t possible. If WE cancel
-        your order for any reason, you always get a full refund.
+        You may cancel free of charge within 5 minutes of ordering by calling{" "}
+        {phone}. Once food hits the flame, cancellation isn&apos;t possible. If WE
+        cancel your order for any reason, you always get a full refund.
       </P>
     </div>
   );

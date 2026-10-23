@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { Check, Clock, Minus, Plus, ShoppingBag, Star } from "lucide-react";
+import { Check, Minus, Plus, ShoppingBag, Star } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { formatINR, unitPrice, type MenuItem } from "@/lib/dishes";
 import { VegMark } from "@/components/DishCard";
@@ -154,9 +154,6 @@ export default function DishDetail({
           <p className="font-display text-4xl font-black text-gold">
             {formatINR(dish.price_inr)}
           </p>
-          <span className="flex items-center gap-1.5 text-sm text-sand/55">
-            <Clock className="h-4 w-4" /> ~{dish.prep_time_mins} mins
-          </span>
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">

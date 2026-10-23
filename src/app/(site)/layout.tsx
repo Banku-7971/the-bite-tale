@@ -52,10 +52,10 @@ export default async function SiteLayout({
     slogan: "Every bite has a story",
     servesCuisine: ["North Indian", "Italian", "Fast Food", "Healthy"],
     priceRange,
-    telephone: settings?.phone ?? "+91 98765 43210",
+    telephone: settings?.phone ?? "+91 8584090990",
     address: {
       "@type": "PostalAddress",
-      streetAddress: settings?.address ?? "Beadon Street, Kolkata",
+      streetAddress: settings?.address ?? "23/A Haritaki Bagan Lane, Kolkata 700006",
       addressLocality: "Kolkata",
       postalCode: "700006",
       addressCountry: "IN",

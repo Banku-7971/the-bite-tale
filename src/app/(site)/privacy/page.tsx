@@ -12,7 +12,7 @@ function P({ children }: { children: React.ReactNode }) {
 
 export default async function PrivacyPage() {
   const settings = await getSiteSettings().catch(() => null);
-  const phone = settings?.phone ?? "+91 98765 43210";
+  const phone = settings?.phone ?? "+91 8584090990";
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">

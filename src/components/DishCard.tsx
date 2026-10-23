@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, Check, Clock, Minus, Plus, Star, X } from "lucide-react";
+import { ArrowRight, Bike, Check, Minus, Plus, Star, X } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { addOnNames, formatINR, unitPrice, type MenuItem } from "@/lib/dishes";
 
@@ -127,7 +127,8 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
               {typeof index === "number" ? `N°${String(index + 1).padStart(2, "0")}` : "TBT"}
             </span>
             <span className="flex items-center gap-1 truncate">
-              <Clock className="h-3.5 w-3.5 shrink-0" /> {item.prep_time_mins} mins · full story
+              <Bike className="h-3.5 w-3.5 shrink-0" /> Free delivery over ₹499 · full
+              story
               <ArrowRight className="h-3 w-3 shrink-0" />
             </span>
           </Link>

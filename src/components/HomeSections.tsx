@@ -200,7 +200,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
             </Link>
           </div>
           <div className="mt-6 flex flex-wrap gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-sand/55">
-            {["COD · UPI", "~35 min", "Cooked to order"].map((t) => (
+            {["COD · UPI", "Free delivery ₹499+", "Cooked to order"].map((t) => (
               <span key={t} className="rounded-full border border-cream/15 bg-white/60 px-3.5 py-1.5">
                 {t}
               </span>
@@ -328,7 +328,7 @@ export function WhyUs() {
     {
       icon: Wallet,
       title: "Honest Kolkata pricing",
-      body: "Full plates from ₹50. Student-friendly, family-approved, no delivery ambush.",
+      body: "Full plates from ₹49. Student-friendly, family-approved, no delivery ambush.",
     },
   ];
   return (

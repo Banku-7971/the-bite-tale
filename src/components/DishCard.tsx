@@ -298,13 +298,13 @@ export function AddOnSheet({
   const sheet = (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[95] flex items-end justify-center sm:items-center">
+        <div className="pointer-events-none fixed inset-0 z-[95] flex items-end justify-center sm:items-center">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            className="pointer-events-auto absolute inset-0 bg-black/60 backdrop-blur-sm"
           />
           <motion.div
             initial={{ y: 80, opacity: 0 }}
@@ -314,7 +314,7 @@ export function AddOnSheet({
             role="dialog"
             aria-modal="true"
             aria-label={`Add extras to ${item.name}`}
-            className="relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border border-cream/10 bg-coal shadow-2xl sm:max-w-md sm:rounded-3xl"
+            className="pointer-events-auto relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border border-cream/10 bg-coal shadow-2xl sm:max-w-md sm:rounded-3xl"
           >
             {/* header */}
             <div className="flex items-center justify-between gap-3 border-b border-cream/10 bg-gradient-to-r from-gold/10 via-transparent to-chili/10 p-4">

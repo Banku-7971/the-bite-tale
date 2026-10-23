@@ -259,8 +259,14 @@ export function AddOnSheet({
     add(item.id, qty, chosen);
     setChosen([]);
     setQtyLocal(1);
-    onClose();
-    onAdded?.();
+    // Defer close/added to let the button press + exit animation start
+    // before the parent re-renders. Prevents flicker/glitch.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        onClose();
+        onAdded?.();
+      });
+    });
   }
 
   const total = unitPrice(item, chosen) * qty;

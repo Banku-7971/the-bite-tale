@@ -3,10 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { ArrowRight, Check, Clock, Minus, Plus, Star, X } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { addOnNames, formatINR, unitPrice, type MenuItem } from "@/lib/dishes";
+
+// Hydration-safe "are we in the browser yet?" (no setState-in-effect).
+const noSubscribe = () => () => {};
 
 export function VegMark({ veg }: { veg: boolean }) {
   return (
@@ -32,6 +36,10 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
   const [sheetOpen, setSheetOpen] = useState(false);
   const popTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (popTimer.current) clearTimeout(popTimer.current); }, []);
+
+  // Stable identity for the sheet: its Escape/scroll-lock effect subscribes
+  // on [open, onClose], so a fresh closure every render would thrash it.
+  const closeSheet = useCallback(() => setSheetOpen(false), []);
 
   // A dish the kitchen has switched off stays on the menu — it is just
   // marked "Not available" and cannot be ordered.
@@ -199,7 +207,7 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
         <AddOnSheet
           item={item}
           open={sheetOpen}
-          onClose={() => setSheetOpen(false)}
+          onClose={closeSheet}
           onAdded={popAdded}
         />
       )}
@@ -229,6 +237,19 @@ export function AddOnSheet({
 
   const [chosen, setChosen] = useState<string[]>([]);
   const [qty, setQtyLocal] = useState(1);
+
+  // The overlay mounts into <body> via a portal. Why: the card it lives in
+  // carries a hover transform and overflow clip — a transformed ancestor
+  // becomes the containing block for `position: fixed`, so without the
+  // portal the sheet squeezes into the card's box and snaps back and forth
+  // between card-box and viewport as the hover state toggles. Portalled to
+  // the body, the sheet always covers the screen, no matter what animates
+  // underneath. null on the server / before hydration.
+  const portalNode = useSyncExternalStore(
+    noSubscribe,
+    () => document.body,
+    () => null
+  );
 
   // Escape closes the sheet; focus lands on the close button so keyboard
   // users are never trapped. Background scroll locks while it is open.
@@ -274,7 +295,7 @@ export function AddOnSheet({
     .filter((l) => l.id === item.id && l.addons.length > 0)
     .slice(0, 3);
 
-  return (
+  const sheet = (
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-[95] flex items-end justify-center sm:items-center">
@@ -411,4 +432,9 @@ export function AddOnSheet({
       )}
     </AnimatePresence>
   );
+
+  // SSR-safe: the portal target only exists in the browser, and the sheet is
+  // closed during hydration anyway (it opens on user click).
+  if (!portalNode) return null;
+  return createPortal(sheet, portalNode);
 }

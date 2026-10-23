@@ -18,7 +18,10 @@ export default async function TermsPage() {
   const perKm = settings?.perKm ?? 8;
   const maxKm = settings?.maxKm ?? 12;
   const freeDeliveryAt = settings?.freeDeliveryAt ?? 499;
-  const fssai = settings?.fssai ?? "";
+  // Placeholder values the admin panel may still hold ("[ADD YOUR NUMBER]")
+  // are treated as unset so they can never render on the page.
+  const rawFssai = settings?.fssai ?? "";
+  const fssai = rawFssai && !rawFssai.includes("[") ? rawFssai : "";
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">

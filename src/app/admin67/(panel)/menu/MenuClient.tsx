@@ -25,6 +25,7 @@ const empty = {
   description: "",
   category_id: "",
   tags: "",
+  addons: "",
   is_veg: false,
   is_bestseller: false,
   is_available: true,
@@ -78,6 +79,9 @@ export default function MenuClient({
       description: item.description,
       category_id: item.category_id ?? "",
       tags: (item.tags ?? []).join(", "),
+      addons: (item.add_ons ?? [])
+        .map((a) => `${a.name} | ${a.price}`)
+        .join("\n"),
       is_veg: item.is_veg,
       is_bestseller: item.is_bestseller,
       is_available: item.is_available,
@@ -104,6 +108,7 @@ export default function MenuClient({
     fd.set("description", f.description);
     fd.set("category_id", f.category_id);
     fd.set("tags", f.tags);
+    fd.set("addons", f.addons);
     if (f.is_veg) fd.set("is_veg", "on");
     if (f.is_bestseller) fd.set("is_bestseller", "on");
     if (!f.is_available) fd.set("is_available", "off");
@@ -347,6 +352,23 @@ export default function MenuClient({
                 className={`${inputCls} mt-1.5`}
               />
             </label>
+            <label className="text-xs font-bold uppercase tracking-wider text-sand/60 sm:col-span-2">
+              Add-ons — customers are asked before you add it (Zomato-style
+              choice sheet). One per line:{" "}
+              <span className="font-mono text-[11px] normal-case text-sand/50">Name | price</span>
+              <textarea
+                value={f.addons}
+                maxLength={300}
+                rows={3}
+                onChange={(e) => setF({ ...f, addons: e.target.value })}
+                placeholder={"Extra Egg | 10\nExtra Chicken | 20"}
+                className={`${inputCls} mt-1.5 resize-y font-mono text-xs`}
+              />
+              <span className="mt-1 block text-[11px] font-medium normal-case text-sand/45">
+                Leave empty for no add-ons. Prices are charged extra on top of
+                the dish price at checkout.
+              </span>
+            </label>
             <div className="flex flex-wrap gap-2 sm:col-span-2">
               {(
                 [
@@ -443,6 +465,8 @@ export default function MenuClient({
               <p className="text-xs text-sand/55">
                 {formatINR(it.price_inr)}
                 {(it.tags ?? []).length > 0 && ` · ${(it.tags ?? []).join(", ")}`}
+                {(it.add_ons ?? []).length > 0 &&
+                  ` · + ${(it.add_ons ?? []).map((a) => a.name).join(", ")}`}
               </p>
             </div>
 

@@ -33,6 +33,54 @@ function parseTags(raw: string): string[] {
     .slice(0, 6);
 }
 
+/** Admin add-on syntax: one per line — "Extra Egg | 10". Parsed on the
+ * server into JSON; ids derive from the name so re-saves keep stable ids
+ * (existing carts/map keys stay valid across edits). */
+type AddOnRow = { id: string; name: string; price: number };
+type AddOnParse =
+  | { ok: true; addons: AddOnRow[] | null }
+  | { ok: false; error: string };
+
+function parseAddOns(raw: string): AddOnParse {
+  const lines = raw
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (lines.length === 0) return { ok: true, addons: null };
+
+  const byId = new Map<string, AddOnRow>();
+  for (const line of lines) {
+    const at = line.lastIndexOf("|");
+    if (at === -1) {
+      return {
+        ok: false,
+        error: "Add-ons must be one per line as: Name | price.",
+      };
+    }
+    const name = line.slice(0, at).trim().slice(0, 40);
+    const digits = line.slice(at + 1).replace(/[₹,\s]/g, "");
+    if (name.length < 2) {
+      return { ok: false, error: "Add-on names need at least 2 characters." };
+    }
+    if (!/^[0-9]+$/.test(digits)) {
+      return { ok: false, error: `"${name}" needs a plain number price (e.g. 10).` };
+    }
+    const price = Number(digits);
+    if (price > 500) {
+      return { ok: false, error: `"${name}" — price can be ₹0–₹500.` };
+    }
+    const id = slugify(name).slice(0, 40);
+    if (!id) {
+      return { ok: false, error: `Add-on "${name}" needs a letter or number.` };
+    }
+    byId.set(id, { id, name, price });
+  }
+  if (byId.size > 6) {
+    return { ok: false, error: "Keep it to 6 add-ons per dish." };
+  }
+  return { ok: true, addons: [...byId.values()] };
+}
+
 function pathFromPublicUrl(url: string | null): string | null {
   if (!url) return null;
   const i = url.indexOf(`${BUCKET}/`);
@@ -117,6 +165,9 @@ export async function saveDish(formData: FormData): Promise<DishResult> {
   const is_bestseller = formData.get("is_bestseller") === "on";
   const is_available = formData.get("is_available") !== "off";
   const tags = parseTags(String(formData.get("tags") ?? ""));
+  const addOnField = String(formData.get("addons") ?? "");
+  const addOns = parseAddOns(addOnField);
+  if (!addOns.ok) return { ok: false, error: addOns.error };
   const photo = formData.get("photo");
 
   if (name.length < 2) return { ok: false, error: "Dish name too short." };
@@ -158,6 +209,7 @@ export async function saveDish(formData: FormData): Promise<DishResult> {
         is_bestseller,
         is_available,
         tags,
+        add_ons: addOns.addons,
         ...(image_url ? { image_url } : {}),
       };
       const { error } = await supabase.from("menu_items").update(patch).eq("id", id);
@@ -191,6 +243,7 @@ export async function saveDish(formData: FormData): Promise<DishResult> {
         is_bestseller,
         is_available,
         tags,
+        add_ons: addOns.addons,
       });
       if (error) return { ok: false, error: "Save failed. Try again." };
     }

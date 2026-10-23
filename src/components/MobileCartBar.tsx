@@ -5,7 +5,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ShoppingBag } from "lucide-react";
 import { useCart } from "@/lib/cart";
-import { formatINR, type MenuItem } from "@/lib/dishes";
+import { formatINR, unitPrice, type MenuItem } from "@/lib/dishes";
 
 // Hydration-safe "is this a real browser yet?" check (no setState in effects).
 const emptySubscribe = () => () => {};
@@ -25,9 +25,9 @@ export default function MobileCartBar({
   const { lines, count, openCart, isOpen } = useCart();
   const hasMounted = useSyncExternalStore(emptySubscribe, mounted, notMounted);
 
-  const priceOf = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const d of menu) m.set(d.id, d.price_inr);
+  const itemsOf = useMemo(() => {
+    const m = new Map<string, MenuItem>();
+    for (const d of menu) m.set(d.id, d);
     return m;
   }, [menu]);
 
@@ -37,10 +37,13 @@ export default function MobileCartBar({
     return m;
   }, [menu]);
 
-  const total = lines.reduce(
-    (s, l) => s + (availableOf.get(l.id) === false ? 0 : (priceOf.get(l.id) ?? 0) * l.qty),
-    0
-  );
+  // Add-on aware: each line prices base + its kept add-ons (unknown ids that
+  // the kitchen removed fall off quietly).
+  const total = lines.reduce((s, l) => {
+    const item = itemsOf.get(l.id);
+    if (!item || availableOf.get(l.id) === false) return s;
+    return s + unitPrice(item, l.addons) * l.qty;
+  }, 0);
   const hide =
     !hasMounted ||
     count === 0 ||

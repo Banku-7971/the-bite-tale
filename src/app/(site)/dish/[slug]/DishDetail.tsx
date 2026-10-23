@@ -3,9 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { Clock, Minus, Plus, ShoppingBag, Star } from "lucide-react";
+import { Check, Clock, Minus, Plus, ShoppingBag, Star } from "lucide-react";
 import { useCart } from "@/lib/cart";
-import { formatINR, type MenuItem } from "@/lib/dishes";
+import { formatINR, unitPrice, type MenuItem } from "@/lib/dishes";
 import { VegMark } from "@/components/DishCard";
 import type { RatingSummary } from "@/lib/reviews";
 
@@ -31,8 +31,18 @@ export default function DishDetail({
 }) {
   const { add, openCart } = useCart();
   const [qty, setQty] = useState(1);
+  // Chosen add-on ids — only ids travel to the server, which re-prices them
+  // from the DB. The number in the Add button is the promise it charges.
+  const [chosen, setChosen] = useState<string[]>([]);
+  const addOns = dish.add_ons ?? [];
+  const hasAddOns = addOns.length > 0;
+  const lineTotal = unitPrice(dish, chosen) * qty;
   // Switched off in the kitchen — still visible, but not orderable.
   const available = dish.is_available !== false;
+
+  function toggleAddOn(id: string) {
+    setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
+  }
 
   return (
     <div className="mt-6 grid gap-8 lg:grid-cols-2">
@@ -98,6 +108,48 @@ export default function DishDetail({
           </div>
         )}
 
+        {hasAddOns && (
+          <div className="mt-6">
+            <p className="text-[11px] font-black uppercase tracking-[0.18em] text-gold/90">
+              Make it heartier
+            </p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {addOns.map((a) => {
+                const on = chosen.includes(a.id);
+                return (
+                  <button
+                    key={a.id}
+                    type="button"
+                    role="checkbox"
+                    aria-checked={on}
+                    onClick={() => toggleAddOn(a.id)}
+                    className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${
+                      on
+                        ? "border-gold bg-gold/10"
+                        : "border-cream/15 bg-night/40 hover:border-gold/40"
+                    }`}
+                  >
+                    <span
+                      className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 transition ${
+                        on ? "border-gold bg-gold" : "border-cream/30"
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {on && <Check className="h-3.5 w-3.5 text-[#221809]" strokeWidth={3.5} />}
+                    </span>
+                    <span className="flex-1 text-sm font-bold">{a.name}</span>
+                    <span
+                      className={`font-display text-sm font-black ${on ? "text-gold" : "text-sand/60"}`}
+                    >
+                      +{formatINR(a.price)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <div className="mt-5 flex items-center gap-4">
           <p className="font-display text-4xl font-black text-gold">
             {formatINR(dish.price_inr)}
@@ -129,13 +181,13 @@ export default function DishDetail({
               </div>
               <button
                 onClick={() => {
-                  add(dish.id, qty);
+                  add(dish.id, qty, chosen);
                   openCart();
                 }}
                 className="flex flex-1 items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-bold text-[#221809] shadow-xl shadow-gold/25 transition hover:brightness-110 sm:flex-none sm:px-8"
               >
                 <ShoppingBag className="h-4 w-4" strokeWidth={2.5} />
-                Add · {formatINR(dish.price_inr * qty)}
+                Add · {formatINR(lineTotal)}
               </button>
             </>
           ) : (

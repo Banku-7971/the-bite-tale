@@ -11,8 +11,14 @@ import {
   Navigation,
   Smartphone,
 } from "lucide-react";
-import { useCart } from "@/lib/cart";
-import { formatINR, type MenuItem } from "@/lib/dishes";
+import { useCart, keyOf } from "@/lib/cart";
+import {
+  addOnNames,
+  formatINR,
+  unitPrice,
+  validAddOnIds,
+  type MenuItem,
+} from "@/lib/dishes";
 import { createClient } from "@/lib/supabase/client";
 import Captcha from "@/components/Captcha";
 import { placeOrder, previewDelivery } from "./actions";
@@ -75,9 +81,17 @@ export default function CheckoutClient({
 
   const byId = useMemo(() => new Map(menu.map((m) => [m.id, m])), [menu]);
   const detailed = lines
-    .map((l) => ({ ...l, item: byId.get(l.id) }))
-    .filter((l) => l.item);
-  const total = detailed.reduce((n, l) => n + l.item!.price_inr * l.qty, 0);
+    .map((l) => {
+      const item = byId.get(l.id);
+      if (!item) return null;
+      const addons = validAddOnIds(item, l.addons);
+      return { ...l, item, addons, unit: unitPrice(item, addons) };
+    })
+    .filter((l): l is NonNullable<typeof l> => l !== null);
+  const total = detailed.reduce(
+    (n, l) => n + (l.item.is_available === false ? 0 : l.unit * l.qty),
+    0
+  );
 
   // Delivery quote comes from the SERVER (it prices from the address, not
   // from anything the browser can lie about) — so the number shown here is
@@ -157,8 +171,13 @@ export default function CheckoutClient({
       return;
     }
     startTransition(async () => {
-      // Only dishes that still exist (ignores stale saved IDs).
-      const valid = detailed.map((l) => ({ id: l.id, qty: l.qty }));
+      // Only dishes that still exist (ignores stale saved IDs); add-ons go as
+      // IDs and get re-priced server-side.
+      const valid = detailed.map((l) => ({
+        id: l.id,
+        qty: l.qty,
+        addons: l.addons,
+      }));
       const res = await placeOrder({
         ...form,
         agreed,
@@ -429,13 +448,18 @@ export default function CheckoutClient({
         <h2 className="font-display text-xl font-semibold">Order summary</h2>
         <ul className="mt-4 space-y-3">
           {detailed.map((l) => (
-            <li key={l.id} className="flex justify-between gap-3 text-sm">
+            <li key={keyOf(l)} className="flex justify-between gap-3 text-sm">
               <span className="text-sand/80">
                 <span className="font-bold text-cream">{l.qty}×</span>{" "}
-                {l.item!.name}
+                {l.item.name}
+                {l.addons.length > 0 && (
+                  <span className="block text-xs font-semibold text-gold/85">
+                    + {addOnNames(l.item, l.addons)}
+                  </span>
+                )}
               </span>
               <span className="whitespace-nowrap font-semibold">
-                {formatINR(l.item!.price_inr * l.qty)}
+                {formatINR(l.unit * l.qty)}
               </span>
             </li>
           ))}

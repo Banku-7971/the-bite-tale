@@ -4,8 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Bike, Minus, Plus, Shuffle, Trash2, X } from "lucide-react";
-import { useCart } from "@/lib/cart";
-import { formatINR, type MenuItem } from "@/lib/dishes";
+import { keyOf, useCart } from "@/lib/cart";
+import {
+  addOnNames,
+  formatINR,
+  unitPrice,
+  validAddOnIds,
+  type MenuItem,
+} from "@/lib/dishes";
 import type { FestivalState } from "@/lib/festivals";
 import { useEffect, useRef, useState } from "react";
 import { VegMark } from "./DishCard";
@@ -155,15 +161,28 @@ export default function CartDrawer({
   }, [isOpen, closeCart]);
 
   const byId = new Map(menu.map((m) => [m.id, m]));
+  // Each line resolves its add-ons against the live menu: IDs the kitchen
+  // has meanwhile dropped fall off quietly, names/prices read from the dish.
   const detailed = lines
-    .map((l) => ({ ...l, item: byId.get(l.id) }))
-    .filter((l) => l.item);
+    .map((l) => {
+      const item = byId.get(l.id);
+      if (!item) return null;
+      const kept = validAddOnIds(item, l.addons);
+      return {
+        key: keyOf(l),
+        item,
+        qty: l.qty,
+        addons: kept,
+        unit: unitPrice(item, kept),
+      };
+    })
+    .filter((l): l is NonNullable<typeof l> => l !== null);
   // Count only dishes that still exist (stale saved IDs are ignored).
   const visibleCount = detailed.reduce((n, l) => n + l.qty, 0);
   // Anything the kitchen has switched off since it was added to the cart.
-  const unavailable = detailed.filter((l) => l.item!.is_available === false);
+  const unavailable = detailed.filter((l) => l.item.is_available === false);
   const total = detailed.reduce(
-    (n, l) => n + (l.item!.is_available === false ? 0 : l.item!.price_inr * l.qty),
+    (n, l) => n + (l.item.is_available === false ? 0 : l.unit * l.qty),
     0
   );
 
@@ -308,7 +327,7 @@ export default function CartDrawer({
                   <AnimatePresence initial={false}>
                     {detailed.map((l) => (
                       <motion.li
-                        key={l.id}
+                        key={l.key}
                         layout
                         initial={{ opacity: 0, x: 60, scale: 0.96 }}
                         animate={{ opacity: 1, x: 0, scale: 1 }}
@@ -317,40 +336,40 @@ export default function CartDrawer({
                         className="flex gap-3 premium-card p-3"
                       >
                         <Link
-                          href={`/dish/${l.item!.slug}`}
+                          href={`/dish/${l.item.slug}`}
                           onClick={closeCart}
                           className="relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-coal"
                         >
-                          {l.item!.image_url ? (
+                          {l.item.image_url ? (
                             <Image
-                              src={l.item!.image_url}
-                              alt={l.item!.name}
+                              src={l.item.image_url}
+                              alt={l.item.name}
                               fill
                               sizes="64px"
                               className="object-cover"
                             />
                           ) : (
                             <span className="font-display text-2xl font-black text-gold/70">
-                              {l.item!.name.charAt(0)}
+                              {l.item.name.charAt(0)}
                             </span>
                           )}
                         </Link>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
                             <p className="flex items-center gap-1.5 text-sm font-bold leading-snug">
-                              <VegMark veg={l.item!.is_veg} />
+                              <VegMark veg={l.item.is_veg} />
                               <Link
-                                href={`/dish/${l.item!.slug}`}
+                                href={`/dish/${l.item.slug}`}
                                 onClick={closeCart}
                                 className="truncate transition hover:text-gold"
                               >
-                                {l.item!.name}
+                                {l.item.name}
                               </Link>
                             </p>
                             <button
-                              onClick={() => remove(l.id)}
+                              onClick={() => remove(l.key)}
                               className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-sand/40 transition hover:bg-chili/20 hover:text-chili"
-                              aria-label={`Remove ${l.item!.name} from your thali`}
+                              aria-label={`Remove ${l.item.name} from your thali`}
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -358,9 +377,9 @@ export default function CartDrawer({
                           <div className="mt-2 flex items-center justify-between">
                             <div className="flex items-center gap-1 rounded-full bg-gold p-1 text-[#221809] shadow-md shadow-gold/20">
                               <button
-                                onClick={() => setQty(l.id, l.qty - 1)}
+                                onClick={() => setQty(l.key, l.qty - 1)}
                                 className="grid h-6 w-6 place-items-center rounded-full transition hover:bg-night/15 active:scale-90"
-                                aria-label={`One fewer ${l.item!.name}`}
+                                aria-label={`One fewer ${l.item.name}`}
                               >
                                 <Minus className="h-3.5 w-3.5" strokeWidth={3} />
                               </button>
@@ -373,24 +392,29 @@ export default function CartDrawer({
                                 {l.qty}
                               </motion.span>
                               <button
-                                onClick={() => setQty(l.id, l.qty + 1)}
+                                onClick={() => setQty(l.key, l.qty + 1)}
                                 className="grid h-6 w-6 place-items-center rounded-full transition hover:bg-night/15 active:scale-90"
-                                aria-label={`One more ${l.item!.name}`}
+                                aria-label={`One more ${l.item.name}`}
                               >
                                 <Plus className="h-3.5 w-3.5" strokeWidth={3} />
                               </button>
                             </div>
                             <p className="text-sm font-black">
-                              {l.item!.is_available === false ? (
+                              {l.item.is_available === false ? (
                                 <span className="text-sand/45 line-through">
-                                  {formatINR(l.item!.price_inr * l.qty)}
+                                  {formatINR(l.unit * l.qty)}
                                 </span>
                               ) : (
-                                formatINR(l.item!.price_inr * l.qty)
+                                formatINR(l.unit * l.qty)
                               )}
                             </p>
                           </div>
-                          {l.item!.is_available === false && (
+                          {l.addons.length > 0 && (
+                            <p className="mt-1 text-[11px] font-semibold text-gold/85">
+                              + {addOnNames(l.item, l.addons)}
+                            </p>
+                          )}
+                          {l.item.is_available === false && (
                             <p className="mt-1.5 rounded-lg border border-chili/40 bg-chili/10 px-2.5 py-1 text-[11px] font-bold text-chili">
                               Not available — remove it to continue
                             </p>

@@ -9,7 +9,7 @@ import { geocodeAddress } from "@/lib/geocode";
 import { loadZone, type ZoneCfg } from "@/lib/zone";
 import { getSiteSettings } from "@/lib/settings";
 
-export type OrderLine = { id: string; qty: number };
+export type OrderLine = { id: string; qty: number; addons?: string[] };
 
 export type PlaceOrderInput = {
   name: string;
@@ -149,6 +149,8 @@ function rpcErrorMessage(message: string): string {
     return "Too many orders from this number. Try again later.";
   if (/item_unavailable/i.test(message))
     return "One of those dishes just went unavailable. Review your cart and retry.";
+  if (/bad_addons/i.test(message))
+    return "An add-on just changed. Review your cart and retry.";
   if (/item_not_found|bad_items|bad_qty/i.test(message))
     return "Some items changed. Please review your cart.";
   if (/bad_total|bad_fee/i.test(message))
@@ -199,8 +201,20 @@ export async function placeOrder(
   const payment = input.payment === "upi" ? "upi" : "cod";
   const lines = (input.lines ?? [])
     .filter((l) => typeof l.id === "string" && Number.isFinite(l.qty))
-    .map((l) => ({ id: l.id, qty: Math.floor(l.qty) }))
-    .filter((l) => l.qty >= 1 && l.qty <= 20)
+    .map((l) => ({
+      id: l.id,
+      qty: Math.floor(l.qty),
+      // Add-ons travel as IDs only — the DB re-prices them at the RPC.
+      addons: [
+        ...new Set(
+          (Array.isArray(l.addons) ? l.addons : [])
+            .filter((a): a is string => typeof a === "string")
+            .map((a) => a.trim().slice(0, 60))
+            .filter(Boolean)
+        ),
+      ].sort(),
+    }))
+    .filter((l) => l.qty >= 1 && l.qty <= 20 && l.addons.length <= 4)
     .slice(0, 10);
 
   if (!input.agreed)
@@ -237,16 +251,15 @@ export async function placeOrder(
     };
   }
 
-  // Authoritative prices — never trust client totals.
+  // Authoritative prices — never trust client totals. One row per DISTINCT
+  // dish (two lines of the same dish may differ only by their add-ons).
+  const uniqueIds = [...new Set(lines.map((l) => l.id))];
   const { data: menu, error: menuError } = await supabase
     .from("menu_items")
-    .select("id,name,price_inr,is_available")
-    .in(
-      "id",
-      lines.map((l) => l.id)
-    );
+    .select("id,name,price_inr,is_available,add_ons")
+    .in("id", uniqueIds);
 
-  if (menuError || !menu || menu.length !== lines.length)
+  if (menuError || !menu || menu.length !== uniqueIds.length)
     return { ok: false, error: "Some items changed. Please review your cart." };
 
   for (const m of menu) {
@@ -257,14 +270,30 @@ export async function placeOrder(
       };
   }
 
+  const priced = (l: { id: string; addons: string[] }) => {
+    const m = menu.find((x) => x.id === l.id)!;
+    const known = (m.add_ons ?? []) as { id: string; name: string; price: number }[];
+    // Unknown add-on ids (the kitchen removed one) → refuse the order here
+    // with the same message the RPC would raise.
+    if (!l.addons.every((a) => known.some((k) => k.id === a)))
+      return null;
+    return m.price_inr + l.addons.reduce((n, a) => n + (known.find((k) => k.id === a)?.price ?? 0), 0);
+  };
+
+  for (const l of lines) {
+    if (priced(l) === null)
+      return {
+        ok: false,
+        error: "An add-on just changed. Review your cart and retry.",
+      };
+  }
+
   const items = lines.map((l) => ({
     menu_item_id: l.id,
     qty: l.qty,
+    addons: l.addons,
   }));
-  const total = items.reduce((n, i) => {
-    const m = menu.find((x) => x.id === i.menu_item_id)!;
-    return n + i.qty * m.price_inr;
-  }, 0);
+  const total = lines.reduce((n, l) => n + l.qty * priced(l)!, 0);
   if (total <= 0 || total > 20000)
     return { ok: false, error: "Order total looks wrong. Try again." };
 

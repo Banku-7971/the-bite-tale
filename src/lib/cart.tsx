@@ -9,8 +9,18 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { lineKey as computeKey } from "./dishes";
 
-export type CartLine = { id: string; qty: number };
+/** One cart row. The same dish with different add-ons is a different row —
+ * `addons` holds add-on IDs resolved against the dish's real add-ons at
+ * render time (the DB, never the browser, decides prices). */
+export type CartLine = { id: string; qty: number; addons: string[] };
+
+/** Stable key: plain lines keep the bare item id (backward compatible with
+ * the old cart); add-on lines append a sorted id list. */
+export function keyOf(l: Pick<CartLine, "id" | "addons">): string {
+  return computeKey(l.id, l.addons);
+}
 
 type CartCtx = {
   lines: CartLine[];
@@ -20,9 +30,9 @@ type CartCtx = {
   opens: number;
   openCart: () => void;
   closeCart: () => void;
-  add: (id: string, qty?: number) => void;
-  remove: (id: string) => void;
-  setQty: (id: string, qty: number) => void;
+  add: (id: string, qty?: number, addons?: string[]) => void;
+  remove: (key: string) => void;
+  setQty: (key: string, qty: number) => void;
   clear: () => void;
 };
 
@@ -30,12 +40,31 @@ const Ctx = createContext<CartCtx | null>(null);
 const KEY = "tbt-cart-v1";
 const OPENS_KEY = "tbt-opens-v1";
 
+/** Old carts stored bare {id, qty}; new ones add `addons`. Normalising here
+ * keeps ids identical (`keyOf` of a plain line is the bare id), so every
+ * saved cart survives this upgrade untouched. */
+function normalize(raw: unknown): CartLine[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((l): CartLine | null => {
+      if (!l || typeof l !== "object") return null;
+      const o = l as { id?: unknown; qty?: unknown; addons?: unknown };
+      if (typeof o.id !== "string" || o.id.length === 0) return null;
+      if (typeof o.qty !== "number" || !Number.isFinite(o.qty)) return null;
+      const addons = Array.isArray(o.addons)
+        ? [...new Set(o.addons.filter((a): a is string => typeof a === "string" && !!a))].sort()
+        : [];
+      return { id: o.id, qty: Math.min(20, Math.max(1, Math.floor(o.qty))), addons };
+    })
+    .filter((l): l is CartLine => l !== null && keyOf(l) !== "");
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>(() => {
     if (typeof window === "undefined") return [];
     try {
       const raw = localStorage.getItem(KEY);
-      return raw ? (JSON.parse(raw) as CartLine[]) : [];
+      return raw ? normalize(JSON.parse(raw)) : [];
     } catch {
       return [];
     }
@@ -60,28 +89,33 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [lines]);
 
-  const add = useCallback((id: string, qty = 1) => {
+  const add = useCallback((id: string, qty = 1, addons: string[] = []) => {
+    const cleaned = [
+      ...new Set(addons.filter((a) => typeof a === "string" && !!a)),
+    ].sort();
+    const target = computeKey(id, cleaned);
     setLines((prev) => {
-      const found = prev.find((l) => l.id === id);
+      const found = prev.find((l) => keyOf(l) === target);
       if (found)
         return prev.map((l) =>
-          l.id === id ? { ...l, qty: Math.min(20, l.qty + qty) } : l
+          keyOf(l) === target ? { ...l, qty: Math.min(20, l.qty + qty) } : l
         );
-      return [...prev, { id, qty: Math.min(20, qty) }];
+      return [...prev, { id, qty: Math.min(20, qty), addons: cleaned }];
     });
   }, []);
 
   const remove = useCallback(
-    (id: string) => setLines((prev) => prev.filter((l) => l.id !== id)),
+    (key: string) =>
+      setLines((prev) => prev.filter((l) => keyOf(l) !== key)),
     []
   );
 
-  const setQty = useCallback((id: string, qty: number) => {
+  const setQty = useCallback((key: string, qty: number) => {
     setLines((prev) =>
       qty <= 0
-        ? prev.filter((l) => l.id !== id)
+        ? prev.filter((l) => keyOf(l) !== key)
         : prev.map((l) =>
-            l.id === id ? { ...l, qty: Math.min(20, qty) } : l
+            keyOf(l) === key ? { ...l, qty: Math.min(20, qty) } : l
           )
     );
   }, []);

@@ -128,8 +128,8 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
               Not available
             </span>
           ) : hasAddOns ? (
-            // Zomato flow: dishes with options open the chooser sheet instead
-            // of adding silently — one line per bespoke combination.
+            // Dishes with options open the chooser sheet instead of adding
+            // silently — one cart line per bespoke combination.
             <button
               onClick={() => setSheetOpen(true)}
               aria-label={`Add ${item.name} to your thali`}
@@ -208,7 +208,7 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
 }
 
 /**
- * Zomato-style add-on chooser: tick the extras, watch the total move, then
+ * Add-on chooser: tick the extras, watch the total move, then
  * push one line into the cart. Only add-on IDs travel to the server — the
  * database re-prices everything, so the sheet can never lie about money.
  */

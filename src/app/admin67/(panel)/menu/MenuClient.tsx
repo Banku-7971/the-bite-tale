@@ -353,8 +353,8 @@ export default function MenuClient({
               />
             </label>
             <label className="text-xs font-bold uppercase tracking-wider text-sand/60 sm:col-span-2">
-              Add-ons — customers are asked before you add it (Zomato-style
-              choice sheet). One per line:{" "}
+              Add-ons — guests tick these as options when they add the dish.
+              One per line:{" "}
               <span className="font-mono text-[11px] normal-case text-sand/50">Name | price</span>
               <textarea
                 value={f.addons}

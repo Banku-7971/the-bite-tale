@@ -9,6 +9,8 @@ import {
   ReceiptText,
   Save,
   Settings2,
+  Timer,
+  TrendingUp,
   UtensilsCrossed,
 } from "lucide-react";
 import { requireAdminPage } from "@/lib/admin";
@@ -28,6 +30,8 @@ export const metadata = {
 const TABS = [
   { href: "/admin67", label: "Dashboard", icon: BarChart3 },
   { href: "/admin67/orders", label: "Orders", icon: ReceiptText },
+  { href: "/admin67/kot", label: "Kitchen", icon: Timer },
+  { href: "/admin67/sales", label: "Sales", icon: TrendingUp },
   { href: "/admin67/menu", label: "Menu", icon: UtensilsCrossed },
   { href: "/admin67/modifiers", label: "Modifiers", icon: Menu },
   { href: "/admin67/combos", label: "Combos", icon: Save },

@@ -93,6 +93,12 @@ export default async function BillPage({
             <span className="uppercase">{order.status.replaceAll("_", " ")}</span>
             <span>{when}</span>
           </div>
+          <div className="flex items-center justify-between border-b border-dashed border-[#2b2118]/20 px-6 py-3 text-xs font-bold">
+            <span className={`rounded-full px-2.5 py-0.5 border ${order.payment_status === "paid" ? "border-lime-700/40 bg-lime-500/10 text-lime-700" : order.payment_status === "unpaid" ? "border-chili/40 bg-chili/10 text-chili" : "border-cream/20 text-sand/60"}`}>
+              Payment: {order.payment_status.toUpperCase()}
+            </span>
+            <span>{order.payment_method.toUpperCase()}</span>
+          </div>
           {distKm !== null && (
             <p className="border-b border-dashed border-[#2b2118]/20 px-6 py-2 text-center text-xs font-bold text-[#77644f]">
               Delivering ~{distKm} km from the kitchen
@@ -136,6 +142,10 @@ export default async function BillPage({
             <p className="pt-1 text-xs text-[#77644f]">
               Paid via {order.payment_method === "upi" ? "UPI" : "Cash on Delivery"}
               {order.payment_method === "cod" ? " — please keep change ready" : ""}
+              ·{" "}
+              <span className={`font-bold ${order.payment_status === "paid" ? "text-lime-700" : order.payment_status === "unpaid" ? "text-chili" : "text-sand/60"}`}>
+                {order.payment_status.toUpperCase()}
+              </span>
             </p>
           </div>
 

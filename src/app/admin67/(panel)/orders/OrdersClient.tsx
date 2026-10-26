@@ -10,7 +10,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { formatINR } from "@/lib/dishes";
-import { updateOrderStatus } from "./actions";
+import { updateOrderPaymentStatus, updateOrderStatus } from "./actions";
 
 export type AdminOrder = {
   id: string;
@@ -20,6 +20,7 @@ export type AdminOrder = {
   total_inr: number;
   delivery_fee: number;
   payment_method: string;
+  payment_status: string;
   status: string;
   created_at: string;
   distance_km: number | null;
@@ -36,10 +37,17 @@ const PILL: Record<string, string> = {
   cancelled: "bg-cream/10 text-sand/60",
 };
 
+const PAY_PILL: Record<string, string> = {
+  pending: "bg-cream/10 text-sand/60",
+  paid: "bg-lime-500/15 text-lime-700",
+  unpaid: "bg-chili/15 text-chili",
+};
+
 export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
   const [filter, setFilter] = useState("all");
   const [open, setOpen] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [pendingPayId, setPendingPayId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ id: string; text: string } | null>(null);
   const [, startTransition] = useTransition();
 
@@ -56,6 +64,18 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
       setPendingId(null);
       if (!res.ok) {
         setNotice({ id, text: res.error ?? "Could not update that order." });
+      }
+    });
+  }
+
+  function setPaymentStatus(id: string, paymentStatus: string) {
+    setPendingPayId(id);
+    setNotice(null);
+    startTransition(async () => {
+      const res = await updateOrderPaymentStatus(id, paymentStatus);
+      setPendingPayId(null);
+      if (!res.ok) {
+        setNotice({ id, text: res.error ?? "Could not update payment." });
       }
     });
   }
@@ -115,8 +135,12 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                     month: "short",
                     hour: "numeric",
                     minute: "2-digit",
-                  })}{" "}
+                  })}
                   · {o.payment_method.toUpperCase()}
+                  ·{" "}
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${PAY_PILL[o.payment_status] ?? PAY_PILL.pending}`}>
+                    {o.payment_status}
+                  </span>
                   {delivery > 0 ? ` · +${formatINR(delivery)} delivery` : " · FREE delivery"}
                   {o.distance_km !== null && ` · ~${o.distance_km} km`}
                 </p>
@@ -158,6 +182,22 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                         </option>
                       ))}
                   </select>
+                  <div className="flex items-center gap-1">
+                    {["pending", "paid", "unpaid"].map((ps) => (
+                      <button
+                        key={ps}
+                        onClick={() => setPaymentStatus(o.id, ps)}
+                        disabled={pendingPayId === o.id}
+                        className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                          o.payment_status === ps
+                            ? "border-gold bg-gold/10 text-gold"
+                            : "border-cream/20 text-sand/70"
+                        } ${pendingPayId === o.id ? "opacity-50" : ""}`}
+                      >
+                        {ps.charAt(0).toUpperCase() + ps.slice(1)}
+                      </button>
+                    ))}
+                  </div>
                   <Link
                     href={`/admin67/orders/${o.id}/bill`}
                     className="flex items-center gap-1 rounded-full border border-cream/20 px-3.5 py-1.5 text-xs font-bold text-sand/70 transition hover:border-gold/60 hover:text-gold"
@@ -165,6 +205,9 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                     <ReceiptText className="h-3.5 w-3.5" /> Bill
                   </Link>
                   {pendingId === o.id && <Loader2 className="h-4 w-4 animate-spin text-gold" />}
+                  {pendingPayId === o.id && (
+                    <Loader2 className="h-4 w-4 animate-spin text-gold" />
+                  )}
                 </div>
 
                 {open === o.id && (

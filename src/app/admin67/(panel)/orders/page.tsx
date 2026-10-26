@@ -10,7 +10,7 @@ export default async function AdminOrdersPage() {
   const [{ data: orders }, { data: items }] = await Promise.all([
     supabase
       .from("orders")
-      .select("*")
+      .select("*, payment_status")
       .order("created_at", { ascending: false })
       .limit(200),
     supabase.from("order_items").select("*").limit(1500),
@@ -35,6 +35,7 @@ export default async function AdminOrdersPage() {
     total_inr: o.total_inr,
     delivery_fee: typeof o.delivery_fee === "number" ? o.delivery_fee : 0,
     payment_method: o.payment_method,
+    payment_status: o.payment_status ?? "pending",
     status: o.status,
     created_at: o.created_at,
     distance_km: typeof o.distance_km === "number" ? o.distance_km : null,

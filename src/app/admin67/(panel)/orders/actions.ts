@@ -74,6 +74,47 @@ export async function updateOrderStatus(
   return { ok: true };
 }
 
+export type PaymentStatus = "pending" | "paid" | "unpaid";
+
+const PAYMENT_STATUSES: PaymentStatus[] = ["pending", "paid", "unpaid"];
+
+function isPaymentStatus(v: string): v is PaymentStatus {
+  return PAYMENT_STATUSES.includes(v as PaymentStatus);
+}
+
+/** Mark an order as paid / unpaid / pending (cash collected, UPI verified…). */
+export async function updateOrderPaymentStatus(
+  orderId: string,
+  paymentStatus: string
+): Promise<{ ok: boolean; error?: string }> {
+  if (!(await getAdminUser())) return { ok: false, error: "Not allowed." };
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderId)
+  )
+    return { ok: false, error: "Bad order id." };
+  if (!isPaymentStatus(paymentStatus))
+    return { ok: false, error: "Bad payment status." };
+
+  const supabase = await createClient();
+
+  const { data: current } = await supabase
+    .from("orders")
+    .select("payment_status")
+    .eq("id", orderId)
+    .maybeSingle();
+  if (!current) return { ok: false, error: "Order not found." };
+
+  const { error } = await supabase
+    .from("orders")
+    .update({ payment_status: paymentStatus as any })
+    .eq("id", orderId);
+
+  if (error) return { ok: false, error: "Update failed. Try again." };
+  revalidatePath("/admin67/orders");
+  revalidatePath("/admin67");
+  return { ok: true };
+}
+
 export type ManualOrderInput = {
   name: string;
   phone: string;

@@ -168,6 +168,8 @@ export async function saveDish(formData: FormData): Promise<DishResult> {
   const addOnField = String(formData.get("addons") ?? "");
   const addOns = parseAddOns(addOnField);
   if (!addOns.ok) return { ok: false, error: addOns.error };
+  const modifierGroupIdsRaw = String(formData.get("modifier_group_ids") ?? "").trim();
+  const modifierGroupIds = modifierGroupIdsRaw ? modifierGroupIdsRaw.split(",").filter(Boolean) : [];
   const photo = formData.get("photo");
 
   if (name.length < 2) return { ok: false, error: "Dish name too short." };
@@ -176,6 +178,8 @@ export async function saveDish(formData: FormData): Promise<DishResult> {
   if (!category_id) return { ok: false, error: "Pick a category." };
 
   const supabase = await createClient();
+
+  let dishIdForMods: string | null = null;
 
   // Category must really exist.
   const { data: cat } = await supabase
@@ -219,6 +223,9 @@ export async function saveDish(formData: FormData): Promise<DishResult> {
         const old = pathFromPublicUrl(cur.image_url);
         if (old) await supabase.storage.from(BUCKET).remove([old]).catch(() => {});
       }
+
+      // Dish id is known for updates.
+      dishIdForMods = id;
     } else {
       // INSERT — unique slug.
       const base = slugify(name) || "dish";
@@ -232,21 +239,46 @@ export async function saveDish(formData: FormData): Promise<DishResult> {
         if (!data) break;
         slug = `${base}-${Math.floor(1000 + Math.random() * 9000)}`;
       }
-      const { error } = await supabase.from("menu_items").insert({
-        category_id,
-        name,
-        slug,
-        description,
-        price_inr: price,
-        image_url: image_url ?? null,
-        is_veg,
-        is_bestseller,
-        is_available,
-        tags,
-        add_ons: addOns.addons,
-      });
-      if (error) return { ok: false, error: "Save failed. Try again." };
+      const { data: inserted, error } = await supabase
+        .from("menu_items")
+        .insert({
+          category_id,
+          name,
+          slug,
+          description,
+          price_inr: price,
+          image_url: image_url ?? null,
+          is_veg,
+          is_bestseller,
+          is_available,
+          tags,
+          add_ons: addOns.addons,
+        })
+        .select("id")
+        .maybeSingle();
+      if (error || !inserted) return { ok: false, error: "Save failed. Try again." };
+
+      dishIdForMods = inserted.id;
     }
+
+    // Link modifier groups to this dish (replace all).
+    if (dishIdForMods) {
+      await supabase
+        .from("menu_item_modifier_groups")
+        .delete()
+        .eq("menu_item_id", dishIdForMods);
+      if (modifierGroupIds.length > 0) {
+        const rows = modifierGroupIds.map((gid) => ({
+          menu_item_id: dishIdForMods,
+          modifier_group_id: gid,
+        }));
+        const { error: modError } = await supabase
+          .from("menu_item_modifier_groups")
+          .insert(rows);
+        if (modError) return { ok: false, error: "Modifier link failed." };
+      }
+    }
+
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Save failed." };
   }

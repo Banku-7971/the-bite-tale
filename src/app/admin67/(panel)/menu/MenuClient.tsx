@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useMemo, useRef, useState, useTransition } from "react";
 import {
+  Check,
   Eye,
   EyeOff,
   Loader2,
@@ -15,9 +16,11 @@ import {
 import { formatINR, type Category, type MenuItem } from "@/lib/dishes";
 import { deleteDish, saveDish } from "./menu-actions";
 import { setAllDishesAvailable, setDishAvailable } from "../status-actions";
+import { getDishModifierGroupIds } from "../modifiers/actions";
 
 type Msg = { ok: boolean; text: string } | null;
 type Filter = "all" | "live" | "hidden";
+type ModifierGroup = { id: string; name: string };
 
 const empty = {
   name: "",
@@ -26,6 +29,7 @@ const empty = {
   category_id: "",
   tags: "",
   addons: "",
+  modifier_group_ids: "",
   is_veg: false,
   is_bestseller: false,
   is_available: true,
@@ -34,9 +38,11 @@ const empty = {
 export default function MenuClient({
   items,
   cats,
+  modifierGroups,
 }: {
   items: MenuItem[];
   cats: Category[];
+  modifierGroups: ModifierGroup[];
 }) {
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -48,6 +54,7 @@ export default function MenuClient({
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const fileRef = useRef<HTMLInputElement>(null);
+  const [selectedModifierIds, setSelectedModifierIds] = useState<string[]>([]);
 
   const liveCount = items.filter((i) => i.is_available).length;
   const hiddenCount = items.length - liveCount;
@@ -64,14 +71,15 @@ export default function MenuClient({
 
   function openAdd() {
     setEditingId(null);
-    setF(empty);
+    setF({ ...empty });
+    setSelectedModifierIds([]);
     setPhotoFile(null);
     setPhotoPreview(null);
     setMsg(null);
     setFormOpen(true);
   }
 
-  function openEdit(item: MenuItem) {
+  async function openEdit(item: MenuItem) {
     setEditingId(item.id);
     setF({
       name: item.name,
@@ -82,10 +90,17 @@ export default function MenuClient({
       addons: (item.add_ons ?? [])
         .map((a) => `${a.name} | ${a.price}`)
         .join("\n"),
+      modifier_group_ids: "",
       is_veg: item.is_veg,
       is_bestseller: item.is_bestseller,
       is_available: item.is_available,
     });
+    try {
+      const ids = await getDishModifierGroupIds(item.id);
+      setSelectedModifierIds(ids);
+    } catch {
+      setSelectedModifierIds([]);
+    }
     setPhotoFile(null);
     setPhotoPreview(item.image_url);
     setMsg(null);
@@ -109,6 +124,7 @@ export default function MenuClient({
     fd.set("category_id", f.category_id);
     fd.set("tags", f.tags);
     fd.set("addons", f.addons);
+    fd.set("modifier_group_ids", selectedModifierIds.join(","));
     if (f.is_veg) fd.set("is_veg", "on");
     if (f.is_bestseller) fd.set("is_bestseller", "on");
     if (!f.is_available) fd.set("is_available", "off");
@@ -369,6 +385,34 @@ export default function MenuClient({
                 the dish price at checkout.
               </span>
             </label>
+            <label className="text-xs font-bold uppercase tracking-wider text-sand/60 sm:col-span-2">
+              Modifier groups — customers pick from these when ordering.
+            </label>
+            <div className="mt-1.5 flex flex-wrap gap-2 sm:col-span-2">
+              {modifierGroups.map((g) => {
+                const selected = selectedModifierIds.includes(g.id);
+                return (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() =>
+                      setSelectedModifierIds((prev) =>
+                        prev.includes(g.id)
+                          ? prev.filter((id) => id !== g.id)
+                          : [...prev, g.id]
+                      )
+                    }
+                    aria-pressed={selected}
+                    className={`rounded-full border px-4 py-2 text-xs font-bold transition ${selected
+                      ? "border-gold bg-gold/15 text-gold"
+                      : "border-cream/15 text-sand/60"}`}
+                  >
+                    {selected ? "✓ " : ""}
+                    {g.name}
+                  </button>
+                );
+              })}
+            </div>
             <div className="flex flex-wrap gap-2 sm:col-span-2">
               {(
                 [

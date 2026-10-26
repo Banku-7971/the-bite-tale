@@ -5,7 +5,9 @@ import {
   BarChart3,
   ExternalLink,
   LogOut,
+  Menu,
   ReceiptText,
+  Save,
   Settings2,
   UtensilsCrossed,
 } from "lucide-react";
@@ -27,6 +29,8 @@ const TABS = [
   { href: "/admin67", label: "Dashboard", icon: BarChart3 },
   { href: "/admin67/orders", label: "Orders", icon: ReceiptText },
   { href: "/admin67/menu", label: "Menu", icon: UtensilsCrossed },
+  { href: "/admin67/modifiers", label: "Modifiers", icon: Menu },
+  { href: "/admin67/combos", label: "Combos", icon: Save },
   { href: "/admin67/settings", label: "Settings", icon: Settings2 },
 ];
 

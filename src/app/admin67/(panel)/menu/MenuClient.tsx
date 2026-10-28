@@ -205,6 +205,10 @@ export default function MenuClient({
 
   const inputCls =
     "w-full rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/35 focus:border-gold/70";
+  // Same look, but without w-full — inside a flex row the width must come
+  // from flex-1 / fixed sizes or the browser collapses the name box.
+  const addOnInputCls =
+    "rounded-xl border border-cream/15 bg-night px-3 py-2.5 text-sm outline-none transition placeholder:text-sand/35 focus:border-gold/70";
 
   return (
     <div>
@@ -394,7 +398,7 @@ export default function MenuClient({
                         )
                       }
                       placeholder="e.g. Extra Chicken"
-                      className={`${inputCls} flex-1 font-normal normal-case tracking-normal`}
+                      className={`${addOnInputCls} min-w-0 flex-1 font-normal normal-case tracking-normal`}
                     />
                     <input
                       value={row.price}
@@ -410,7 +414,7 @@ export default function MenuClient({
                         )
                       }
                       placeholder="₹20"
-                      className={`${inputCls} w-24 font-normal normal-case tracking-normal`}
+                      className={`${addOnInputCls} w-24 shrink-0 text-center font-normal normal-case tracking-normal`}
                     />
                     <button
                       type="button"

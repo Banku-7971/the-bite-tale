@@ -323,7 +323,7 @@ export function WhyUs() {
     {
       icon: Bike,
       title: "Built for delivery",
-      body: "Sealed hot-box packs, usually at your door in about 35 minutes across central Kolkata.",
+      body: "Sealed hot-box packs delivered fresh across central Kolkata — free within 2 km.",
     },
     {
       icon: Wallet,

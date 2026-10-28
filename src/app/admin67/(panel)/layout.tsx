@@ -9,6 +9,7 @@ import {
   ReceiptText,
   Save,
   Settings2,
+  ShoppingBag,
   Timer,
   TrendingUp,
   UtensilsCrossed,
@@ -79,7 +80,14 @@ export default async function AdminLayout({
           </span>
         </Link>
 
-        <nav className="mt-8 flex flex-1 flex-col gap-1">
+        <Link
+          href="/bills67"
+          className="mt-6 flex items-center gap-3 rounded-xl bg-gold px-3 py-2.5 text-sm font-black text-[#221809] shadow-lg shadow-gold/20 transition hover:brightness-110"
+        >
+          <ShoppingBag className="h-4 w-4" /> POS Billing
+        </Link>
+
+        <nav className="mt-4 flex flex-1 flex-col gap-1">
           {TABS.map((t) => (
             <Link
               key={t.href}
@@ -133,6 +141,12 @@ export default async function AdminLayout({
         </header>
 
         <nav className="nice-scroll flex gap-1 overflow-x-auto border-b border-cream/10 px-3 py-2 lg:hidden">
+          <Link
+            href="/bills67"
+            className="flex shrink-0 items-center gap-1.5 rounded-full bg-gold px-3.5 py-1.5 text-xs font-black text-[#221809]"
+          >
+            <ShoppingBag className="h-3.5 w-3.5" /> POS Billing
+          </Link>
           {TABS.map((t) => (
             <Link
               key={t.href}

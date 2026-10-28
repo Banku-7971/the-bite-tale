@@ -28,12 +28,13 @@ const empty = {
   description: "",
   category_id: "",
   tags: "",
-  addons: "",
   modifier_group_ids: "",
   is_veg: false,
   is_bestseller: false,
   is_available: true,
 };
+
+type AddOnRow = { name: string; price: string };
 
 export default function MenuClient({
   items,
@@ -55,6 +56,7 @@ export default function MenuClient({
   const [filter, setFilter] = useState<Filter>("all");
   const fileRef = useRef<HTMLInputElement>(null);
   const [selectedModifierIds, setSelectedModifierIds] = useState<string[]>([]);
+  const [addOnRows, setAddOnRows] = useState<AddOnRow[]>([]);
 
   const liveCount = items.filter((i) => i.is_available).length;
   const hiddenCount = items.length - liveCount;
@@ -72,6 +74,7 @@ export default function MenuClient({
   function openAdd() {
     setEditingId(null);
     setF({ ...empty });
+    setAddOnRows([]);
     setSelectedModifierIds([]);
     setPhotoFile(null);
     setPhotoPreview(null);
@@ -87,14 +90,14 @@ export default function MenuClient({
       description: item.description,
       category_id: item.category_id ?? "",
       tags: (item.tags ?? []).join(", "),
-      addons: (item.add_ons ?? [])
-        .map((a) => `${a.name} | ${a.price}`)
-        .join("\n"),
       modifier_group_ids: "",
       is_veg: item.is_veg,
       is_bestseller: item.is_bestseller,
       is_available: item.is_available,
     });
+    setAddOnRows(
+      (item.add_ons ?? []).map((a) => ({ name: a.name, price: String(a.price) }))
+    );
     try {
       const ids = await getDishModifierGroupIds(item.id);
       setSelectedModifierIds(ids);
@@ -123,7 +126,13 @@ export default function MenuClient({
     fd.set("description", f.description);
     fd.set("category_id", f.category_id);
     fd.set("tags", f.tags);
-    fd.set("addons", f.addons);
+    fd.set(
+      "addons",
+      addOnRows
+        .map((r) => `${r.name.trim()} | ${r.price.trim()}`)
+        .filter((line) => !line.startsWith(" | "))
+        .join("\n")
+    );
     fd.set("modifier_group_ids", selectedModifierIds.join(","));
     if (f.is_veg) fd.set("is_veg", "on");
     if (f.is_bestseller) fd.set("is_bestseller", "on");
@@ -143,6 +152,7 @@ export default function MenuClient({
       setFormOpen(false);
       setEditingId(null);
       setF(empty);
+      setAddOnRows([]);
       setPhotoFile(null);
       setPhotoPreview(null);
     });
@@ -368,23 +378,71 @@ export default function MenuClient({
                 className={`${inputCls} mt-1.5`}
               />
             </label>
-            <label className="text-xs font-bold uppercase tracking-wider text-sand/60 sm:col-span-2">
-              Add-ons — guests tick these as options when they add the dish.
-              One per line:{" "}
-              <span className="font-mono text-[11px] normal-case text-sand/50">Name | price</span>
-              <textarea
-                value={f.addons}
-                maxLength={300}
-                rows={3}
-                onChange={(e) => setF({ ...f, addons: e.target.value })}
-                placeholder={"Extra Egg | 10\nExtra Chicken | 20"}
-                className={`${inputCls} mt-1.5 resize-y font-mono text-xs`}
-              />
-              <span className="mt-1 block text-[11px] font-medium normal-case text-sand/45">
-                Leave empty for no add-ons. Prices are charged extra on top of
-                the dish price at checkout.
+            <div className="text-xs font-bold uppercase tracking-wider text-sand/60 sm:col-span-2">
+              Add-ons — guests tick these as extras when they add the dish
+              <span className="mt-1.5 block space-y-2">
+                {addOnRows.map((row, i) => (
+                  <span key={i} className="flex items-center gap-2">
+                    <input
+                      value={row.name}
+                      maxLength={40}
+                      onChange={(e) =>
+                        setAddOnRows((rows) =>
+                          rows.map((r, j) =>
+                            j === i ? { ...r, name: e.target.value } : r
+                          )
+                        )
+                      }
+                      placeholder="e.g. Extra Chicken"
+                      className={`${inputCls} flex-1 font-normal normal-case tracking-normal`}
+                    />
+                    <input
+                      value={row.price}
+                      inputMode="numeric"
+                      maxLength={4}
+                      onChange={(e) =>
+                        setAddOnRows((rows) =>
+                          rows.map((r, j) =>
+                            j === i
+                              ? { ...r, price: e.target.value.replace(/\D/g, "") }
+                              : r
+                          )
+                        )
+                      }
+                      placeholder="₹20"
+                      className={`${inputCls} w-24 font-normal normal-case tracking-normal`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setAddOnRows((rows) => rows.filter((_, j) => j !== i))
+                      }
+                      className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-sand/50 transition hover:bg-chili/20 hover:text-chili"
+                      aria-label={`Remove add-on ${row.name || i + 1}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </span>
+                ))}
               </span>
-            </label>
+              <button
+                type="button"
+                onClick={() =>
+                  setAddOnRows((rows) =>
+                    rows.length >= 6 ? rows : [...rows, { name: "", price: "" }]
+                  )
+                }
+                disabled={addOnRows.length >= 6}
+                className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-gold/50 px-4 py-2 text-[11px] font-bold normal-case tracking-normal text-gold transition hover:bg-gold/10 disabled:opacity-40"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                {addOnRows.length >= 6 ? "Max 6 add-ons" : "Add extra"}
+              </button>
+              <span className="mt-1.5 block text-[11px] font-medium normal-case text-sand/45">
+                Up to 6 extras per dish, ₹0–₹500 each. They&apos;re charged on
+                top of the dish price at checkout — leave empty for none.
+              </span>
+            </div>
             <label className="text-xs font-bold uppercase tracking-wider text-sand/60 sm:col-span-2">
               Modifier groups — customers pick from these when ordering.
             </label>

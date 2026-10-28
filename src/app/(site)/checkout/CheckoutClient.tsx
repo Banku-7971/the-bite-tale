@@ -196,7 +196,7 @@ export default function CheckoutClient({
       }
       clear();
       router.push(
-        `/order/success?id=${res.orderId}&total=${res.grandTotal}&subtotal=${res.total}&delivery=${res.deliveryFee}&dist=${res.distanceKm ?? ""}`
+        `/order/success?id=${res.orderId}&total=${res.grandTotal}&subtotal=${res.total}&delivery=${res.deliveryFee}&dist=${res.distanceKm ?? ""}&phone=${encodeURIComponent(form.phone.replace(/[\s-]/g, ""))}`
       );
     });
   }

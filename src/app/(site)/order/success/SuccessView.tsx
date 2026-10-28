@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Phone, Timer } from "lucide-react";
+import { ArrowRight, CheckCircle2, Phone, Radio } from "lucide-react";
 import { formatINR } from "@/lib/dishes";
 
 export default function SuccessView({
@@ -9,6 +9,7 @@ export default function SuccessView({
   delivery,
   hasDelivery,
   dist,
+  phone,
 }: {
   id: string;
   total: number;
@@ -16,6 +17,7 @@ export default function SuccessView({
   delivery: number;
   hasDelivery: boolean;
   dist: string | null;
+  phone: string;
 }) {
   const showTotal = total > 0;
 
@@ -73,7 +75,8 @@ export default function SuccessView({
       )}
 
       <p className="mx-auto mt-4 flex w-fit items-center gap-2 rounded-full bg-gold/10 px-5 py-2.5 text-sm font-semibold text-gold">
-        <Timer className="h-4 w-4" /> Usually about 35 minutes
+        <Radio className="h-4 w-4" /> Watch it cook live — placed → preparing →
+        on its way
       </p>
 
       <p className="mt-4 flex items-center justify-center gap-2 text-sm text-sand/60">
@@ -81,18 +84,27 @@ export default function SuccessView({
         will update it before it leaves the kitchen.
       </p>
 
-      <div className="mt-8 flex justify-center gap-3">
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        {phone ? (
+          <Link
+            href={`/orders?phone=${phone}`}
+            className="flex items-center gap-2 rounded-full bg-gold px-7 py-3 font-bold text-[#221809] transition hover:brightness-110"
+          >
+            Track your order <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
+          </Link>
+        ) : (
+          <Link
+            href="/orders"
+            className="rounded-full border border-cream/20 px-7 py-3 font-semibold transition hover:border-gold/60 hover:text-gold"
+          >
+            Track your order
+          </Link>
+        )}
         <Link
           href="/shop"
-          className="flex items-center gap-2 rounded-full bg-gold px-7 py-3 font-bold text-[#221809] transition hover:brightness-110"
+          className="flex items-center gap-2 rounded-full border border-cream/20 px-7 py-3 font-semibold transition hover:border-gold/60 hover:text-gold"
         >
-          Order more <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
-        </Link>
-        <Link
-          href="/orders"
-          className="rounded-full border border-cream/20 px-7 py-3 font-semibold transition hover:border-gold/60 hover:text-gold"
-        >
-          My orders
+          Order more
         </Link>
       </div>
     </div>

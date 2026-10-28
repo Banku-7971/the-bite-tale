@@ -1,25 +1,37 @@
-import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/site";
-import { getMenuItems } from "@/lib/menu";
+// src/app/sitemap.ts
+import { MetadataRoute } from 'next';
+import { supabaseServer } from '@/lib/supabase/server'; // adjust to your server helper
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const menu = await getMenuItems().catch(() => []);
-  const dishes = menu
-    .filter((m) => m.is_available)
-    .map((m) => ({
-      url: `${SITE_URL}/dish/${m.slug}`,
-      lastModified: new Date(),
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    }));
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://thebitetale.com';
 
-  return [
-    { url: SITE_URL, lastModified: new Date(), changeFrequency: "daily", priority: 1 },
-    { url: `${SITE_URL}/shop`, lastModified: new Date(), changeFrequency: "daily", priority: 0.9 },
-    { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.5 },
-    { url: `${SITE_URL}/terms`, changeFrequency: "yearly", priority: 0.2 },
-    { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.2 },
-    { url: `${SITE_URL}/refunds`, changeFrequency: "yearly", priority: 0.2 },
-    ...dishes,
+  // Static routes
+  const staticRoutes: MetadataRoute.Sitemap = [
+    { url: `${baseUrl}`, lastModified: new Date(), changeFrequency: 'daily', priority: 1.0 },
+    { url: `${baseUrl}/shop`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
+    { url: `${baseUrl}/about`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${baseUrl}/privacy`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/refunds`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/terms`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },
   ];
+
+  // Fetch dynamic dish slugs
+  let dishRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const supabase = await supabaseServer();
+    const { data: dishes } = await supabase.from('dishes').select('slug, updated_at');
+    
+    if (dishes) {
+      dishRoutes = dishes.map((dish) => ({
+        url: `${baseUrl}/dish/${dish.slug}`,
+        lastModified: dish.updated_at ? new Date(dish.updated_at) : new Date(),
+        changeFrequency: 'weekly',
+        priority: 0.8,
+      }));
+    }
+  } catch (err) {
+    console.error('Error generating dynamic sitemap:', err);
+  }
+
+  return [...staticRoutes, ...dishRoutes];
 }

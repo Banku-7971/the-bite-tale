@@ -42,18 +42,5 @@ export default async function KotPage() {
     items: itemsMap.get(o.id) ?? [],
   }));
 
-  return (
-    <div>
-      <h1 className="font-display text-3xl font-black text-gold">
-        Kitchen tickets
-      </h1>
-      <p className="mt-1 text-sm text-sand/60">
-        Orders waiting to cook. Mark them “preparing” when you start, then
-        “out_for_delivery” when they leave.
-      </p>
-      <div className="mt-6">
-        <KotClient orders={list} />
-      </div>
-    </div>
-  );
+  return <KotClient orders={list} />;
 }

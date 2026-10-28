@@ -16,10 +16,14 @@ type DailySale = {
 
 export default async function DailySalesPage() {
   const supabase = await createClient();
-  const today = new Date()
-    .toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
-    .split(",")[0]
-    .trim();
+  // ISO "YYYY-MM-DD" in IST — matches daily_sales.sale_date exactly.
+  // (en-IN formatting is day-first, which cannot build a timestamp.)
+  const TODAY = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+  }).format(new Date());
+  const tomorrowDate = new Date(`${TODAY}T00:00:00Z`);
+  tomorrowDate.setUTCDate(tomorrowDate.getUTCDate() + 1);
+  const TOMORROW = tomorrowDate.toISOString().slice(0, 10);
 
   const [{ data: sales }, { data: orders }, { data: items }] =
     await Promise.all([
@@ -31,23 +35,34 @@ export default async function DailySalesPage() {
       supabase
         .from("orders")
         .select("*")
-        .gte("created_at", `${today}T00:00:00+05:30`)
-        .lt("created_at", `${today}T23:59:59+05:30`)
+        .gte("created_at", `${TODAY}T00:00:00+05:30`)
+        .lt("created_at", `${TOMORROW}T00:00:00+05:30`)
         .order("created_at", { ascending: false }),
       supabase.from("order_items").select("*").limit(3000),
     ]);
 
-  // Today's numbers
-  const todaySale = (sales ?? []).find((s) => s.sale_date === today);
-  const t = todaySale ?? {
-    order_count: 0,
-    gross_revenue: 0,
-    delivery_revenue: 0,
-    cash_revenue: 0,
-    upi_revenue: 0,
-    paid_count: 0,
-    pending_count: 0,
-  };
+  // Today's numbers. Aggregates (numeric/int8) arrive as strings from REST,
+  // so coerce before doing arithmetic or formatting.
+  const todaySale = (sales ?? []).find((s) => s.sale_date === TODAY);
+  const t = todaySale
+    ? {
+        order_count: Number(todaySale.order_count) || 0,
+        gross_revenue: Number(todaySale.gross_revenue) || 0,
+        delivery_revenue: Number(todaySale.delivery_revenue) || 0,
+        cash_revenue: Number(todaySale.cash_revenue) || 0,
+        upi_revenue: Number(todaySale.upi_revenue) || 0,
+        paid_count: Number(todaySale.paid_count) || 0,
+        pending_count: Number(todaySale.pending_count) || 0,
+      }
+    : {
+        order_count: 0,
+        gross_revenue: 0,
+        delivery_revenue: 0,
+        cash_revenue: 0,
+        upi_revenue: 0,
+        paid_count: 0,
+        pending_count: 0,
+      };
 
   // Top dishes today
   const dishQty = new Map<string, { name: string; qty: number; revenue: number }>();
@@ -55,8 +70,8 @@ export default async function DailySalesPage() {
     const order = (orders ?? []).find((o) => o.id === it.order_id);
     if (!order) continue;
     const d = new Date(order.created_at);
-    const dStr = d.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" });
-    if (dStr !== today) continue;
+    const dStr = d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    if (dStr !== TODAY) continue;
     const cur = dishQty.get(it.item_name) ?? { name: it.item_name, qty: 0, revenue: 0 };
     cur.qty += it.qty;
     cur.revenue += it.qty * it.unit_price_inr;
@@ -72,7 +87,7 @@ export default async function DailySalesPage() {
         <div>
           <h1 className="font-display text-3xl font-black">Daily sales</h1>
           <p className="mt-1 text-sm text-sand/60">
-            {today} · cash, UPI and order counts
+            {TODAY} · cash, UPI and order counts
           </p>
         </div>
       </div>
@@ -195,7 +210,7 @@ export default async function DailySalesPage() {
                 <div className="flex items-center gap-2 text-right">
                   <span className="font-black text-gold">{formatINR(o.total_inr + (o.delivery_fee ?? 0))}</span>
                   <span className={`text-[11px] font-bold capitalize ${o.payment_status === "paid" ? "text-lime-700" : "text-chili"}`}>
-                    {o.payment_status}
+                    {o.payment_status ?? "pending"}
                   </span>
                 </div>
               </div>
@@ -222,10 +237,10 @@ export default async function DailySalesPage() {
               {(sales ?? []).map((s) => (
                 <tr key={s.sale_date} className="text-sand/70">
                   <td className="py-2 font-mono">{s.sale_date}</td>
-                  <td className="py-2 text-right font-semibold">{s.order_count}</td>
-                  <td className="py-2 text-right">{formatINR(s.gross_revenue)}</td>
-                  <td className="py-2 text-right">{formatINR(s.cash_revenue)}</td>
-                  <td className="py-2 text-right">{formatINR(s.upi_revenue)}</td>
+                  <td className="py-2 text-right font-semibold">{Number(s.order_count) || 0}</td>
+                  <td className="py-2 text-right">{formatINR(Number(s.gross_revenue) || 0)}</td>
+                  <td className="py-2 text-right">{formatINR(Number(s.cash_revenue) || 0)}</td>
+                  <td className="py-2 text-right">{formatINR(Number(s.upi_revenue) || 0)}</td>
                 </tr>
               ))}
             </tbody>

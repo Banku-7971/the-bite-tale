@@ -139,7 +139,7 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                   · {o.payment_method.toUpperCase()}
                   ·{" "}
                   <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${PAY_PILL[o.payment_status] ?? PAY_PILL.pending}`}>
-                    {o.payment_status}
+                    {o.payment_status ?? "pending"}
                   </span>
                   {delivery > 0 ? ` · +${formatINR(delivery)} delivery` : " · FREE delivery"}
                   {o.distance_km !== null && ` · ~${o.distance_km} km`}

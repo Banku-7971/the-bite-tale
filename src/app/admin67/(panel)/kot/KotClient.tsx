@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ArrowLeft, Bell, Loader2, Phone, Timer } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { ArrowLeft, Bell, Phone, Timer } from "lucide-react";
 import { formatINR } from "@/lib/dishes";
 
 type KotOrder = {
@@ -33,16 +34,17 @@ export default function KotClient({
 }: {
   orders: KotOrder[];
 }) {
-  const [polling, setPolling] = useState(false);
+  const router = useRouter();
   const activeOrders = orders.filter(
     (o) => o.status === "placed" || o.status === "preparing"
   );
 
   useEffect(() => {
     // Auto-refresh every 20 seconds so new orders pop onto the kitchen screen.
-    const t = setInterval(() => setPolling((p) => !p), 20000);
+    // router.refresh() re-runs the server page and streams fresh tickets.
+    const t = setInterval(() => router.refresh(), 20000);
     return () => clearInterval(t);
-  }, []);
+  }, [router]);
 
   const minsAgo = (iso: string) => {
     const d = Date.now() - new Date(iso).getTime();
@@ -167,7 +169,7 @@ export default function KotClient({
                     <span className="ml-auto">
                       {o.payment_method.toUpperCase()} ·
                       <span className={`font-bold ${o.payment_status === "paid" ? "text-lime-700" : "text-chili"}`}>
-                        {o.payment_status.toUpperCase()}
+                        {(o.payment_status ?? "pending").toUpperCase()}
                       </span>
                     </span>
                   </div>

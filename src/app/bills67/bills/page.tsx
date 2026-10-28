@@ -79,6 +79,7 @@ export default async function BillsPage({
     order_type: o.order_type ?? "delivery",
     table_label: typeof o.table_label === "string" ? o.table_label : null,
     cancel_reason: typeof o.cancel_reason === "string" ? o.cancel_reason : null,
+    token_no: typeof o.token_no === "number" ? o.token_no : null,
     items: byOrder.get(o.id) ?? [],
   }));
 

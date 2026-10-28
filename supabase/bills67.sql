@@ -1,22 +1,24 @@
 -- ═══════════════════════════════════════════════════════════════════════════════
--- bills67.sql — FULL POS BILLING for The Bite Tale (/bills67)
+-- bills67.sql — FULL POS BILLING for The Bite Tale (/bills67)  ·  v2
 -- Run in Supabase → SQL Editor → New query → paste → Run.
--- Idempotent: safe to re-run.
--- SELF-SUFFICIENT: you do NOT need billing.sql first — this file includes
--- everything from it (payment_status, daily_sales) plus all POS additions.
+-- Idempotent: safe to re-run (v1 users: re-running adds phase-2 features).
+-- SELF-SUFFICIENT: you do NOT need billing.sql or any other file first.
 --
 -- WHAT IT ADDS (the Petpooja-style system):
---   1. order_type  → dine_in / delivery / pickup on every order
---   2. dine_tables → your dine-in tables (occupancy is derived live from bills)
---   3. discount_inr / charges_inr / table_label / cancel_reason on orders
---   4. day_closes  → day-close (Z-report): expected vs counted cash/UPI
---   5. pos_customers → customer CRM view (phone → orders, lifetime spend)
---   6. daily_sales v2 → adds discounts, charges, dine-in/pickup/delivery split
---   7. place_manual_order v3 → add-ons + order type + table + discount +
---      charges + settle-at-counter (paid/pending) in ONE atomic insert
+--   • order_type dine_in / delivery / pickup + dine-in tables
+--   • bill-level discount + packing/service charge + void reasons
+--   • ITEM COOKING NOTES ("less spicy") stored on each cart line
+--   • TOKEN NUMBERS (auto, per IST day) on POS bills
+--   • HOLD / PARK bills (save a draft, resume it later)
+--   • LOYALTY POINTS — auto-earn 1 pt per ₹100 when a bill is paid,
+--     redeem 1 pt = ₹1 at the POS (balance never goes negative)
+--   • day_closes (Z-report: expected vs counted cash/UPI)
+--   • pos_customers CRM view + daily_sales v2 (discounts, charges, type split)
+--   • place_manual_order v4 — add-ons + notes + order type + table + discount
+--     + charges + points redemption + settle-at-counter, one atomic insert
 -- ═══════════════════════════════════════════════════════════════════════════════
 
--- ── 1. New columns on orders ──────────────────────────────────────────────────
+-- ── 1. Columns on orders ──────────────────────────────────────────────────────
 alter table public.orders
   add column if not exists payment_status text
     not null default 'pending'
@@ -27,8 +29,6 @@ alter table public.orders
     not null default 'delivery'
     check (order_type in ('dine_in', 'delivery', 'pickup'));
 
--- Snapshot of the table name on the bill (e.g. "T4"). No FK on purpose:
--- deleting a table in the POS must never break old bills.
 alter table public.orders
   add column if not exists table_label text;
 
@@ -37,7 +37,6 @@ alter table public.orders
     not null default 0
     check (discount_inr between 0 and 10000);
 
--- Packing / service charge (staff-entered at the counter).
 alter table public.orders
   add column if not exists charges_inr int
     not null default 0
@@ -46,7 +45,20 @@ alter table public.orders
 alter table public.orders
   add column if not exists cancel_reason text;
 
--- Address is now REQUIRED only for delivery — dine-in/pickup skip it.
+-- Kitchen token number (per IST day), POS bills only.
+alter table public.orders
+  add column if not exists token_no int;
+
+-- Guard so loyalty points are credited exactly once per bill.
+alter table public.orders
+  add column if not exists points_credited boolean
+    not null default false;
+
+-- Cooking notes ride on each line (e.g. "less spicy", "no onion").
+alter table public.order_items
+  add column if not exists notes text;
+
+-- Address is REQUIRED only for delivery — dine-in/pickup skip it.
 do $$
 begin
   alter table public.orders drop constraint if exists orders_address_check;
@@ -69,8 +81,11 @@ create index if not exists idx_orders_payment_status
   on public.orders(payment_status);
 create index if not exists idx_orders_type_created
   on public.orders(order_type, created_at desc);
+-- Fast IST-day lookups (token counter, day close, reports).
+create index if not exists idx_orders_ist_day
+  on public.orders(((created_at at time zone 'Asia/Kolkata')::date));
 
--- ── 2. Dine-in tables (config only — "occupied" is derived from open bills) ──
+-- ── 2. Dine-in tables ─────────────────────────────────────────────────────────
 create table if not exists public.dine_tables (
   id uuid primary key default gen_random_uuid(),
   label text not null unique check (char_length(btrim(label)) between 1 and 20),
@@ -92,7 +107,94 @@ create policy "admin manage tables"
   using (public.is_admin())
   with check (public.is_admin());
 
--- ── 3. Day closes (Z-report) ──────────────────────────────────────────────────
+-- ── 3. Held (parked) bills — save a draft, resume it later ────────────────────
+create table if not exists public.parked_bills (
+  id uuid primary key default gen_random_uuid(),
+  order_type text not null check (order_type in ('dine_in', 'delivery', 'pickup')),
+  table_label text,
+  customer_name text not null default '',
+  customer_phone text not null default '',
+  address text not null default '',
+  lines jsonb not null default '[]'::jsonb,
+  note text,
+  created_at timestamptz not null default now()
+);
+
+alter table public.parked_bills enable row level security;
+
+drop policy if exists "admin read parked bills" on public.parked_bills;
+create policy "admin read parked bills"
+  on public.parked_bills for select to authenticated
+  using (public.is_admin());
+
+drop policy if exists "admin manage parked bills" on public.parked_bills;
+create policy "admin manage parked bills"
+  on public.parked_bills for all to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- ── 4. Loyalty wallet — 1 point per ₹100 earned when a bill is PAID ───────────
+create table if not exists public.customer_wallet (
+  phone text primary key check (phone ~ '^[6-9][0-9]{9}$'),
+  points int not null default 0 check (points between 0 and 100000),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.customer_wallet enable row level security;
+
+drop policy if exists "admin read wallet" on public.customer_wallet;
+create policy "admin read wallet"
+  on public.customer_wallet for select to authenticated
+  using (public.is_admin());
+
+drop policy if exists "admin manage wallet" on public.customer_wallet;
+create policy "admin manage wallet"
+  on public.customer_wallet for all to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- Auto-credit when a bill becomes PAID (exactly once, guarded by
+-- points_credited). Cancelled bills never earn. Redemption is handled
+-- inside place_manual_order().
+create or replace function public.credit_loyalty()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_pts int;
+begin
+  if new.payment_status <> 'paid' then
+    return new;
+  end if;
+  if new.points_credited or new.status = 'cancelled' then
+    return new;
+  end if;
+
+  v_pts := floor((new.total_inr + coalesce(new.charges_inr, 0)
+                   + coalesce(new.delivery_fee, 0)) / 100.0)::int;
+  if v_pts > 0 then
+    insert into public.customer_wallet (phone, points, updated_at)
+    values (new.customer_phone, v_pts, now())
+    on conflict (phone) do update
+      set points = customer_wallet.points + excluded.points,
+          updated_at = now();
+  end if;
+
+  -- Mark credited (this UPDATE does not re-fire the trigger: it does not
+  -- touch payment_status).
+  update public.orders set points_credited = true where id = new.id;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_credit_loyalty on public.orders;
+create trigger trg_credit_loyalty
+  after insert or update of payment_status on public.orders
+  for each row execute function public.credit_loyalty();
+
+-- ── 5. Day closes (Z-report) ──────────────────────────────────────────────────
 create table if not exists public.day_closes (
   sale_date date primary key,
   opening_float int not null default 0 check (opening_float between 0 and 100000),
@@ -119,8 +221,7 @@ create policy "admin manage day closes"
   using (public.is_admin())
   with check (public.is_admin());
 
--- ── 4. Customer CRM view ──────────────────────────────────────────────────────
--- security_invoker = orders RLS still applies (only admins can read it).
+-- ── 6. Customer CRM view ──────────────────────────────────────────────────────
 drop view if exists public.pos_customers;
 
 create view public.pos_customers
@@ -153,7 +254,7 @@ revoke all on public.pos_customers from public;
 grant select on public.pos_customers to authenticated;
 grant select on public.pos_customers to service_role;
 
--- ── 5. daily_sales v2 (discounts, charges, dine-in/pickup/delivery split) ────
+-- ── 7. daily_sales v2 ─────────────────────────────────────────────────────────
 drop view if exists public.daily_sales;
 
 create view public.daily_sales
@@ -185,9 +286,10 @@ revoke all on public.daily_sales from public;
 grant select on public.daily_sales to authenticated;
 grant select on public.daily_sales to service_role;
 
--- ── 6. place_manual_order v3 — the POS "Save & print bill" RPC ────────────────
--- Old 7-arg version replaced by this one (defaults keep older callers working).
+-- ── 8. place_manual_order v4 ──────────────────────────────────────────────────
+-- Old signatures replaced; defaults keep every older caller working.
 drop function if exists public.place_manual_order(text, text, text, text, int, numeric, jsonb);
+drop function if exists public.place_manual_order(text, text, text, text, int, numeric, jsonb, text, int, int, text, text);
 
 create or replace function public.place_manual_order(
   p_name text,
@@ -201,7 +303,8 @@ create or replace function public.place_manual_order(
   p_discount_inr int default 0,
   p_charges_inr int default 0,
   p_table_label text default null,
-  p_payment_status text default 'pending'
+  p_payment_status text default 'pending',
+  p_redeem_points int default 0
 )
 returns uuid
 language plpgsql
@@ -219,12 +322,15 @@ declare
   v_addons jsonb;
   v_addon jsonb;
   v_addon_names text;
+  v_note text;
   v_unit int;
   v_line jsonb;
   v_subtotal int := 0;
   v_count int := 0;
   v_lines jsonb := '[]'::jsonb;
   v_discount int;
+  v_redeem int;
+  v_wallet int;
   v_charges int;
   v_total int;
   v_fee int;
@@ -232,6 +338,7 @@ declare
   v_type text;
   v_table text;
   v_pay_status text;
+  v_token int;
 begin
   -- Admins only.
   if not public.is_admin() then
@@ -250,7 +357,6 @@ begin
     raise exception 'bad_phone' using errcode = '22023';
   end if;
 
-  -- Address required for delivery only (the table CHECK mirrors this).
   if v_type = 'delivery' then
     if p_address is null or char_length(btrim(p_address)) < 10 or char_length(p_address) > 500 then
       raise exception 'bad_address' using errcode = '22023';
@@ -261,7 +367,6 @@ begin
     raise exception 'bad_payment' using errcode = '22023';
   end if;
 
-  -- Only delivery carries a fee / distance.
   if v_type = 'delivery' then
     if p_delivery_fee is null or p_delivery_fee < 0 or p_delivery_fee > 500 then
       raise exception 'bad_fee' using errcode = '22023';
@@ -276,7 +381,6 @@ begin
     v_dist := null;
   end if;
 
-  -- Dine-in must sit at a table.
   if v_type = 'dine_in' then
     v_table := btrim(coalesce(p_table_label, ''));
     if v_table = '' or char_length(v_table) > 20 then
@@ -322,6 +426,8 @@ begin
       end;
     end loop;
 
+    v_note := left(btrim(coalesce(v_elem->>'note', '')), 120);
+
     v_lines := v_lines || jsonb_build_array(jsonb_build_object(
       'menu_item_id', v_menu_id,
       'qty', v_qty,
@@ -329,7 +435,8 @@ begin
         when v_addon_names is null then ''
         else ' (' || v_addon_names || ')'
       end,
-      'unit_price', v_unit
+      'unit_price', v_unit,
+      'note', case when v_note = '' then null else v_note end
     ));
 
     v_subtotal := v_subtotal + (v_unit * v_qty);
@@ -343,17 +450,35 @@ begin
     raise exception 'bad_total' using errcode = '22023';
   end if;
 
-  -- Staff discount + packing/service charges, clamped by the DB.
+  -- Bill-level discount + loyalty redemption + charges, all clamped here.
   v_discount := coalesce(p_discount_inr, 0);
-  if v_discount < 0 or v_discount > 10000 or v_discount >= v_subtotal then
+  if v_discount < 0 or v_discount > 10000 then
     raise exception 'bad_discount' using errcode = '22023';
   end if;
+
+  v_redeem := coalesce(p_redeem_points, 0);
+  if v_redeem < 0 or v_redeem > 10000 then
+    raise exception 'bad_points' using errcode = '22023';
+  end if;
+  if v_redeem > 0 then
+    select points into v_wallet
+      from public.customer_wallet where phone = p_phone;
+    if v_wallet is null or v_wallet < v_redeem then
+      raise exception 'bad_points' using errcode = '22023';
+    end if;
+  end if;
+
+  -- The bill can never fall to zero (discount + points together).
+  if v_discount + v_redeem >= v_subtotal then
+    raise exception 'bad_discount' using errcode = '22023';
+  end if;
+
   v_charges := coalesce(p_charges_inr, 0);
   if v_charges < 0 or v_charges > 500 then
     raise exception 'bad_charges' using errcode = '22023';
   end if;
 
-  v_total := v_subtotal - v_discount;
+  v_total := v_subtotal - v_discount - v_redeem;
   if v_total < 1 or v_total > 50000 then
     raise exception 'bad_total' using errcode = '22023';
   end if;
@@ -363,34 +488,48 @@ begin
     v_pay_status := 'pending';
   end if;
 
+  -- Kitchen token: count of today's (IST) bills + 1.
+  select count(*) + 1 into v_token
+    from public.orders
+   where (created_at at time zone 'Asia/Kolkata')::date
+       = (now() at time zone 'Asia/Kolkata')::date;
+
   insert into public.orders (
     customer_name, customer_phone, address, total_inr, payment_method,
     distance_km, delivery_fee, user_id, payment_status, order_type,
-    table_label, discount_inr, charges_inr
+    table_label, discount_inr, charges_inr, token_no
   ) values (
     btrim(p_name), p_phone,
     case when v_type = 'delivery' then btrim(p_address) else coalesce(btrim(p_address), '') end,
     v_total, p_payment, v_dist, v_fee, null,
-    v_pay_status, v_type, v_table, v_discount, v_charges
+    v_pay_status, v_type, v_table, v_discount, v_charges, v_token
   ) returning id into v_order_id;
 
   for v_line in select * from jsonb_array_elements(v_lines) loop
     insert into public.order_items
-      (order_id, menu_item_id, item_name, qty, unit_price_inr)
+      (order_id, menu_item_id, item_name, qty, unit_price_inr, notes)
     values
       (v_order_id,
        (v_line->>'menu_item_id')::uuid,
        v_line->>'name',
        (v_line->>'qty')::int,
-       (v_line->>'unit_price')::int);
+       (v_line->>'unit_price')::int,
+       v_line->>'note');
   end loop;
+
+  -- Spend the redeemed points only after everything above succeeded.
+  if v_redeem > 0 then
+    update public.customer_wallet
+      set points = points - v_redeem, updated_at = now()
+     where phone = p_phone;
+  end if;
 
   return v_order_id;
 end;
 $$;
 
-revoke all on function public.place_manual_order(text, text, text, text, int, numeric, jsonb, text, int, int, text, text) from public;
-revoke all on function public.place_manual_order(text, text, text, text, int, numeric, jsonb, text, int, int, text, text) from anon;
-grant execute on function public.place_manual_order(text, text, text, text, int, numeric, jsonb, text, int, int, text, text) to authenticated;
+revoke all on function public.place_manual_order(text, text, text, text, int, numeric, jsonb, text, int, int, text, text, int) from public;
+revoke all on function public.place_manual_order(text, text, text, text, int, numeric, jsonb, text, int, int, text, text, int) from anon;
+grant execute on function public.place_manual_order(text, text, text, text, int, numeric, jsonb, text, int, int, text, text, int) to authenticated;
 
--- ═══ DONE. Next: deploy is already live — just start using /bills67. ═════════
+-- ═══ DONE. POS features are live — just start using /bills67. ════════════════

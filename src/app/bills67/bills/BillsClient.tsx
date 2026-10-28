@@ -32,6 +32,7 @@ export type BillRow = {
   order_type: string;
   table_label: string | null;
   cancel_reason: string | null;
+  token_no: number | null;
   items: { name: string; qty: number }[];
 };
 
@@ -226,6 +227,11 @@ export default function BillsClient({
                     <span className="font-mono text-xs font-bold text-sand/50">
                       #{b.id.slice(0, 8).toUpperCase()}
                     </span>
+                    {b.token_no !== null && (
+                      <span className="rounded bg-gold/15 px-1.5 py-0.5 text-[10px] font-black text-gold">
+                        #{b.token_no}
+                      </span>
+                    )}
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${STATUS_PILL[b.status] ?? STATUS_PILL.placed}`}
                     >

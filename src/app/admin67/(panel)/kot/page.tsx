@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Kitchen Tickets — Admin" };
 
-type KotItem = { item_name: string; qty: number; unit_price_inr: number };
+type KotItem = { item_name: string; qty: number; unit_price_inr: number; notes: string | null };
 
 export default async function KotPage() {
   const supabase = await createClient();
@@ -23,6 +23,7 @@ export default async function KotPage() {
       item_name: it.item_name,
       qty: it.qty,
       unit_price_inr: it.unit_price_inr,
+      notes: typeof it.notes === "string" && it.notes.trim() !== "" ? it.notes : null,
     });
     itemsMap.set(it.order_id, arr);
   }
@@ -41,6 +42,7 @@ export default async function KotPage() {
     distance_km: typeof o.distance_km === "number" ? o.distance_km : null,
     order_type: o.order_type ?? "delivery",
     table_label: typeof o.table_label === "string" ? o.table_label : null,
+    token_no: typeof o.token_no === "number" && o.token_no > 0 ? o.token_no : null,
     items: itemsMap.get(o.id) ?? [],
   }));
 

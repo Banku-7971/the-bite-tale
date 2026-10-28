@@ -3,22 +3,34 @@
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Ban, Loader2, Printer } from "lucide-react";
-import { cancelBill } from "../../actions";
+import { ArrowLeft, Ban, Layers, Loader2, Printer, Shuffle } from "lucide-react";
+import { cancelBill, transferTable } from "../../actions";
 import { updateOrderPaymentStatus } from "@/app/admin67/(panel)/orders/actions";
 
 export default function BillTools({
   orderId,
   payStatus,
   cancelled,
+  orderType,
+  tableLabel,
+  freeTables,
+  tablesReady,
+  splitN,
 }: {
   orderId: string;
   payStatus: string;
   cancelled: boolean;
+  orderType: string;
+  tableLabel: string;
+  freeTables: { label: string; seats: number }[];
+  tablesReady: boolean;
+  splitN: number | null;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
+  const [splitCount, setSplitCount] = useState(splitN ? String(splitN) : "");
+  const [moveTo, setMoveTo] = useState("");
 
   // ?print=1 (POS "Save & print") opens the print dialog automatically.
   useEffect(() => {
@@ -52,6 +64,30 @@ export default function BillTools({
     });
   }
 
+  function moveTable() {
+    if (!moveTo) return;
+    if (!window.confirm(`Move this bill to table ${moveTo}?`)) return;
+    setBusy("move");
+    startTransition(async () => {
+      const res = await transferTable(orderId, moveTo);
+      setBusy(null);
+      if (!res.ok) window.alert(res.error ?? "Could not move the bill.");
+      else setMoveTo("");
+      router.refresh();
+    });
+  }
+
+  function splitBill() {
+    const n = Number(splitCount);
+    if (!Number.isInteger(n) || n < 2 || n > 10) {
+      window.alert("Split into 2–10 parts.");
+      return;
+    }
+    router.push(`/bills67/bills/${orderId}?split=${n}`);
+  }
+
+  const canMove = orderType === "dine_in" && !cancelled && payStatus !== "paid";
+
   return (
     <div className="no-print flex flex-wrap items-center justify-center gap-2">
       <Link
@@ -78,6 +114,56 @@ export default function BillTools({
         <option value="pending">Mark pending</option>
         <option value="unpaid">Mark unpaid</option>
       </select>
+
+      {/* split bill */}
+      <span className="flex items-center gap-1 rounded-full border border-cream/15 bg-white/5 px-2 py-1">
+        <Layers className="h-3.5 w-3.5 text-sand/50" />
+        <input
+          value={splitCount}
+          onChange={(e) => setSplitCount(e.target.value)}
+          inputMode="numeric"
+          placeholder="Split"
+          aria-label="Split into N parts"
+          className="w-12 bg-transparent px-1 text-xs font-bold text-cream placeholder:text-sand/40 outline-none"
+        />
+        <button
+          onClick={splitBill}
+          className="rounded-full px-2 py-1 text-[11px] font-black text-gold transition hover:bg-gold/10"
+        >
+          Go
+        </button>
+      </span>
+
+      {/* move table (dine-in only) */}
+      {canMove && tablesReady && freeTables.length > 0 && (
+        <span className="flex items-center gap-1 rounded-full border border-cream/15 bg-white/5 px-2 py-1">
+          <Shuffle className="h-3.5 w-3.5 text-sand/50" />
+          {tableLabel && (
+            <span className="text-[11px] font-bold text-gold">{tableLabel} →</span>
+          )}
+          <select
+            value={moveTo}
+            onChange={(e) => setMoveTo(e.target.value)}
+            aria-label="Move to table"
+            className="bg-transparent px-1 text-xs font-bold text-sand/80 outline-none"
+          >
+            <option value="">Move to…</option>
+            {freeTables.map((t) => (
+              <option key={t.label} value={t.label}>
+                {t.label} ({t.seats}s)
+              </option>
+            ))}
+          </select>
+          <button
+            onClick={moveTable}
+            disabled={!moveTo || pending}
+            className="rounded-full px-2 py-1 text-[11px] font-black text-gold transition hover:bg-gold/10 disabled:opacity-40"
+          >
+            Move
+          </button>
+        </span>
+      )}
+
       {!cancelled && (
         <button
           onClick={voidBill}

@@ -92,7 +92,14 @@ export default async function BillPage({
 
           {/* meta */}
           <div className="flex items-center justify-between border-b border-dashed border-[#2b2118]/20 px-6 py-3 text-xs font-bold">
-            <span>#{order.id.slice(0, 8).toUpperCase()}</span>
+            <span className="flex items-center gap-2">
+              #{order.id.slice(0, 8).toUpperCase()}
+              {typeof order.token_no === "number" && order.token_no > 0 && (
+                <span className="rounded bg-gold/20 px-1.5 py-0.5 text-[10px] font-black text-[#8a5a00]">
+                  Token #{order.token_no}
+                </span>
+              )}
+            </span>
             <span className="uppercase">{order.status.replaceAll("_", " ")}</span>
             <span>{when}</span>
           </div>
@@ -118,12 +125,19 @@ export default async function BillPage({
           {/* items */}
           <ul className="px-6 py-3">
             {lines.map((l) => (
-              <li key={l.id} className="flex items-baseline justify-between gap-3 py-1 text-sm">
-                <span>
-                  <span className="font-black">{l.qty}×</span> {l.item_name}
-                  <span className="text-[#77644f]"> @ {formatINR(l.unit_price_inr)}</span>
-                </span>
-                <span className="font-bold">{formatINR(l.qty * l.unit_price_inr)}</span>
+              <li key={l.id} className="py-1 text-sm">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span>
+                    <span className="font-black">{l.qty}×</span> {l.item_name}
+                    <span className="text-[#77644f]"> @ {formatINR(l.unit_price_inr)}</span>
+                  </span>
+                  <span className="font-bold">{formatINR(l.qty * l.unit_price_inr)}</span>
+                </div>
+                {typeof l.notes === "string" && l.notes.trim() !== "" && (
+                  <p className="pl-5 text-[11px] font-bold italic text-[#b45309]">
+                    ✎ {l.notes}
+                  </p>
+                )}
               </li>
             ))}
           </ul>

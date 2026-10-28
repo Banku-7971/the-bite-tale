@@ -13,12 +13,19 @@ function isUuid(s: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 }
 
+function toInt(v: string | undefined, min: number, max: number): number | null {
+  const n = Number(v);
+  return Number.isInteger(n) && n >= min && n <= max ? n : null;
+}
+
 export default async function PosBillPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ print?: string; split?: string; part?: string }>;
 }) {
-  const { id } = await params;
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
   if (!isUuid(id)) notFound();
 
   const supabase = await createClient();
@@ -28,11 +35,16 @@ export default async function PosBillPage({
   ]);
   if (!order) notFound();
 
-  const { data: items } = await supabase
-    .from("order_items")
-    .select("*")
-    .eq("order_id", id)
-    .order("created_at");
+  const [{ data: items }, tblRes, openRes] = await Promise.all([
+    supabase.from("order_items").select("*").eq("order_id", id).order("created_at"),
+    supabase.from("dine_tables").select("label,seats").order("sort_order").order("label"),
+    supabase
+      .from("orders")
+      .select("id,table_label")
+      .eq("order_type", "dine_in")
+      .neq("status", "cancelled")
+      .neq("payment_status", "paid"),
+  ]);
   const settings = settingsRes ?? DEFAULT_SETTINGS;
 
   const lines = items ?? [];
@@ -46,6 +58,28 @@ export default async function PosBillPage({
   const grand = order.total_inr + charges + delivery;
   const payStatus = order.payment_status ?? "pending";
   const orderType = order.order_type ?? "delivery";
+  const token =
+    typeof order.token_no === "number" && order.token_no > 0 ? order.token_no : null;
+
+  // ── split bill: ?split=N (2-10) + ?part=i renders share i of N ──
+  const splitN = toInt(sp.split, 2, 10);
+  const part = splitN ? toInt(sp.part, 1, splitN) : null;
+  let partTotal: number | null = null;
+  if (splitN && part) {
+    const base = Math.floor(grand / splitN);
+    partTotal = part === splitN ? grand - base * (splitN - 1) : base;
+  }
+
+  // Free dine-in tables for "Move table".
+  const busyLabels = new Set(
+    (openRes.data ?? [])
+      .filter((o) => o.id !== id && typeof o.table_label === "string")
+      .map((o) => o.table_label as string)
+  );
+  const freeTables = (tblRes.data ?? [])
+    .filter((t) => !busyLabels.has(t.label))
+    .map((t) => ({ label: t.label, seats: t.seats }));
+  const tablesReady = !tblRes.error;
 
   const when = new Date(order.created_at).toLocaleString("en-IN", {
     day: "numeric",
@@ -56,7 +90,40 @@ export default async function PosBillPage({
 
   return (
     <div className="mx-auto max-w-2xl">
-      <BillTools orderId={id} payStatus={payStatus} cancelled={order.status === "cancelled"} />
+      <BillTools
+        orderId={id}
+        payStatus={payStatus}
+        cancelled={order.status === "cancelled"}
+        orderType={orderType}
+        tableLabel={typeof order.table_label === "string" ? order.table_label : ""}
+        freeTables={freeTables}
+        tablesReady={tablesReady}
+        splitN={splitN}
+      />
+
+      {/* split chooser */}
+      {splitN !== null && part === null && (
+        <div className="no-print premium-card mt-4 p-5">
+          <p className="font-display text-base font-bold">
+            Split this bill {splitN} ways
+          </p>
+          <p className="mt-1 text-xs text-sand/55">
+            Each part prints its own receipt with an equal share of{" "}
+            {formatINR(grand)}. Print them one by one.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {Array.from({ length: splitN }, (_, i) => i + 1).map((i) => (
+              <Link
+                key={i}
+                href={`/bills67/bills/${id}?split=${splitN}&part=${i}&print=1`}
+                className="rounded-full bg-gold px-4 py-2 text-xs font-black text-[#221809] transition hover:brightness-110"
+              >
+                Part {i} of {splitN}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* ── thermal receipt (only this prints) ── */}
       <div
@@ -66,6 +133,11 @@ export default async function PosBillPage({
         {payStatus === "paid" && (
           <div className="border-b-2 border-dashed border-lime-700/30 bg-lime-500/10 py-1.5 text-center text-xs font-black uppercase tracking-[0.3em] text-lime-700">
             Paid
+          </div>
+        )}
+        {splitN !== null && part !== null && (
+          <div className="border-b-2 border-dashed border-gold/50 bg-gold/10 py-1.5 text-center text-xs font-black uppercase tracking-[0.3em] text-[#8a5a00]">
+            Split part {part} of {splitN}
           </div>
         )}
 
@@ -80,6 +152,11 @@ export default async function PosBillPage({
           <p className="mt-2 text-xs text-[#a89880]">
             {settings.address} · {settings.phone}
           </p>
+          {token !== null && (
+            <p className="font-display mt-3 text-3xl font-black tracking-tight">
+              Token #{token}
+            </p>
+          )}
         </div>
 
         {/* meta */}
@@ -126,12 +203,19 @@ export default async function PosBillPage({
         {/* items */}
         <ul className="px-6 py-3">
           {lines.map((l) => (
-            <li key={l.id} className="flex items-baseline justify-between gap-3 py-1 text-sm">
-              <span>
-                <span className="font-black">{l.qty}×</span> {l.item_name}
-                <span className="text-[#77644f]"> @ {formatINR(l.unit_price_inr)}</span>
-              </span>
-              <span className="font-bold">{formatINR(l.qty * l.unit_price_inr)}</span>
+            <li key={l.id} className="py-1 text-sm">
+              <div className="flex items-baseline justify-between gap-3">
+                <span>
+                  <span className="font-black">{l.qty}×</span> {l.item_name}
+                  <span className="text-[#77644f]"> @ {formatINR(l.unit_price_inr)}</span>
+                </span>
+                <span className="font-bold">{formatINR(l.qty * l.unit_price_inr)}</span>
+              </div>
+              {typeof l.notes === "string" && l.notes.trim() !== "" && (
+                <p className="pl-5 text-[11px] font-bold italic text-[#b45309]">
+                  ✎ {l.notes}
+                </p>
+              )}
             </li>
           ))}
         </ul>
@@ -166,9 +250,16 @@ export default async function PosBillPage({
             </div>
           ) : null}
           <div className="flex justify-between pt-1 text-lg font-black">
-            <span>Total</span>
-            <span>{formatINR(grand)}</span>
+            <span>
+              {partTotal !== null ? `Share ${part} of ${splitN}` : "Total"}
+            </span>
+            <span>{formatINR(partTotal !== null ? partTotal : grand)}</span>
           </div>
+          {partTotal !== null && (
+            <p className="text-center text-[11px] font-bold text-[#77644f]">
+              Full bill {formatINR(grand)} split {splitN} ways
+            </p>
+          )}
         </div>
 
         {order.status === "cancelled" && order.cancel_reason && (

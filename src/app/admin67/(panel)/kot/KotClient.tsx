@@ -20,7 +20,8 @@ type KotOrder = {
   distance_km: number | null;
   order_type: string;
   table_label: string | null;
-  items: { item_name: string; qty: number; unit_price_inr: number }[];
+  token_no: number | null;
+  items: { item_name: string; qty: number; unit_price_inr: number; notes: string | null }[];
 };
 
 const STATUS_PILL: Record<string, string> = {
@@ -107,11 +108,18 @@ export default function KotClient({
                   }`}
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${STATUS_PILL[o.status] ?? STATUS_PILL.placed}`}
-                  >
-                    {o.status.replaceAll("_", " ").toUpperCase()}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${STATUS_PILL[o.status] ?? STATUS_PILL.placed}`}
+                    >
+                      {o.status.replaceAll("_", " ").toUpperCase()}
+                    </span>
+                    {o.token_no !== null && (
+                      <span className="rounded-lg bg-gold px-2 py-0.5 text-xs font-black text-[#221809]">
+                        Token #{o.token_no}
+                      </span>
+                    )}
+                  </div>
                   <span className="text-[10px] font-bold text-sand/50">
                     #{o.id.slice(0, 6).toUpperCase()}
                   </span>
@@ -154,16 +162,23 @@ export default function KotClient({
                   {/* items - big and clear for the kitchen */}
                   <ul className="mt-2 space-y-1.5">
                     {o.items.map((it) => (
-                      <li key={it.item_name + it.qty} className="flex items-baseline gap-2 border-b border-[#2b2118]/10 pb-1 last:border-0">
-                        <span className="font-black text-lg text-[#2b2118]">
-                          {it.qty}×
-                        </span>
-                        <span className="text-sm font-bold text-[#2b2118] truncate">
-                          {it.item_name}
-                        </span>
-                        <span className="text-xs font-bold text-gold">
-                          {formatINR(it.unit_price_inr * it.qty)}
-                        </span>
+                      <li key={it.item_name + it.qty} className="border-b border-[#2b2118]/10 pb-1 last:border-0">
+                        <div className="flex items-baseline gap-2">
+                          <span className="font-black text-lg text-[#2b2118]">
+                            {it.qty}×
+                          </span>
+                          <span className="text-sm font-bold text-[#2b2118] truncate">
+                            {it.item_name}
+                          </span>
+                          <span className="text-xs font-bold text-gold">
+                            {formatINR(it.unit_price_inr * it.qty)}
+                          </span>
+                        </div>
+                        {it.notes && (
+                          <p className="pl-8 text-[11px] font-black uppercase tracking-wide text-[#b45309]">
+                            ✎ {it.notes}
+                          </p>
+                        )}
                       </li>
                     ))}
                   </ul>

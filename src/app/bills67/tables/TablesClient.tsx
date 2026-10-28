@@ -134,6 +134,14 @@ export default function TablesClient({
                   </Link>
                 </div>
               )}
+              {t.occupied && !t.billId && (
+                <div className="mt-3 rounded-xl border border-gold/30 bg-gold/5 px-3 py-2 text-xs">
+                  <p className="font-bold text-gold">Held bill on this table</p>
+                  <p className="mt-0.5 text-sand/60">
+                    Resume it from the New bill screen.
+                  </p>
+                </div>
+              )}
 
               <div className="mt-3 flex items-center gap-2">
                 <button

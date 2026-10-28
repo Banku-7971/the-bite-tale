@@ -18,6 +18,15 @@ function clampInt(n: number, min: number, max: number): number {
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PHONE_RE = /^[6-9][0-9]{9}$/;
+
+function normalizePhone(phone: string): string {
+  return (phone ?? "").replace(/[\s-]/g, "");
+}
+
+function cleanNote(note: unknown): string {
+  return typeof note === "string" ? note.trim().replace(/\s+/g, " ").slice(0, 120) : "";
+}
 
 function istDayRange(dateISO: string): { startISO: string; endISO: string } {
   const d = new Date(`${dateISO}T00:00:00Z`);
@@ -30,7 +39,7 @@ function istDayRange(dateISO: string): { startISO: string; endISO: string } {
 
 // ── Save & print bill (the POS "charge" button) ─────────────────────────────
 
-export type PosLine = { id: string; qty: number; addons: string[] };
+export type PosLine = { id: string; qty: number; addons: string[]; note: string };
 
 export type PosBillInput = {
   name: string;
@@ -44,6 +53,7 @@ export type PosBillInput = {
   discountMode: string; // flat | pct
   discountValue: string;
   charges: string;
+  redeemPoints: string; // loyalty: 1 pt = ₹1
   isPaid: boolean;
   lines: PosLine[];
 };
@@ -51,7 +61,8 @@ export type PosBillInput = {
 function errFor(msg: string): string {
   if (/bad_table/i.test(msg)) return "Pick a table for this dine-in bill.";
   if (/bad_address/i.test(msg)) return "Enter the full delivery address (min 10 characters).";
-  if (/bad_discount/i.test(msg)) return "Discount is too big — it can't cover the whole bill.";
+  if (/bad_discount/i.test(msg)) return "Discount + points can't cover the whole bill.";
+  if (/bad_points/i.test(msg)) return "Not enough loyalty points on this mobile number.";
   if (/bad_charges/i.test(msg)) return "Packing/service charge must be between ₹0 and ₹500.";
   if (/item_unavailable/i.test(msg)) return "An item just became unavailable. Review the cart.";
   if (/item_not_found|bad_qty|bad_items/i.test(msg)) return "An item changed. Refresh the POS and retry.";
@@ -70,7 +81,7 @@ export async function posSaveBill(
   const clean = (s: string, max: number) =>
     (s ?? "").trim().replace(/\s+/g, " ").slice(0, max);
   const name = clean(input.name, 80);
-  const phone = (input.phone ?? "").replace(/[\s-]/g, "");
+  const phone = normalizePhone(input.phone);
   const address = clean(input.address, 500);
   const payment = input.payment === "upi" ? "upi" : "cod";
   const orderType = ["dine_in", "delivery", "pickup"].includes(input.orderType)
@@ -78,12 +89,12 @@ export async function posSaveBill(
     : "delivery";
 
   if (name.length < 2) return { ok: false, error: "Customer name too short." };
-  if (!/^[6-9][0-9]{9}$/.test(phone))
+  if (!PHONE_RE.test(phone))
     return { ok: false, error: "Enter a valid 10-digit mobile number." };
   if (orderType === "delivery" && address.length < 10)
     return { ok: false, error: "Enter the full delivery address (min 10 characters)." };
 
-  // Cart lines: ids only — the DB re-prices everything.
+  // Cart lines: ids + notes only — the DB re-prices everything.
   const lines = (input.lines ?? [])
     .filter((l) => typeof l?.id === "string")
     .map((l) => ({
@@ -97,6 +108,7 @@ export async function posSaveBill(
             .filter(Boolean)
         ),
       ].sort(),
+      note: cleanNote(l.note),
     }))
     .filter((l) => l.qty >= 1 && l.addons.length <= 4)
     .slice(0, 15);
@@ -143,7 +155,26 @@ export async function posSaveBill(
   } else {
     discount = clampInt(dv, 0, 10000);
   }
-  discount = Math.min(discount, Math.max(0, subtotal - 1)); // bill must stay > ₹0
+
+  // Loyalty redemption: 1 pt = ₹1. The RPC re-validates the balance; we
+  // pre-check so the staff sees a friendly message.
+  let redeem = 0;
+  const rv = toInt(input.redeemPoints) ?? 0;
+  if (rv > 0) {
+    redeem = clampInt(rv, 0, 10000);
+    const { data: wallet } = await supabase
+      .from("customer_wallet")
+      .select("points")
+      .eq("phone", phone)
+      .maybeSingle();
+    const balance = typeof wallet?.points === "number" ? wallet.points : 0;
+    if (balance < redeem)
+      return { ok: false, error: `Only ${balance} loyalty points on this number.` };
+  }
+
+  discount = Math.min(discount, Math.max(0, subtotal - 1));
+  if (discount + redeem >= subtotal)
+    return { ok: false, error: "Discount + points can't cover the whole bill." };
 
   const charges = clampInt(toInt(input.charges) ?? 0, 0, 500);
 
@@ -199,6 +230,7 @@ export async function posSaveBill(
     menu_item_id: l.id,
     qty: l.qty,
     addons: l.addons,
+    ...(l.note ? { note: l.note } : {}),
   }));
 
   const { data: orderId, error: orderError } = await supabase.rpc(
@@ -216,6 +248,7 @@ export async function posSaveBill(
       p_charges_inr: charges,
       p_table_label: tableLabel,
       p_payment_status: input.isPaid ? "paid" : "pending",
+      p_redeem_points: redeem,
     }
   );
 
@@ -227,6 +260,190 @@ export async function posSaveBill(
   revalidatePath("/admin67/kot");
   revalidatePath("/admin67");
   return { ok: true, orderId: orderId as string };
+}
+
+// ── Loyalty balance lookup (fired when staff tabs out of the phone box) ──────
+
+export async function getWalletPoints(
+  phone: string
+): Promise<{ ok: boolean; points?: number; error?: string }> {
+  const user = await getAdminUser();
+  if (!user) return { ok: false, error: "Not allowed." };
+  const p = normalizePhone(phone);
+  if (!PHONE_RE.test(p)) return { ok: true, points: 0 };
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("customer_wallet")
+    .select("points")
+    .eq("phone", p)
+    .maybeSingle();
+  return { ok: true, points: typeof data?.points === "number" ? data.points : 0 };
+}
+
+// ── Hold / park a bill (save the cart, settle later) ────────────────────────
+
+export type ParkLine = {
+  id: string;
+  name: string;
+  unit: number;
+  qty: number;
+  addons: { id: string; name: string; price: number }[];
+  note: string;
+};
+
+export type ParkInput = {
+  orderType: string;
+  tableLabel: string;
+  name: string;
+  phone: string;
+  address: string;
+  lines: ParkLine[];
+};
+
+export async function parkBill(
+  input: ParkInput
+): Promise<{ ok: boolean; error?: string }> {
+  const user = await getAdminUser();
+  if (!user) return { ok: false, error: "Not allowed." };
+
+  const orderType = ["dine_in", "delivery", "pickup"].includes(input.orderType)
+    ? input.orderType
+    : "delivery";
+  const tableLabel = (input.tableLabel ?? "").trim().slice(0, 20);
+  if (orderType === "dine_in" && !tableLabel)
+    return { ok: false, error: "Pick a table before holding a dine-in bill." };
+
+  const lines = (input.lines ?? [])
+    .filter((l) => typeof l?.id === "string")
+    .map((l) => ({
+      id: l.id,
+      name: (l.name ?? "").toString().slice(0, 120),
+      unit: clampInt(toInt(l.unit) ?? 0, 0, 5000),
+      qty: clampInt(toInt(l.qty) ?? 1, 1, 20),
+      addons: (Array.isArray(l.addons) ? l.addons : [])
+        .filter(
+          (a): a is { id: string; name: string; price: number } =>
+            typeof a?.id === "string"
+        )
+        .map((a) => ({
+          id: a.id,
+          name: (a.name ?? "").toString().slice(0, 80),
+          price: clampInt(toInt(a.price) ?? 0, 0, 5000),
+        })),
+      note: cleanNote(l.note),
+    }))
+    .slice(0, 15);
+  if (lines.length === 0) return { ok: false, error: "Add at least one dish first." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("parked_bills").insert({
+    order_type: orderType,
+    table_label: orderType === "dine_in" ? tableLabel : null,
+    customer_name: (input.name ?? "").trim().slice(0, 80),
+    customer_phone: normalizePhone(input.phone).slice(0, 10),
+    address: (input.address ?? "").trim().slice(0, 500),
+    lines,
+  });
+  if (error)
+    return /PGRST202|42883|does not exist/i.test(error.message)
+      ? { ok: false, error: "Database needs the POS update — run supabase/bills67.sql." }
+      : { ok: false, error: "Could not hold the bill. Try again." };
+
+  revalidatePath("/bills67");
+  revalidatePath("/bills67/tables");
+  return { ok: true };
+}
+
+export async function deleteHeld(id: string): Promise<{ ok: boolean; error?: string }> {
+  const user = await getAdminUser();
+  if (!user) return { ok: false, error: "Not allowed." };
+  if (!UUID_RE.test(id)) return { ok: false, error: "Bad held bill id." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("parked_bills").delete().eq("id", id);
+  if (error) return { ok: false, error: "Could not discard the held bill." };
+  revalidatePath("/bills67");
+  revalidatePath("/bills67/tables");
+  return { ok: true };
+}
+
+// ── Move a dine-in bill to another table ─────────────────────────────────────
+
+export async function transferTable(
+  orderId: string,
+  newLabel: string
+): Promise<{ ok: boolean; error?: string }> {
+  const user = await getAdminUser();
+  if (!user) return { ok: false, error: "Not allowed." };
+  if (!UUID_RE.test(orderId)) return { ok: false, error: "Bad bill id." };
+  const label = (newLabel ?? "").trim().slice(0, 20);
+  if (!label) return { ok: false, error: "Pick the destination table." };
+
+  const supabase = await createClient();
+  const { data: order } = await supabase
+    .from("orders")
+    .select("order_type,table_label,status,payment_status")
+    .eq("id", orderId)
+    .maybeSingle();
+  if (!order) return { ok: false, error: "Bill not found." };
+  if (order.order_type !== "dine_in")
+    return { ok: false, error: "Only dine-in bills can move tables." };
+  if (order.status === "cancelled") return { ok: false, error: "This bill is cancelled." };
+  if (order.payment_status === "paid") return { ok: false, error: "Settled bills can't move." };
+  if (order.table_label === label)
+    return { ok: false, error: `Bill is already on ${label}.` };
+
+  const { data: tbl } = await supabase
+    .from("dine_tables")
+    .select("label")
+    .eq("label", label)
+    .maybeSingle();
+  if (!tbl) return { ok: false, error: `Table "${label}" doesn't exist.` };
+
+  const { data: busy } = await supabase
+    .from("orders")
+    .select("id")
+    .eq("order_type", "dine_in")
+    .eq("table_label", label)
+    .neq("status", "cancelled")
+    .neq("payment_status", "paid")
+    .neq("id", orderId)
+    .limit(1);
+  if (busy && busy.length > 0)
+    return { ok: false, error: `Table ${label} already has an open bill.` };
+
+  const { error } = await supabase
+    .from("orders")
+    .update({ table_label: label })
+    .eq("id", orderId);
+  if (error) return { ok: false, error: "Could not move the bill. Try again." };
+
+  revalidatePath("/bills67/bills");
+  revalidatePath("/bills67/tables");
+  revalidatePath("/admin67/kot");
+  return { ok: true };
+}
+
+// ── Quick availability toggle (86'd an item straight from the POS) ──────────
+
+export async function setItemAvailability(
+  itemId: string,
+  available: boolean
+): Promise<{ ok: boolean; error?: string }> {
+  const user = await getAdminUser();
+  if (!user) return { ok: false, error: "Not allowed." };
+  if (!UUID_RE.test(itemId)) return { ok: false, error: "Bad item id." };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("menu_items")
+    .update({ is_available: available })
+    .eq("id", itemId);
+  if (error) return { ok: false, error: "Could not update the dish." };
+
+  revalidatePath("/bills67");
+  revalidatePath("/");
+  revalidatePath("/admin67/menu");
+  return { ok: true };
 }
 
 // ── Void (cancel) a bill, with a reason ──────────────────────────────────────

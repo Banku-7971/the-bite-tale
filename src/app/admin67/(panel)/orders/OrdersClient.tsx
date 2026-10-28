@@ -24,6 +24,8 @@ export type AdminOrder = {
   status: string;
   created_at: string;
   distance_km: number | null;
+  order_type: string;
+  table_label: string | null;
   items: { item_name: string; qty: number; unit_price_inr: number }[];
 };
 
@@ -141,6 +143,16 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                   <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${PAY_PILL[o.payment_status] ?? PAY_PILL.pending}`}>
                     {o.payment_status ?? "pending"}
                   </span>
+                  {o.order_type === "dine_in" && (
+                    <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-bold text-gold">
+                      Dine-in{o.table_label ? ` · ${o.table_label}` : ""}
+                    </span>
+                  )}
+                  {o.order_type === "pickup" && (
+                    <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-bold text-gold">
+                      Pickup
+                    </span>
+                  )}
                   {delivery > 0 ? ` · +${formatINR(delivery)} delivery` : " · FREE delivery"}
                   {o.distance_km !== null && ` · ~${o.distance_km} km`}
                 </p>

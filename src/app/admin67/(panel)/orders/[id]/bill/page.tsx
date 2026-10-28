@@ -47,7 +47,10 @@ export default async function BillPage({
       : subtotal >= settings.freeDeliveryAt || subtotal === 0
         ? 0
         : settings.deliveryFee;
-  const grand = subtotal + delivery;
+  // POS bills: total_inr = subtotal − discount (stored at charge time).
+  const discount = Math.max(0, Math.min(subtotal, subtotal - order.total_inr));
+  const charges = typeof order.charges_inr === "number" ? order.charges_inr : 0;
+  const grand = order.total_inr + charges + delivery;
   const when = new Date(order.created_at).toLocaleString("en-IN", {
     day: "numeric",
     month: "short",
@@ -131,6 +134,18 @@ export default async function BillPage({
               <span>Subtotal</span>
               <span>{formatINR(subtotal)}</span>
             </div>
+            {discount > 0 && (
+              <div className="flex justify-between text-lime-700">
+                <span>Discount</span>
+                <span>−{formatINR(discount)}</span>
+              </div>
+            )}
+            {charges > 0 && (
+              <div className="flex justify-between text-[#77644f]">
+                <span>Packing / service</span>
+                <span>+{formatINR(charges)}</span>
+              </div>
+            )}
             <div className="flex justify-between text-[#77644f]">
               <span>Delivery</span>
               <span>{delivery === 0 ? "FREE" : formatINR(delivery)}</span>

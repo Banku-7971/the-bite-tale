@@ -18,6 +18,8 @@ type KotOrder = {
   status: string;
   created_at: string;
   distance_km: number | null;
+  order_type: string;
+  table_label: string | null;
   items: { item_name: string; qty: number; unit_price_inr: number }[];
 };
 
@@ -133,6 +135,16 @@ export default function KotClient({
                   <p className="text-xs text-[#77644f] leading-relaxed">
                     {o.address}
                   </p>
+                  {o.order_type === "dine_in" && o.table_label && (
+                    <p className="text-xs font-black uppercase tracking-wider text-gold">
+                      Dine-in · Table {o.table_label}
+                    </p>
+                  )}
+                  {o.order_type === "pickup" && (
+                    <p className="text-xs font-black uppercase tracking-wider text-gold">
+                      Pickup at counter
+                    </p>
+                  )}
                   {o.distance_km !== null && (
                     <p className="text-[10px] font-bold text-sand/50">
                       ~{o.distance_km} km · {formatINR(o.delivery_fee ?? 0)} delivery

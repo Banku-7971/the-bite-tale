@@ -203,6 +203,11 @@ export async function createManualOrder(
       p_delivery_fee: deliveryFee,
       p_distance_km: distKm,
       p_items: items,
+      p_order_type: "delivery",
+      p_discount_inr: 0,
+      p_charges_inr: 0,
+      p_table_label: null,
+      p_payment_status: "pending",
     }
   );
 
@@ -211,7 +216,7 @@ export async function createManualOrder(
     if (/PGRST202|42883|does not exist/i.test(msg))
       return {
         ok: false,
-        error: "Database needs the latest update — run supabase/security-hardening.sql.",
+        error: "Database needs the latest update — run supabase/bills67.sql.",
       };
     return { ok: false, error: "Could not save the order." };
   }

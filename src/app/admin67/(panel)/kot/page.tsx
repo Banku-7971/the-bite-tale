@@ -39,6 +39,8 @@ export default async function KotPage() {
     status: o.status,
     created_at: o.created_at,
     distance_km: typeof o.distance_km === "number" ? o.distance_km : null,
+    order_type: o.order_type ?? "delivery",
+    table_label: typeof o.table_label === "string" ? o.table_label : null,
     items: itemsMap.get(o.id) ?? [],
   }));
 

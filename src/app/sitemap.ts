@@ -1,9 +1,8 @@
-// src/app/sitemap.ts
 import { MetadataRoute } from 'next';
-import { supabaseServer } from '@/lib/supabase/server'; // adjust to your server helper
+import { createClient } from '@/lib/supabase/server';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://thebitetale.com';
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://the-bite-tale.vercel.app';
 
   // Static routes
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -18,11 +17,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Fetch dynamic dish slugs
   let dishRoutes: MetadataRoute.Sitemap = [];
   try {
-    const supabase = await supabaseServer();
+    const supabase = await createClient();
     const { data: dishes } = await supabase.from('dishes').select('slug, updated_at');
     
     if (dishes) {
-      dishRoutes = dishes.map((dish) => ({
+      dishRoutes = dishes.map((dish: any) => ({
         url: `${baseUrl}/dish/${dish.slug}`,
         lastModified: dish.updated_at ? new Date(dish.updated_at) : new Date(),
         changeFrequency: 'weekly',

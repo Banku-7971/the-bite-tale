@@ -331,6 +331,7 @@ export function AddOnSheet({
         role="dialog"
         aria-modal="true"
         aria-label={`Add extras to ${item.name}`}
+        onAnimationEnd={!open ? finalizeClose : undefined}
       >
         {/* header */}
         <div className="flex items-center justify-between gap-3 border-b border-cream/10 bg-gradient-to-r from-gold/10 via-transparent to-chili/10 p-4">

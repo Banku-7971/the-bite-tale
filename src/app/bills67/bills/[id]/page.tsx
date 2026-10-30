@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/dishes";
 import { getSiteSettings } from "@/lib/settings";
 import { DEFAULT_SETTINGS } from "@/lib/settings-shared";
+import BillBarcode from "@/components/BillBarcode";
 import BillTools from "./BillTools";
 
 export const metadata = { title: "Bill — POS" };
@@ -290,13 +291,8 @@ export default async function PosBillPage({
               </>
             ) : null}
           </p>
-          <div
-            aria-hidden="true"
-            className="mx-auto mt-3 h-8 w-48 opacity-70"
-            style={{
-              background:
-                "repeating-linear-gradient(90deg, #2b2118 0 2px, transparent 2px 5px)",
-            }}
+          <BillBarcode
+            code={`${order.id.slice(0, 8).toUpperCase()}${part ? `-P${part}` : ""}`}
           />
         </div>
       </div>

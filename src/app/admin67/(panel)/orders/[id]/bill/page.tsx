@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/dishes";
 import { DEFAULT_SETTINGS } from "@/lib/settings-shared";
 import { getSiteSettings } from "@/lib/settings";
+import BillBarcode from "@/components/BillBarcode";
 import PrintButton from "./PrintButton";
 
 export const metadata = { title: "Bill — Admin" };
@@ -190,14 +191,7 @@ export default async function BillPage({
                 </>
               ) : null}
             </p>
-            <div
-              aria-hidden="true"
-              className="mx-auto mt-3 h-8 w-48 opacity-70"
-              style={{
-                background:
-                  "repeating-linear-gradient(90deg, #2b2118 0 2px, transparent 2px 5px)",
-              }}
-            />
+            <BillBarcode code={order.id.slice(0, 8).toUpperCase()} />
           </div>
         </div>
       </div>

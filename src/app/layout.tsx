@@ -1,73 +1,83 @@
-import type { Metadata } from "next";
-import { Fraunces, Geist } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { CartProvider } from "@/lib/cart";
+import { SITE_URL, SITE_NAME } from "@/lib/site";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const display = Fraunces({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "900"],
-});
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `Kolkata's Best Food Shop — The Bite Tale | Order Food Online`,
-    template: `%s — ${SITE_NAME}`,
+    default: "The Bite Tale | Order Fresh Food, Combos & Snacks Online",
+    template: "%s | The Bite Tale",
   },
   description:
-    "Kolkata's best food shop: The Bite Tale, a Beadon Street cloud kitchen. Order healthy protein bowls, grilled sandwiches, creamy pasta and maggie online — hot delivery across central Kolkata.",
+    "Craving bold flavours? Order freshly prepared dishes, value combos, and snacks online from The Bite Tale with fast doorstep delivery.",
   keywords: [
-    "best food shop Kolkata",
-    "Kolkata's best food shop",
-    "food delivery Kolkata",
-    "cloud kitchen Kolkata",
-    "order food online Kolkata",
-    "late night food Kolkata",
-    "healthy bowls Kolkata",
-    "grilled sandwiches Kolkata",
     "The Bite Tale",
+    "order food online",
+    "food delivery",
+    "combos",
+    "snacks",
+    "restaurant",
   ],
-  authors: [{ name: "The Bite Tale" }],
-  creator: "The Bite Tale",
-  robots: { index: true, follow: true },
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
-    type: "website",
-    siteName: SITE_NAME,
-    title: `Kolkata's Best Food Shop — The Bite Tale`,
+    title: "The Bite Tale | Fresh Food & Combos Delivered Fast",
     description:
-      "Kolkata's best food shop — healthy bowls, grilled sandwiches, creamy pasta & maggie, cooked fresh on Beadon Street and delivered hot across Kolkata.",
-    images: [{ url: "/logo.jpg", width: 1080, height: 1080, alt: "The Bite Tale logo" }],
+      "Order freshly prepared dishes, value combos, and snacks online from The Bite Tale.",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    locale: "en_IN",
+    type: "website",
+    images: [
+      {
+        url: "/logo.jpg",
+        width: 800,
+        height: 600,
+        alt: "The Bite Tale Logo",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
-    title: `${SITE_NAME} — Order Food Online in Kolkata`,
+    card: "summary_large_image",
+    title: "The Bite Tale | Order Food Online",
     description:
-      "Healthy bowls, grilled sandwiches, creamy pasta & maggie — delivered hot across Kolkata.",
+      "Freshly prepared dishes, combos, and snacks delivered straight to your door.",
     images: ["/logo.jpg"],
   },
-  icons: { icon: "/logo.jpg" },
 };
 
-// Bare shell only — site chrome lives in (site)/layout, admin chrome in admin/.
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export const viewport: Viewport = {
+  themeColor: "#2b2118",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${display.variable} h-full antialiased`}
-    >
-      <body className="grain flex min-h-full flex-col bg-night text-cream">
-        {/* Boot loader — pure CSS, shows on open/reload then hides itself */}
-        <div className="boot-loader" aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.jpg" alt="" />
-          <p>THE BITE TALE</p>
-          <span className="boot-bar">
-            <span />
-          </span>
-        </div>
-        {children}
+    <html lang="en" className={`${inter.variable} antialiased`}>
+      <head>
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="apple-touch-icon" href="/logo.jpg" />
+        <link rel="manifest" href="/manifest.webmanifest" />
+      </head>
+      <body className="min-h-screen bg-night font-sans text-cream">
+        <CartProvider>
+          <Navbar />
+          <main>{children}</main>
+          <Footer />
+        </CartProvider>
       </body>
     </html>
   );

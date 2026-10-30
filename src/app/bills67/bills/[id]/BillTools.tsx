@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Ban, Layers, Loader2, Printer, Shuffle } from "lucide-react";
+import { ArrowLeft, Ban, Layers, Loader2, Printer, Share2, Shuffle } from "lucide-react";
 import { cancelBill, transferTable } from "../../actions";
 import { updateOrderPaymentStatus } from "@/app/admin67/(panel)/orders/actions";
 
@@ -38,6 +38,40 @@ export default function BillTools({
     const t = setTimeout(() => window.print(), 500);
     return () => clearTimeout(t);
   }, []);
+
+  async function shareBill() {
+    const url = window.location.origin + window.location.pathname;
+    const title = `Bill #${orderId.slice(0, 8).toUpperCase()} — The Bite Tale`;
+    const text = `Your order from The Bite Tale: ${url}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text, url });
+        return;
+      } catch {
+        // user cancelled or share failed → fall through to clipboard
+      }
+    }
+    await navigator.clipboard.writeText(url);
+    // Tiny toast
+    const toast = document.createElement("div");
+    toast.textContent = "Link copied!";
+    Object.assign(toast.style, {
+      position: "fixed",
+      bottom: "24px",
+      left: "50%",
+      transform: "translateX(-50%)",
+      background: "#1a1a1a",
+      color: "#e8a33d",
+      padding: "10px 18px",
+      borderRadius: "999px",
+      fontSize: "13px",
+      fontWeight: 700,
+      zIndex: 9999,
+      boxShadow: "0 8px 30px rgba(0,0,0,.4)",
+    });
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 1800);
+  }
 
   function setPayment(ps: string) {
     setBusy(ps);
@@ -173,6 +207,13 @@ export default function BillTools({
           <Ban className="h-3.5 w-3.5" /> Void
         </button>
       )}
+      <button
+        onClick={shareBill}
+        className="flex items-center gap-1.5 rounded-full border border-cream/15 bg-white/5 px-3 py-2 text-xs font-bold text-sand/70 transition hover:bg-gold/10 hover:text-gold hover:border-gold/40"
+        title="Share this bill"
+      >
+        <Share2 className="h-3.5 w-3.5" />
+      </button>
       {pending && <Loader2 className="h-4 w-4 animate-spin text-gold" />}
     </div>
   );

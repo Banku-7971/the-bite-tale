@@ -1,23 +1,30 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Clock, MapPin, Phone } from "lucide-react";
+import { DEFAULT_SETTINGS } from "@/lib/settings-shared";
 
-export default function Footer({
-  year,
-  phone,
-  address,
-  hours,
-  fssai,
-}: {
-  year: number;
+type FooterSettings = {
   phone: string;
   address: string;
   hours: string;
   fssai: string;
-}) {
-  // Digits only for the tel: link.
-  const tel = phone.replace(/[^\d+]/g, "");
-  const mapsQuery = encodeURIComponent(`${address}, Kolkata`);
+};
+
+export default function Footer() {
+  const [settings, setSettings] = useState<FooterSettings>(DEFAULT_SETTINGS);
+
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((s) => setSettings(s))
+      .catch(() => setSettings(DEFAULT_SETTINGS));
+  }, []);
+
+  const tel = settings.phone.replace(/[^\d+]/g, "");
+  const mapsQuery = encodeURIComponent(`${settings.address}, Kolkata`);
 
   return (
     <footer className="bg-[#241a10] text-[#cfc2ad]">
@@ -52,21 +59,21 @@ export default function Footer({
                 rel="noopener noreferrer"
                 className="transition hover:text-gold"
               >
-                {address}
+                {settings.address}
               </a>
             </li>
             <li className="flex gap-2.5">
               <Clock className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-              {hours}
+              {settings.hours}
             </li>
             <li className="flex gap-2.5">
               <Phone className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
               <a
                 href={`tel:${tel}`}
                 className="transition hover:text-gold"
-                aria-label={`Call ${phone}`}
+                aria-label={`Call ${settings.phone}`}
               >
-                {phone}
+                {settings.phone}
               </a>
             </li>
           </ul>
@@ -108,7 +115,7 @@ export default function Footer({
             </li>
             <li>
               <Link href="/refunds" className="transition hover:text-gold">
-                Refunds &amp; Cancellations
+                Refunds & Cancellations
               </Link>
             </li>
           </ul>
@@ -120,10 +127,10 @@ export default function Footer({
         </p>
       </div>
       <div className="border-t border-white/10 px-4 py-5 text-center text-xs leading-relaxed text-[#8a7a63]">
-        © {year} The Bite Tale · Made with fire in Kolkata
+        © 2026 The Bite Tale · Made with fire in Kolkata
         <br />
         No GST charged
-        {fssai ? ` · FSSAI Lic. No.: ${fssai}` : ""}
+        {settings.fssai ? ` · FSSAI Lic. No.: ${settings.fssai}` : ""}
       </div>
     </footer>
   );

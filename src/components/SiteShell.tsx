@@ -2,10 +2,12 @@
 
 import type { ReactNode } from "react";
 import { Megaphone, PauseCircle } from "lucide-react";
+import { CartProvider } from "@/lib/cart";
 import type { MenuItem } from "@/lib/dishes";
 import type { FestivalState } from "@/lib/festivals";
 import { DEFAULT_SETTINGS, type SiteSettings } from "@/lib/settings-shared";
 import Navbar from "./Navbar";
+import Footer from "./Footer";
 import CartDrawer from "./CartDrawer";
 import MobileCartBar from "./MobileCartBar";
 import PageTransition from "./PageTransition";
@@ -30,7 +32,7 @@ export default function SiteShell({
   const s = settings ?? DEFAULT_SETTINGS;
 
   return (
-    <>
+    <CartProvider>
       <FestivalTheme id={festival.id} />
       <EmberField />
       <FestivalEffects festival={festival} />
@@ -59,6 +61,7 @@ export default function SiteShell({
       <main id="main" className="min-h-[70vh] flex-1">
         <PageTransition>{children}</PageTransition>
       </main>
+      <Footer />
       <CartDrawer
         menu={menu}
         festival={festival}
@@ -68,6 +71,6 @@ export default function SiteShell({
         closedNote={s.closedNote}
       />
       <MobileCartBar menu={menu} acceptingOrders={s.acceptingOrders} />
-    </>
+    </CartProvider>
   );
 }

@@ -70,3 +70,15 @@ $$;
 revoke all on function public.track_orders_my() from public;
 revoke all on function public.track_orders_my() from anon;
 grant execute on function public.track_orders_my() to authenticated;
+
+-- 3. Belt & suspenders: kill any leftover public helpers from older scripts
+--    (recent_order_count exposed per-phone order activity to anonymous
+--    callers; the rate limit now lives inside place_order instead).
+do $$
+begin
+  if to_regprocedure('public.recent_order_count(text)') is not null then
+    execute 'revoke all on function public.recent_order_count(text) from public';
+    execute 'revoke execute on function public.recent_order_count(text) from anon, authenticated';
+  end if;
+end
+$$;

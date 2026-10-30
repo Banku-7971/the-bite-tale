@@ -37,7 +37,7 @@ export default function LoginForm() {
           maxLength={120}
           autoComplete="username"
           placeholder="you@thebitetale.in"
-          className="mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm font-normal normal-case tracking-normal outline-none transition placeholder:text-sand/60 focus:border-gold/70"
+          className="mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm font-normal normal-case tracking-normal outline-none transition placeholder:text-sand/65 focus:border-gold/70"
         />
       </label>
       <label className="mt-4 block text-xs font-bold uppercase tracking-wider text-sand/85">
@@ -48,7 +48,7 @@ export default function LoginForm() {
           required
           autoComplete="current-password"
           placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
-          className="mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm font-normal normal-case tracking-normal outline-none transition placeholder:text-sand/60 focus:border-gold/70"
+          className="mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm font-normal normal-case tracking-normal outline-none transition placeholder:text-sand/65 focus:border-gold/70"
         />
       </label>
 

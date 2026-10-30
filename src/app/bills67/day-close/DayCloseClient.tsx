@@ -170,7 +170,7 @@ export default function DayCloseClient({
               onChange={(e) => setOpeningFloat(e.target.value)}
               inputMode="numeric"
               placeholder="0"
-              className="mt-1 w-full rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
+              className="mt-1 w-full rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
             />
           </label>
           <label className="block">
@@ -182,7 +182,7 @@ export default function DayCloseClient({
               onChange={(e) => setCountedCash(e.target.value)}
               inputMode="numeric"
               placeholder={String(expectedCash)}
-              className="mt-1 w-full rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
+              className="mt-1 w-full rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
             />
             {cashVar !== null && (
               <span
@@ -203,7 +203,7 @@ export default function DayCloseClient({
               onChange={(e) => setCountedUpi(e.target.value)}
               inputMode="numeric"
               placeholder={String(expectedUpi)}
-              className="mt-1 w-full rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
+              className="mt-1 w-full rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
             />
             {upiVar !== null && (
               <span
@@ -223,7 +223,7 @@ export default function DayCloseClient({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="e.g. â‚¹20 change float"
-              className="mt-1 w-full rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
+              className="mt-1 w-full rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
             />
           </label>
         </div>

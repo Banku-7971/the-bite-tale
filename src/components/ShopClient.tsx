@@ -81,7 +81,7 @@ export default function ShopClient({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search bowls, sandwiches, pasta, maggieâ€¦"
-            className="w-full bg-transparent text-sm outline-none placeholder:text-sand/60"
+            className="w-full bg-transparent text-sm outline-none placeholder:text-sand/65"
             maxLength={60}
             type="search"
           />

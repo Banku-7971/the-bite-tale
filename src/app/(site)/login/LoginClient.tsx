@@ -109,7 +109,7 @@ export default function LoginClient({ next }: { next: string }) {
   }
 
   const inputCls =
-    "mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm outline-none transition placeholder:text-sand/60 focus:border-gold/70";
+    "mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm outline-none transition placeholder:text-sand/65 focus:border-gold/70";
 
   return (
     <div className="w-full max-w-sm rounded-3xl border premium-card p-8">

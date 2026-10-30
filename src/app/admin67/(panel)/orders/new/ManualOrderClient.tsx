@@ -66,7 +66,7 @@ export default function ManualOrderClient({
   }
 
   const inputCls =
-    "w-full rounded-xl border border-cream/20 bg-[#faf3e6] px-4 py-2.5 text-sm text-[#2b2118] outline-none transition placeholder:text-sand/60 focus:border-gold/70";
+    "w-full rounded-xl border border-cream/20 bg-[#faf3e6] px-4 py-2.5 text-sm text-[#2b2118] outline-none transition placeholder:text-sand/65 focus:border-gold/70";
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
@@ -79,7 +79,7 @@ export default function ManualOrderClient({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search dishesâ€¦"
-            className="w-full bg-transparent text-sm text-[#2b2118] outline-none placeholder:text-sand/60"
+            className="w-full bg-transparent text-sm text-[#2b2118] outline-none placeholder:text-sand/65"
             maxLength={60}
             type="search"
           />

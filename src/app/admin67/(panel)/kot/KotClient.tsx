@@ -140,7 +140,7 @@ export default function KotClient({
                       <Phone className="h-3 w-3 shrink-0" /> {o.customer_phone}
                     </a>
                   </div>
-                  <p className="text-xs text-[#77644f] leading-relaxed">
+                  <p className="text-xs text-sand leading-relaxed">
                     {o.address}
                   </p>
                   {o.order_type === "dine_in" && o.table_label && (

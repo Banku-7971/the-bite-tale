@@ -67,14 +67,14 @@ export default function TablesClient({
           value={label}
           onChange={(e) => setLabel(e.target.value)}
           placeholder="Table name (e.g. T1, Balcony 2)"
-          className="min-w-[200px] flex-1 rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
+          className="min-w-[200px] flex-1 rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
         />
         <input
           value={seats}
           onChange={(e) => setSeats(e.target.value)}
           inputMode="numeric"
           placeholder="Seats"
-          className="w-24 rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
+          className="w-24 rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
         />
         <button
           onClick={() => {

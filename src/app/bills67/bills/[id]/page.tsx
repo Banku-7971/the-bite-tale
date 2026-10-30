@@ -158,7 +158,7 @@ export default async function PosBillPage({
           <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.24em] text-gold">
             Every bite has a story
           </p>
-          <p className="mt-2 text-xs text-[#a89880]">
+          <p className="mt-2 text-xs text-sand/90">
             {settings.address} · {settings.phone}
           </p>
           {token !== null && (
@@ -187,7 +187,7 @@ export default async function PosBillPage({
                 ? "border-lime-700/40 bg-lime-500/10 text-lime-700"
                 : payStatus === "unpaid"
                   ? "border-chili/40 bg-chili/10 text-chili"
-                  : "border-[#2b2118]/20 text-[#77644f]"
+                  : "border-[#2b2118]/20 text-sand"
             }`}
           >
             {payStatus.toUpperCase()}
@@ -198,12 +198,12 @@ export default async function PosBillPage({
         {/* customer */}
         <div className="border-b border-dashed border-[#2b2118]/20 px-6 py-3 text-sm">
           <p className="font-bold">{order.customer_name}</p>
-          <p className="text-[#77644f]">{order.customer_phone}</p>
+          <p className="text-sand">{order.customer_phone}</p>
           {(orderType === "delivery" || (order.address ?? "").length > 0) && (
-            <p className="mt-1 text-[13px] leading-snug text-[#77644f]">{order.address}</p>
+            <p className="mt-1 text-[13px] leading-snug text-sand">{order.address}</p>
           )}
           {orderType === "delivery" && order.distance_km !== null && (
-            <p className="mt-0.5 text-[11px] font-bold text-[#a89880]">
+            <p className="mt-0.5 text-[11px] font-bold text-sand/90">
               ~{order.distance_km} km
             </p>
           )}
@@ -216,7 +216,7 @@ export default async function PosBillPage({
               <div className="flex items-baseline justify-between gap-3">
                 <span>
                   <span className="font-black">{l.qty}×</span> {l.item_name}
-                  <span className="text-[#77644f]"> @ {formatINR(l.unit_price_inr)}</span>
+                  <span className="text-sand"> @ {formatINR(l.unit_price_inr)}</span>
                 </span>
                 <span className="font-bold">{formatINR(l.qty * l.unit_price_inr)}</span>
               </div>
@@ -231,7 +231,7 @@ export default async function PosBillPage({
 
         {/* totals */}
         <div className="space-y-1 border-t border-dashed border-[#2b2118]/20 px-6 py-3 text-sm">
-          <div className="flex justify-between text-[#77644f]">
+          <div className="flex justify-between text-sand">
             <span>Subtotal</span>
             <span>{formatINR(subtotal)}</span>
           </div>
@@ -242,18 +242,18 @@ export default async function PosBillPage({
             </div>
           )}
           {charges > 0 && (
-            <div className="flex justify-between text-[#77644f]">
+            <div className="flex justify-between text-sand">
               <span>Packing / service</span>
               <span>+{formatINR(charges)}</span>
             </div>
           )}
           {delivery > 0 ? (
-            <div className="flex justify-between text-[#77644f]">
+            <div className="flex justify-between text-sand">
               <span>Delivery</span>
               <span>+{formatINR(delivery)}</span>
             </div>
           ) : orderType === "delivery" ? (
-            <div className="flex justify-between text-[#77644f]">
+            <div className="flex justify-between text-sand">
               <span>Delivery</span>
               <span className="font-bold">FREE</span>
             </div>
@@ -265,7 +265,7 @@ export default async function PosBillPage({
             <span>{formatINR(partTotal !== null ? partTotal : grand)}</span>
           </div>
           {partTotal !== null && (
-            <p className="text-center text-[11px] font-bold text-[#77644f]">
+            <p className="text-center text-[11px] font-bold text-sand">
               Full bill {formatINR(grand)} split {splitN} ways
             </p>
           )}
@@ -282,7 +282,7 @@ export default async function PosBillPage({
           <p className="font-display text-lg font-black">
             {orderType === "dine_in" ? "Dhonnobad for dining in!" : "Dhonnobad for ordering!"}
           </p>
-          <p className="mt-1 text-xs text-[#77644f]">
+          <p className="mt-1 text-xs text-sand">
             Made with fire in Kolkata · No GST charged
             {settings.fssai ? (
               <>

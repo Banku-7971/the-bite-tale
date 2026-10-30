@@ -100,7 +100,7 @@ export default function ResetPasswordClient() {
               onChange={(e) => setPw(e.target.value)}
               autoComplete="new-password"
               placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
-              className="mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm outline-none transition placeholder:text-sand/60 focus:border-gold/70"
+              className="mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm outline-none transition placeholder:text-sand/65 focus:border-gold/70"
             />
           </label>
           {error && (

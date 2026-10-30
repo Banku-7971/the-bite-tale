@@ -204,11 +204,11 @@ export default function MenuClient({
   }
 
   const inputCls =
-    "w-full rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/60 focus:border-gold/70";
+    "w-full rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/65 focus:border-gold/70";
   // Same look, but without w-full â€” inside a flex row the width must come
   // from flex-1 / fixed sizes or the browser collapses the name box.
   const addOnInputCls =
-    "rounded-xl border border-cream/15 bg-night px-3 py-2.5 text-sm outline-none transition placeholder:text-sand/60 focus:border-gold/70";
+    "rounded-xl border border-cream/15 bg-night px-3 py-2.5 text-sm outline-none transition placeholder:text-sand/65 focus:border-gold/70";
 
   return (
     <div>
@@ -256,7 +256,7 @@ export default function MenuClient({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search dishesâ€¦"
             type="search"
-            className="w-full bg-transparent text-sm outline-none placeholder:text-sand/60"
+            className="w-full bg-transparent text-sm outline-none placeholder:text-sand/65"
             maxLength={60}
           />
         </label>

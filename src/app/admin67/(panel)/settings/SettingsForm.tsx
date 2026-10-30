@@ -12,7 +12,7 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
   );
 
   const inputCls =
-    "mt-1.5 w-full rounded-xl border border-cream/20 bg-[#faf3e6] px-4 py-2.5 text-sm text-[#2b2118] outline-none transition placeholder:text-sand/60 focus:border-gold/70";
+    "mt-1.5 w-full rounded-xl border border-cream/20 bg-[#faf3e6] px-4 py-2.5 text-sm text-[#2b2118] outline-none transition placeholder:text-sand/65 focus:border-gold/70";
   const labelCls =
     "block text-xs font-bold uppercase tracking-wider text-sand/85";
 

@@ -143,7 +143,7 @@ export default async function MyOrdersPage({
             maxLength={14}
             required
             placeholder="Your mobile number"
-            className="w-full bg-transparent text-sm outline-none placeholder:text-sand/60"
+            className="w-full bg-transparent text-sm outline-none placeholder:text-sand/65"
           />
         </label>
         <button

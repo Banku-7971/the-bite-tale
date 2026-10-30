@@ -86,7 +86,7 @@ export default async function BillPage({
             <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.24em] text-gold">
               Every bite has a story
             </p>
-            <p className="mt-2 text-xs text-[#a89880]">
+            <p className="mt-2 text-xs text-sand/90">
               {settings.address} · {settings.phone}
             </p>
           </div>
@@ -111,7 +111,7 @@ export default async function BillPage({
             <span>{order.payment_method.toUpperCase()}</span>
           </div>
           {distKm !== null && (
-            <p className="border-b border-dashed border-[#2b2118]/20 px-6 py-2 text-center text-xs font-bold text-[#77644f]">
+            <p className="border-b border-dashed border-[#2b2118]/20 px-6 py-2 text-center text-xs font-bold text-sand">
               Delivering ~{distKm} km from the kitchen
             </p>
           )}
@@ -119,8 +119,8 @@ export default async function BillPage({
           {/* customer */}
           <div className="border-b border-dashed border-[#2b2118]/20 px-6 py-3 text-sm">
             <p className="font-bold">{order.customer_name}</p>
-            <p className="text-[#77644f]">{order.customer_phone}</p>
-            <p className="mt-1 text-[13px] leading-snug text-[#77644f]">{order.address}</p>
+            <p className="text-sand">{order.customer_phone}</p>
+            <p className="mt-1 text-[13px] leading-snug text-sand">{order.address}</p>
           </div>
 
           {/* items */}
@@ -130,7 +130,7 @@ export default async function BillPage({
                 <div className="flex items-baseline justify-between gap-3">
                   <span>
                     <span className="font-black">{l.qty}×</span> {l.item_name}
-                    <span className="text-[#77644f]"> @ {formatINR(l.unit_price_inr)}</span>
+                    <span className="text-sand"> @ {formatINR(l.unit_price_inr)}</span>
                   </span>
                   <span className="font-bold">{formatINR(l.qty * l.unit_price_inr)}</span>
                 </div>
@@ -145,7 +145,7 @@ export default async function BillPage({
 
           {/* totals */}
           <div className="space-y-1 border-t border-dashed border-[#2b2118]/20 px-6 py-3 text-sm">
-            <div className="flex justify-between text-[#77644f]">
+            <div className="flex justify-between text-sand">
               <span>Subtotal</span>
               <span>{formatINR(subtotal)}</span>
             </div>
@@ -156,12 +156,12 @@ export default async function BillPage({
               </div>
             )}
             {charges > 0 && (
-              <div className="flex justify-between text-[#77644f]">
+              <div className="flex justify-between text-sand">
                 <span>Packing / service</span>
                 <span>+{formatINR(charges)}</span>
               </div>
             )}
-            <div className="flex justify-between text-[#77644f]">
+            <div className="flex justify-between text-sand">
               <span>Delivery</span>
               <span>{delivery === 0 ? "FREE" : formatINR(delivery)}</span>
             </div>
@@ -169,7 +169,7 @@ export default async function BillPage({
               <span>Total</span>
               <span>{formatINR(grand)}</span>
             </div>
-            <p className="pt-1 text-xs text-[#77644f]">
+            <p className="pt-1 text-xs text-sand">
               Paid via {order.payment_method === "upi" ? "UPI" : "Cash on Delivery"}
               {order.payment_method === "cod" ? " — please keep change ready" : ""}
               ·{" "}
@@ -182,7 +182,7 @@ export default async function BillPage({
           {/* footer */}
           <div className="bg-[#faf3e6] px-6 py-4 text-center">
             <p className="font-display text-lg font-black">Dhonnobad for ordering!</p>
-            <p className="mt-1 text-xs text-[#77644f]">
+            <p className="mt-1 text-xs text-sand">
               Made with fire in Kolkata · No GST charged
               {settings.fssai ? (
                 <>

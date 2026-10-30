@@ -153,7 +153,7 @@ export default function BillTools({
           inputMode="numeric"
           placeholder="Split"
           aria-label="Split into N parts"
-          className="w-12 bg-transparent px-1 text-xs font-bold text-cream placeholder:text-sand/60 outline-none"
+          className="w-12 bg-transparent px-1 text-xs font-bold text-cream placeholder:text-sand/65 outline-none"
         />
         <button
           onClick={splitBill}

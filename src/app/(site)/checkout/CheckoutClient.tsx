@@ -219,7 +219,7 @@ export default function CheckoutClient({
   }
 
   const inputCls =
-    "w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm outline-none transition placeholder:text-sand/60 focus:border-gold/70";
+    "w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm outline-none transition placeholder:text-sand/65 focus:border-gold/70";
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">

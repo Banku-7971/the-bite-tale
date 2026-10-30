@@ -426,7 +426,7 @@ export default function PosClient({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search dishesâ€¦"
-            className="w-full rounded-2xl border border-cream/15 bg-white/5 py-3 pl-11 pr-4 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
+            className="w-full rounded-2xl border border-cream/15 bg-white/5 py-3 pl-11 pr-4 text-sm font-semibold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
           />
         </div>
 
@@ -771,7 +771,7 @@ export default function PosClient({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Customer name"
-              className="rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
+              className="rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
             />
             <input
               value={phone}
@@ -779,7 +779,7 @@ export default function PosClient({
               onBlur={lookupPoints}
               inputMode="numeric"
               placeholder="Mobile number"
-              className="rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
+              className="rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
             />
           </div>
 
@@ -797,7 +797,7 @@ export default function PosClient({
                     onChange={(e) => setRedeem(e.target.value)}
                     inputMode="numeric"
                     placeholder="Use pts"
-                    className="w-20 rounded-lg border border-cream/15 bg-white/5 px-2 py-1.5 text-xs font-bold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
+                    className="w-20 rounded-lg border border-cream/15 bg-white/5 px-2 py-1.5 text-xs font-bold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
                   />
                 </>
               ) : (
@@ -815,7 +815,7 @@ export default function PosClient({
                 onChange={(e) => setAddress(e.target.value)}
                 rows={2}
                 placeholder="Delivery address"
-                className="mt-2 w-full rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
+                className="mt-2 w-full rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
               />
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <div className="relative">
@@ -824,7 +824,7 @@ export default function PosClient({
                     onChange={(e) => setDistance(e.target.value)}
                     inputMode="decimal"
                     placeholder="Distance km"
-                    className="w-full rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
+                    className="w-full rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
                   />
                 </div>
                 <input
@@ -832,7 +832,7 @@ export default function PosClient({
                   onChange={(e) => setFeeOverride(e.target.value)}
                   inputMode="numeric"
                   placeholder={`Fee â‚¹ (blank = auto${fee > 0 ? ` ${fee}` : ""})`}
-                  className="rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
+                  className="rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
                 />
               </div>
               <p className="mt-1.5 text-[11px] font-semibold text-sand/90">
@@ -875,7 +875,7 @@ export default function PosClient({
                 onChange={(e) => setDiscountValue(e.target.value)}
                 inputMode="numeric"
                 placeholder="Discount"
-                className="w-full bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none"
+                className="w-full bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/65 outline-none"
               />
             </div>
             <input
@@ -883,7 +883,7 @@ export default function PosClient({
               onChange={(e) => setCharges(e.target.value)}
               inputMode="numeric"
               placeholder="Packing / service â‚¹"
-              className="rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
+              className="rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
             />
           </div>
 

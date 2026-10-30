@@ -45,7 +45,7 @@ export default async function CustomersPage({
             name="q"
             defaultValue={q}
             placeholder="Search name or phoneâ€¦"
-            className="w-48 rounded-full border border-cream/15 bg-white/5 px-4 py-2 text-xs font-bold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
+            className="w-48 rounded-full border border-cream/15 bg-white/5 px-4 py-2 text-xs font-bold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
           />
           <button
             type="submit"

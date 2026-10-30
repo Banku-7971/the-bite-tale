@@ -20,7 +20,7 @@ type ComboItem = {
 };
 
 const inputCls =
-  "w-full rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/60 focus:border-gold/70";
+  "w-full rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/65 focus:border-gold/70";
 
 const labelCls =
   "block text-xs font-bold uppercase tracking-wider text-sand/85 mt-2";

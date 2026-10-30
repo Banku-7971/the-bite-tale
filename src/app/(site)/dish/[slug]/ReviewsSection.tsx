@@ -182,7 +182,7 @@ export default function ReviewsSection({
                 maxLength={80}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Headline (optional)"
-                className="w-full rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/60 focus:border-gold/70"
+                className="w-full rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/65 focus:border-gold/70"
               />
               <textarea
                 value={body}
@@ -192,7 +192,7 @@ export default function ReviewsSection({
                 rows={3}
                 onChange={(e) => setBody(e.target.value)}
                 placeholder="How was it? Spice, portion, delivery…"
-                className="w-full resize-y rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/60 focus:border-gold/70"
+                className="w-full resize-y rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/65 focus:border-gold/70"
               />
               {msg && (
                 <p className={`rounded-xl border px-4 py-2.5 text-sm ${msg.ok ? "border-lime-500/50 bg-lime-500/10 text-lime-700" : "border-chili/50 bg-chili/10 text-chili"}`}>

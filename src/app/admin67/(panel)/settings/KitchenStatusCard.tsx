@@ -111,7 +111,7 @@ export default function KitchenStatusCard({
                 onChange={(e) => setNote(e.target.value)}
                 maxLength={120}
                 placeholder="e.g. Back at 5 PM â€” stock ran out!"
-                className="w-full rounded-xl border border-cream/20 bg-[#faf3e6] px-4 py-2.5 text-sm text-[#2b2118] outline-none transition placeholder:text-sand/60 focus:border-gold/70"
+                className="w-full rounded-xl border border-cream/20 bg-[#faf3e6] px-4 py-2.5 text-sm text-[#2b2118] outline-none transition placeholder:text-sand/65 focus:border-gold/70"
               />
               <button
                 type="button"

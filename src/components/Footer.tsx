@@ -47,7 +47,7 @@ export default function Footer() {
           </p>
         </div>
         <div className="text-sm">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#8a7a63]">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#a89880]">
             Visit / Call
           </p>
           <ul className="mt-4 space-y-3 text-[#cfc2ad]">
@@ -79,7 +79,7 @@ export default function Footer() {
           </ul>
         </div>
         <div className="text-sm">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#8a7a63]">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#a89880]">
             Explore
           </p>
           <ul className="mt-4 space-y-2.5 text-[#cfc2ad]">
@@ -126,7 +126,7 @@ export default function Footer() {
           BITE TALE
         </p>
       </div>
-      <div className="border-t border-white/10 px-4 py-5 text-center text-xs leading-relaxed text-[#8a7a63]">
+      <div className="border-t border-white/10 px-4 py-5 text-center text-xs leading-relaxed text-[#a89880]">
         © 2026 The Bite Tale · Made with fire in Kolkata
         <br />
         No GST charged

@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight, Bike, Check, Minus, Plus, Star, X } from "lucide-react";
@@ -238,6 +237,25 @@ export function AddOnSheet({
 
   const [chosen, setChosen] = useState<string[]>([]);
   const [qty, setQtyLocal] = useState(1);
+  // Exit animation: the sheet stays mounted while it animates out, then
+  // unmounts and only then reports closed (mirrors AnimatePresence behaviour).
+  const [closing, setClosing] = useState(false);
+
+  function requestClose() {
+    setClosing(true);
+  }
+
+  function finalizeClose() {
+    setClosing(false);
+    onClose();
+  }
+
+  useEffect(() => {
+    if (!closing) return;
+    const t = setTimeout(finalizeClose, 280); // failsafe if the event is missed
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [closing]);
 
   // The overlay mounts into <body> via a portal. Why: the card it lives in
   // carries a hover transform and overflow clip — a transformed ancestor
@@ -259,7 +277,7 @@ export function AddOnSheet({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
-        onClose();
+        requestClose();
       }
     };
     document.addEventListener("keydown", onKey);
@@ -271,6 +289,7 @@ export function AddOnSheet({
       clearTimeout(t);
       document.body.style.overflow = prevOverflow;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, onClose]);
 
   function toggle(id: string) {
@@ -285,7 +304,7 @@ export function AddOnSheet({
     // before the parent re-renders. Prevents flicker/glitch.
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        onClose();
+        requestClose();
         onAdded?.();
       });
     });
@@ -296,142 +315,136 @@ export function AddOnSheet({
     .filter((l) => l.id === item.id && l.addons.length > 0)
     .slice(0, 3);
 
+  // CSS classes for enter/exit (defined in globals.css)
+  const scrimClass = `pointer-events-auto absolute inset-0 bg-black/60 backdrop-blur-sm ${open ? "scrim-in" : "scrim-out"}`;
+  const sheetClass = `pointer-events-auto relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border border-cream/10 bg-coal shadow-2xl sm:max-w-md sm:rounded-3xl ${open ? "sheet-in" : "sheet-out"}`;
+
   const sheet = (
-    <AnimatePresence>
-      {open && (
-        <div className="pointer-events-none fixed inset-0 z-[95] flex items-end justify-center sm:items-center">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="pointer-events-auto absolute inset-0 bg-black/60 backdrop-blur-sm"
-          />
-          <motion.div
-            initial={{ y: 80, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 80, opacity: 0 }}
-            transition={{ type: "spring", damping: 30, stiffness: 320 }}
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Add extras to ${item.name}`}
-            className="pointer-events-auto relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border border-cream/10 bg-coal shadow-2xl sm:max-w-md sm:rounded-3xl"
+    <div className="pointer-events-none fixed inset-0 z-[95] flex items-end justify-center sm:items-center">
+      <div
+        className={scrimClass}
+        onClick={requestClose}
+        aria-hidden="true"
+      />
+      <div
+        className={sheetClass}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Add extras to ${item.name}`}
+      >
+        {/* header */}
+        <div className="flex items-center justify-between gap-3 border-b border-cream/10 bg-gradient-to-r from-gold/10 via-transparent to-chili/10 p-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <VegMark veg={item.is_veg} />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold">{item.name}</p>
+              <p className="text-xs text-sand/90">
+                Base {formatINR(item.price_inr)} · made once you order
+              </p>
+            </div>
+          </div>
+          <button
+            ref={closeRef}
+            onClick={requestClose}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cream/5 transition hover:bg-cream/10"
+            aria-label="Close add-ons"
           >
-            {/* header */}
-            <div className="flex items-center justify-between gap-3 border-b border-cream/10 bg-gradient-to-r from-gold/10 via-transparent to-chili/10 p-4">
-              <div className="flex min-w-0 items-center gap-3">
-                <VegMark veg={item.is_veg} />
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold">{item.name}</p>
-                  <p className="text-xs text-sand/90">
-                    Base {formatINR(item.price_inr)} · made once you order
-                  </p>
-                </div>
-              </div>
-              <button
-                ref={closeRef}
-                onClick={onClose}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cream/5 transition hover:bg-cream/10"
-                aria-label="Close add-ons"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="nice-scroll flex-1 overflow-y-auto p-4">
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-gold/90">
-                Make it heartier
-              </p>
-              <div className="mt-3 space-y-2">
-                {addOns.map((a) => {
-                  const on = chosen.includes(a.id);
-                  return (
-                    <button
-                      key={a.id}
-                      type="button"
-                      role="checkbox"
-                      aria-checked={on}
-                      onClick={() => toggle(a.id)}
-                      className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${
-                        on
-                          ? "border-gold bg-gold/10"
-                          : "border-cream/15 bg-night/40 hover:border-gold/40"
-                      }`}
-                    >
-                      <span
-                        className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 transition ${
-                          on ? "border-gold bg-gold" : "border-cream/30"
-                        }`}
-                        aria-hidden="true"
-                      >
-                        {on && <Check className="h-3.5 w-3.5 text-[#221809]" strokeWidth={3.5} />}
-                      </span>
-                      <span className="flex-1 text-sm font-bold">{a.name}</span>
-                      <span
-                        className={`font-display text-sm font-black ${on ? "text-gold" : "text-sand/85"}`}
-                      >
-                        +{formatINR(a.price)}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <label className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-cream/15 bg-night/40 px-4 py-3">
-                <span className="text-sm font-bold">Quantity</span>
-                <span className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setQtyLocal((q) => Math.max(1, q - 1))}
-                    aria-label="One fewer"
-                    className="grid h-7 w-7 place-items-center rounded-full border border-cream/20 transition hover:bg-cream/10 active:scale-90"
-                  >
-                    <Minus className="h-3.5 w-3.5" strokeWidth={3} />
-                  </button>
-                  <span className="min-w-6 text-center text-sm font-black">{qty}</span>
-                  <button
-                    type="button"
-                    onClick={() => setQtyLocal((q) => Math.min(20, q + 1))}
-                    aria-label="One more"
-                    className="grid h-7 w-7 place-items-center rounded-full border border-cream/20 transition hover:bg-cream/10 active:scale-90"
-                  >
-                    <Plus className="h-3.5 w-3.5" strokeWidth={3} />
-                  </button>
-                </span>
-              </label>
-
-              {inCart.length > 0 && (
-                <div className="mt-4 rounded-2xl border border-cream/10 bg-night/40 px-4 py-3">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-sand/90">
-                    Already in your cart
-                  </p>
-                  <ul className="mt-1.5 space-y-1">
-                    {inCart.map((l) => (
-                      <li key={l.addons.join("+") || "plain"} className="text-xs text-sand/90">
-                        <span className="font-bold text-cream">{l.qty}×</span>{" "}
-                        {addOnNames(item, l.addons) || "Plain"}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-
-            <div className="border-t border-cream/10 p-4">
-              <button
-                onClick={submit}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-black uppercase tracking-wider text-[#221809] shadow-xl shadow-gold/25 transition hover:brightness-110 active:scale-[0.98]"
-              >
-                Add {qty > 1 ? `${qty} ` : ""}to cart · {formatINR(total)}
-              </button>
-              <p className="mt-2 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-sand/85">
-                Prices verified on our server at checkout
-              </p>
-            </div>
-          </motion.div>
+            <X className="h-5 w-5" />
+          </button>
         </div>
-      )}
-    </AnimatePresence>
+
+        <div className="nice-scroll flex-1 overflow-y-auto p-4">
+          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-gold/90">
+            Make it heartier
+          </p>
+          <div className="mt-3 space-y-2">
+            {addOns.map((a) => {
+              const on = chosen.includes(a.id);
+              return (
+                <button
+                  key={a.id}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={on}
+                  onClick={() => toggle(a.id)}
+                  className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${
+                    on
+                      ? "border-gold bg-gold/10"
+                      : "border-cream/15 bg-night/40 hover:border-gold/40"
+                  }`}
+                >
+                  <span
+                    className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 transition ${
+                      on ? "border-gold bg-gold" : "border-cream/30"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {on && <Check className="h-3.5 w-3.5 text-[#221809]" strokeWidth={3.5} />}
+                  </span>
+                  <span className="flex-1 text-sm font-bold">{a.name}</span>
+                  <span
+                    className={`font-display text-sm font-black ${on ? "text-gold" : "text-sand/85"}`}
+                  >
+                    +{formatINR(a.price)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <label className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-cream/15 bg-night/40 px-4 py-3">
+            <span className="text-sm font-bold">Quantity</span>
+            <span className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setQtyLocal((q) => Math.max(1, q - 1))}
+                aria-label="One fewer"
+                className="grid h-7 w-7 place-items-center rounded-full border border-cream/20 transition hover:bg-cream/10 active:scale-90"
+              >
+                <Minus className="h-3.5 w-3.5" strokeWidth={3} />
+              </button>
+              <span className="min-w-6 text-center text-sm font-black">{qty}</span>
+              <button
+                type="button"
+                onClick={() => setQtyLocal((q) => Math.min(20, q + 1))}
+                aria-label="One more"
+                className="grid h-7 w-7 place-items-center rounded-full border border-cream/20 transition hover:bg-cream/10 active:scale-90"
+              >
+                <Plus className="h-3.5 w-3.5" strokeWidth={3} />
+              </button>
+            </span>
+          </label>
+
+          {inCart.length > 0 && (
+            <div className="mt-4 rounded-2xl border border-cream/10 bg-night/40 px-4 py-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-sand/90">
+                Already in your cart
+              </p>
+              <ul className="mt-1.5 space-y-1">
+                {inCart.map((l) => (
+                  <li key={l.addons.join("+") || "plain"} className="text-xs text-sand/90">
+                    <span className="font-bold text-cream">{l.qty}×</span>{" "}
+                    {addOnNames(item, l.addons) || "Plain"}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        <div className="border-t border-cream/10 p-4">
+          <button
+            onClick={submit}
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-black uppercase tracking-wider text-[#221809] shadow-xl shadow-gold/25 transition hover:brightness-110 active:scale-[0.98]"
+          >
+            Add {qty > 1 ? `${qty} ` : ""}to cart · {formatINR(total)}
+          </button>
+          <p className="mt-2 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-sand/85">
+            Prices verified on our server at checkout
+          </p>
+        </div>
+      </div>
+    </div>
   );
 
   // SSR-safe: the portal target only exists in the browser, and the sheet is

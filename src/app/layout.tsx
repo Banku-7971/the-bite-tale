@@ -62,12 +62,22 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${geistSans.variable} ${display.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Inline: skip boot splash if we've shown it this session. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(()=>{try{if(sessionStorage.getItem('bt-booted')){document.documentElement.setAttribute('data-boot','off');}else{sessionStorage.setItem('bt-booted','1');}}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body className="grain flex min-h-full flex-col bg-night text-cream">
-        {/* Boot loader — pure CSS, shows on open/reload then hides itself */}
+        {/* Boot loader — pure CSS, shows on open/reload then hides itself.
+            Hidden entirely on revisit via data-boot="off" on <html>. */}
         <div className="boot-loader" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.jpg" alt="" />
+          <img src="/logo-boot.jpg" alt="" />
           <p>THE BITE TALE</p>
           <span className="boot-bar">
             <span />

@@ -2,7 +2,6 @@
 
 import { usePathname } from "next/navigation";
 import { useMemo, useSyncExternalStore } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { ShoppingBag } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { formatINR, unitPrice, type MenuItem } from "@/lib/dishes";
@@ -51,39 +50,31 @@ export default function MobileCartBar({
     pathname.startsWith("/checkout") ||
     pathname.startsWith("/order");
 
+  if (hide) return null;
+
   return (
-    <AnimatePresence>
-      {!hide && (
-        <motion.div
-          initial={{ y: 90, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 90, opacity: 0 }}
-          transition={{ type: "spring", stiffness: 420, damping: 34 }}
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-gold/30 bg-white/95 px-4 py-3 shadow-[0_-14px_40px_-18px_rgba(122,90,40,0.55)] backdrop-blur-xl sm:hidden"
+    <div className="mcart-bar fixed inset-x-0 bottom-0 z-40 border-t border-gold/30 bg-white/95 px-4 py-3 shadow-[0_-14px_40px_-18px_rgba(122,90,40,0.55)] backdrop-blur-xl sm:hidden">
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sand/85">
+            <ShoppingBag className="h-3.5 w-3.5 text-gold" />
+            {count} {count === 1 ? "item" : "items"}
+          </p>
+          <p className="font-display text-lg font-black leading-tight">
+            {total > 0 ? formatINR(total) : "—"}
+          </p>
+        </div>
+        <button
+          onClick={openCart}
+          className={`shrink-0 rounded-full px-6 py-3 text-sm font-bold transition active:scale-95 ${
+            acceptingOrders
+              ? "bg-gold text-[#221809] shadow-lg shadow-gold/30"
+              : "bg-cream/10 text-sand/85"
+          }`}
         >
-          <div className="flex items-center gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sand/85">
-                <ShoppingBag className="h-3.5 w-3.5 text-gold" />
-                {count} {count === 1 ? "item" : "items"}
-              </p>
-              <p className="font-display text-lg font-black leading-tight">
-                {total > 0 ? formatINR(total) : "—"}
-              </p>
-            </div>
-            <button
-              onClick={openCart}
-              className={`shrink-0 rounded-full px-6 py-3 text-sm font-bold transition active:scale-95 ${
-                acceptingOrders
-                  ? "bg-gold text-[#221809] shadow-lg shadow-gold/30"
-                  : "bg-cream/10 text-sand/85"
-              }`}
-            >
-              {acceptingOrders ? "View cart" : "Kitchen closed"}
-            </button>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          {acceptingOrders ? "View cart" : "Kitchen closed"}
+        </button>
+      </div>
+    </div>
   );
 }

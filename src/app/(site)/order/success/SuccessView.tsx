@@ -85,21 +85,12 @@ export default function SuccessView({
       </p>
 
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        {phone ? (
-          <Link
-            href={`/orders?phone=${phone}`}
-            className="flex items-center gap-2 rounded-full bg-gold px-7 py-3 font-bold text-[#221809] transition hover:brightness-110"
-          >
-            Track your order <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
-          </Link>
-        ) : (
-          <Link
-            href="/orders"
-            className="rounded-full border border-cream/20 px-7 py-3 font-semibold transition hover:border-gold/60 hover:text-gold"
-          >
-            Track your order
-          </Link>
-        )}
+        <Link
+          href="/orders"
+          className="flex items-center gap-2 rounded-full bg-gold px-7 py-3 font-bold text-[#221809] transition hover:brightness-110"
+        >
+          Track your order <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
+        </Link>
         <Link
           href="/shop"
           className="flex items-center gap-2 rounded-full border border-cream/20 px-7 py-3 font-semibold transition hover:border-gold/60 hover:text-gold"

@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { ArrowRight, Ban, CheckCircle2, ChefHat, PackageOpen, Phone, Search } from "lucide-react";
+import { ArrowRight, Ban, CheckCircle2, ChefHat, LogIn, PackageOpen } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/dishes";
 import LiveRefresh from "./LiveRefresh";
 
 export const metadata = { title: "My orders — The Bite Tale" };
 
-// Depends on the looked-up phone — never static.
+// Depends on the logged-in session — never static.
 export const instant = false;
 
 type TrackedItem = { name: string; qty: number; price: number };
@@ -90,26 +90,22 @@ function Stepper({ status, orderType }: { status: string; orderType: string }) {
   );
 }
 
-export default async function MyOrdersPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ phone?: string }>;
-}) {
-  const sp = await searchParams;
-  const phone =
-    typeof sp.phone === "string" ? sp.phone.replace(/\D/g, "").slice(-10) : "";
-  const valid = /^[6-9][0-9]{9}$/.test(phone);
+export default async function MyOrdersPage() {
+  const supabase = await createClient();
+
+  // Orders are private: they live on the logged-in account, not on a phone
+  // number anyone could type in. No session → no orders, no exceptions.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   let rows: Tracked[] = [];
   let error: string | null = null;
-  if (valid) {
-    const supabase = await createClient();
-    const { data, error: rpcError } = await supabase.rpc("track_orders", {
-      p_phone: phone,
-    });
+  if (user) {
+    const { data, error: rpcError } = await supabase.rpc("track_orders_my");
     if (rpcError) {
       error = /PGRST202|42883|does not exist/i.test(rpcError.message)
-        ? "Live tracking needs the latest database update — run supabase/bills67.sql in the SQL Editor."
+        ? "Live tracking needs the latest database update — run supabase/orders-auth.sql in the SQL Editor."
         : "Could not load your orders. Please try again.";
     } else {
       rows = (Array.isArray(data) ? data : []) as Tracked[];
@@ -128,31 +124,8 @@ export default async function MyOrdersPage({
       </p>
       <h1 className="font-display mt-2 text-4xl font-black">My orders</h1>
       <p className="mt-2 text-sm text-sand/85">
-        Every order on your number — past and live, straight from the kitchen.
+        Your orders only — private to your account, straight from the kitchen.
       </p>
-
-      {/* phone lookup */}
-      <form action="/orders" className="mt-6 flex gap-2">
-        <label className="flex flex-1 items-center gap-2.5 rounded-full border border-cream/15 bg-card px-5 py-3 focus-within:border-gold/60">
-          <Phone className="h-4 w-4 shrink-0 text-sand/90" />
-          <span className="sr-only">Mobile number</span>
-          <input
-            name="phone"
-            defaultValue={phone}
-            inputMode="numeric"
-            maxLength={14}
-            required
-            placeholder="Your mobile number"
-            className="w-full bg-transparent text-sm outline-none placeholder:text-sand/65"
-          />
-        </label>
-        <button
-          type="submit"
-          className="flex shrink-0 items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-bold text-[#221809] transition hover:brightness-110"
-        >
-          <Search className="h-4 w-4" strokeWidth={2.5} /> Find
-        </button>
-      </form>
 
       {error && (
         <p className="mt-5 rounded-xl border border-chili/50 bg-chili/10 px-4 py-3 text-sm font-semibold text-chili">
@@ -160,24 +133,31 @@ export default async function MyOrdersPage({
         </p>
       )}
 
-      {!valid && !error && (
+      {!user && (
         <div className="premium-card mt-8 p-10 text-center">
-          <PackageOpen className="mx-auto h-12 w-12 text-sand/85" strokeWidth={1.5} />
+          <LogIn className="mx-auto h-12 w-12 text-sand/85" strokeWidth={1.5} />
           <p className="font-display mt-4 text-xl font-bold">
-            Enter the number you ordered with
+            Log in to track your orders
           </p>
           <p className="mt-2 text-sm text-sand/85">
-            No password needed — your orders live on your phone number. You&apos;ll
-            see live status the moment the kitchen starts cooking.
+            Your orders are private — they belong to your account, not to a
+            phone number anyone could type in. Log in and you&apos;ll see live
+            status the moment the kitchen starts cooking.
           </p>
+          <Link
+            href="/login?next=/orders"
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3 text-sm font-bold text-[#221809] transition hover:brightness-110"
+          >
+            Log in <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       )}
 
-      {valid && rows.length === 0 && !error && (
+      {user && rows.length === 0 && !error && (
         <div className="premium-card mt-8 p-10 text-center">
           <PackageOpen className="mx-auto h-12 w-12 text-sand/85" strokeWidth={1.5} />
           <p className="font-display mt-4 text-xl font-bold">
-            No orders on this number yet
+            No orders on your account yet
           </p>
           <Link
             href="/shop"

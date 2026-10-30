@@ -19,12 +19,14 @@ export default async function BillsPage({
   const sp = await searchParams;
   const supabase = await createClient();
 
-  // Default day = today in IST.
+  // Default view = all dates (newest first). Passing ?date=YYYY-MM-DD or
+  // picking a day in the UI narrows to that day; ?all=1 forces all dates.
   const TODAY = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata",
   }).format(new Date());
-  const all = sp.all === "1";
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(sp.date ?? "") ? sp.date! : TODAY;
+  const dateParam = /^\d{4}-\d{2}-\d{2}$/.test(sp.date ?? "") ? sp.date! : "";
+  const all = sp.all === "1" || !dateParam;
+  const date = dateParam || TODAY;
 
   let query = supabase.from("orders").select("*").order("created_at", { ascending: false });
 

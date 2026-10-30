@@ -407,8 +407,7 @@ export default function CheckoutClient({
           <div className="mt-4 rounded-2xl border border-gold/40 bg-gold/5 p-4 text-center">
             <p className="text-sm font-bold">Log in to place your order</p>
             <p className="mt-1 text-xs text-sand/85">
-              One account per person — keeps spam and fake orders out. Your cart
-              is saved.
+              Your cart is saved — log in and pick up right where you left off.
             </p>
             <Link
               href="/login?next=/checkout"

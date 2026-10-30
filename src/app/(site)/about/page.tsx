@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Flame, HeartHandshake, Leaf } from "lucide-react";
 
 export const metadata = {
-  title: "Our story — The Bite Tale",
+  title: "Our story â€” The Bite Tale",
   description: "Why The Bite Tale exists: honest Kolkata food from a Haritaki Bagan cloud kitchen.",
 };
 
@@ -15,11 +15,11 @@ export default function AboutPage() {
       <h1 className="font-display mt-2 text-4xl font-black sm:text-5xl">
         Born in a Haritaki Bagan kitchen, raised by Kolkata&apos;s hunger.
       </h1>
-      <div className="mt-8 space-y-5 leading-relaxed text-sand/75">
+      <div className="mt-8 space-y-5 leading-relaxed text-sand/90">
         <p>
           The Bite Tale started with one loaded bowl and a stubborn belief:
           Kolkata deserves cloud-kitchen food that tastes like someone&apos;s
-          thakuma supervised it. No frozen patties, no syrupy shortcuts —
+          thakuma supervised it. No frozen patties, no syrupy shortcuts â€”
           fresh bazaar veg, real chicken, a griddle that never cools and a
           wok that never lies.
         </p>
@@ -44,7 +44,7 @@ export default function AboutPage() {
           >
             <c.icon className="h-5 w-5 text-gold" />
             <p className="font-display mt-3 font-semibold">{c.t}</p>
-            <p className="mt-1 text-sm text-sand/60">{c.d}</p>
+            <p className="mt-1 text-sm text-sand/85">{c.d}</p>
           </div>
         ))}
       </div>

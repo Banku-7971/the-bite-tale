@@ -29,7 +29,7 @@ export function VegMark({ veg }: { veg: boolean }) {
 
 export default function DishCard({ item, index }: { item: MenuItem; index?: number }) {
   const { lines, add, setQty } = useCart();
-  // Stepper lines are the plain-quantity rows (no add-ons) — prices there are
+  // Stepper lines are the plain-quantity rows (no add-ons) â€” prices there are
   // the bare dish price. Add-on dishes manage themselves via the sheet below.
   const plainLine = lines.find((l) => l.id === item.id && l.addons.length === 0);
   const [justAdded, setJustAdded] = useState(false);
@@ -41,7 +41,7 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
   // on [open, onClose], so a fresh closure every render would thrash it.
   const closeSheet = useCallback(() => setSheetOpen(false), []);
 
-  // A dish the kitchen has switched off stays on the menu — it is just
+  // A dish the kitchen has switched off stays on the menu â€” it is just
   // marked "Not available" and cannot be ordered.
   const available = item.is_available !== false;
   const hasAddOns = (item.add_ons?.length ?? 0) > 0;
@@ -101,13 +101,13 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
             {formatINR(item.price_inr)}
           </p>
         </div>
-        <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-sand/65">
+        <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-sand/85">
           {item.description}
         </p>
         {(item.tags ?? []).length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1.5">
             {(item.tags ?? []).slice(0, 3).map((t) => (
-              <span key={t} className="rounded-full bg-cream/10 px-2.5 py-0.5 text-[11px] font-semibold text-sand/75">
+              <span key={t} className="rounded-full bg-cream/10 px-2.5 py-0.5 text-[11px] font-semibold text-sand/90">
                 {t}
               </span>
             ))}
@@ -115,30 +115,30 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
         )}
         {hasAddOns && (
           <p className="mt-1.5 text-[11px] font-bold uppercase tracking-wider text-gold/80">
-            Customisable · {(item.add_ons ?? []).map((a) => a.name).join(" · ")}
+            Customisable Â· {(item.add_ons ?? []).map((a) => a.name).join(" Â· ")}
           </p>
         )}
         <div className="mt-3 flex items-center justify-between gap-2">
           <Link
             href={`/dish/${item.slug}`}
-            className="flex min-w-0 items-center gap-2 text-xs font-bold text-sand/55 transition hover:text-gold"
+            className="flex min-w-0 items-center gap-2 text-xs font-bold text-sand/90 transition hover:text-gold"
           >
             <span className="shrink-0 text-[11px] font-black uppercase tracking-[0.2em] text-gold/80">
-              {typeof index === "number" ? `N°${String(index + 1).padStart(2, "0")}` : "TBT"}
+              {typeof index === "number" ? `NÂ°${String(index + 1).padStart(2, "0")}` : "TBT"}
             </span>
             <span className="flex items-center gap-1 truncate">
-              <Bike className="h-3.5 w-3.5 shrink-0" /> Free delivery over ₹499 · full
+              <Bike className="h-3.5 w-3.5 shrink-0" /> Free delivery over â‚¹499 Â· full
               story
               <ArrowRight className="h-3 w-3 shrink-0" />
             </span>
           </Link>
           {!available ? (
-            <span className="shrink-0 rounded-full bg-cream/10 px-4 py-1.5 text-sm font-bold text-sand/60">
+            <span className="shrink-0 rounded-full bg-cream/10 px-4 py-1.5 text-sm font-bold text-sand/85">
               Not available
             </span>
           ) : hasAddOns ? (
             // Dishes with options open the chooser sheet instead of adding
-            // silently — one cart line per bespoke combination.
+            // silently â€” one cart line per bespoke combination.
             <button
               onClick={() => setSheetOpen(true)}
               aria-label={`Add ${item.name} to your thali`}
@@ -218,7 +218,7 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
 
 /**
  * Add-on chooser: tick the extras, watch the total move, then
- * push one line into the cart. Only add-on IDs travel to the server — the
+ * push one line into the cart. Only add-on IDs travel to the server â€” the
  * database re-prices everything, so the sheet can never lie about money.
  */
 export function AddOnSheet({
@@ -240,7 +240,7 @@ export function AddOnSheet({
   const [qty, setQtyLocal] = useState(1);
 
   // The overlay mounts into <body> via a portal. Why: the card it lives in
-  // carries a hover transform and overflow clip — a transformed ancestor
+  // carries a hover transform and overflow clip â€” a transformed ancestor
   // becomes the containing block for `position: fixed`, so without the
   // portal the sheet squeezes into the card's box and snaps back and forth
   // between card-box and viewport as the hover state toggles. Portalled to
@@ -323,8 +323,8 @@ export function AddOnSheet({
                 <VegMark veg={item.is_veg} />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold">{item.name}</p>
-                  <p className="text-xs text-sand/55">
-                    Base {formatINR(item.price_inr)} · made once you order
+                  <p className="text-xs text-sand/90">
+                    Base {formatINR(item.price_inr)} Â· made once you order
                   </p>
                 </div>
               </div>
@@ -368,7 +368,7 @@ export function AddOnSheet({
                       </span>
                       <span className="flex-1 text-sm font-bold">{a.name}</span>
                       <span
-                        className={`font-display text-sm font-black ${on ? "text-gold" : "text-sand/60"}`}
+                        className={`font-display text-sm font-black ${on ? "text-gold" : "text-sand/85"}`}
                       >
                         +{formatINR(a.price)}
                       </span>
@@ -402,13 +402,13 @@ export function AddOnSheet({
 
               {inThali.length > 0 && (
                 <div className="mt-4 rounded-2xl border border-cream/10 bg-night/40 px-4 py-3">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-sand/50">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-sand/90">
                     Already in your thali
                   </p>
                   <ul className="mt-1.5 space-y-1">
                     {inThali.map((l) => (
-                      <li key={l.addons.join("+") || "plain"} className="text-xs text-sand/70">
-                        <span className="font-bold text-cream">{l.qty}×</span>{" "}
+                      <li key={l.addons.join("+") || "plain"} className="text-xs text-sand/90">
+                        <span className="font-bold text-cream">{l.qty}Ã—</span>{" "}
                         {addOnNames(item, l.addons) || "Plain"}
                       </li>
                     ))}
@@ -422,9 +422,9 @@ export function AddOnSheet({
                 onClick={submit}
                 className="flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-black uppercase tracking-wider text-[#221809] shadow-xl shadow-gold/25 transition hover:brightness-110 active:scale-[0.98]"
               >
-                Add {qty > 1 ? `${qty} ` : ""}to thali · {formatINR(total)}
+                Add {qty > 1 ? `${qty} ` : ""}to thali Â· {formatINR(total)}
               </button>
-              <p className="mt-2 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-sand/40">
+              <p className="mt-2 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-sand/85">
                 Prices verified on our server at checkout
               </p>
             </div>

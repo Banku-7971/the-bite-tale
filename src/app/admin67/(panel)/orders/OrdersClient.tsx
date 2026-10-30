@@ -36,11 +36,11 @@ const PILL: Record<string, string> = {
   preparing: "bg-chili/15 text-chili",
   out_for_delivery: "bg-sky-400/15 text-sky-700",
   delivered: "bg-lime-500/15 text-lime-700",
-  cancelled: "bg-cream/10 text-sand/60",
+  cancelled: "bg-cream/10 text-sand/85",
 };
 
 const PAY_PILL: Record<string, string> = {
-  pending: "bg-cream/10 text-sand/60",
+  pending: "bg-cream/10 text-sand/85",
   paid: "bg-lime-500/15 text-lime-700",
   unpaid: "bg-chili/15 text-chili",
 };
@@ -93,7 +93,7 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
             className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold capitalize transition ${
               filter === f
                 ? "bg-gold text-[#221809]"
-                : "border border-cream/15 text-sand/70 hover:text-cream"
+                : "border border-cream/15 text-sand/90 hover:text-cream"
             }`}
           >
             {f === "all" ? `All (${orders.length})` : f.replaceAll("_", " ")}
@@ -102,7 +102,7 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
       </div>
 
       {filtered.length === 0 ? (
-        <p className="mt-6 rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/60">
+        <p className="mt-6 rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/85">
           No orders in this bucket.
         </p>
       ) : (
@@ -119,7 +119,7 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                   <span className="text-sm font-bold">{o.customer_name}</span>
                   <a
                     href={`tel:${o.customer_phone}`}
-                    className="flex items-center gap-1 text-sm text-sand/60 transition hover:text-gold"
+                    className="flex items-center gap-1 text-sm text-sand/85 transition hover:text-gold"
                     aria-label={`Call ${o.customer_name} on ${o.customer_phone}`}
                   >
                     <Phone className="h-3.5 w-3.5" /> {o.customer_phone}
@@ -129,23 +129,23 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                   </span>
                 </div>
 
-                <p className="mt-2 text-sm text-sand/65">{o.address}</p>
-                <p className="mt-1 text-xs text-sand/45">
-                  #{o.id.slice(0, 8).toUpperCase()} ·{" "}
+                <p className="mt-2 text-sm text-sand/85">{o.address}</p>
+                <p className="mt-1 text-xs text-sand/85">
+                  #{o.id.slice(0, 8).toUpperCase()} Â·{" "}
                   {new Date(o.created_at).toLocaleString("en-IN", {
                     day: "numeric",
                     month: "short",
                     hour: "numeric",
                     minute: "2-digit",
                   })}
-                  · {o.payment_method.toUpperCase()}
-                  ·{" "}
+                  Â· {o.payment_method.toUpperCase()}
+                  Â·{" "}
                   <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${PAY_PILL[o.payment_status] ?? PAY_PILL.pending}`}>
                     {o.payment_status ?? "pending"}
                   </span>
                   {o.order_type === "dine_in" && (
                     <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-bold text-gold">
-                      Dine-in{o.table_label ? ` · ${o.table_label}` : ""}
+                      Dine-in{o.table_label ? ` Â· ${o.table_label}` : ""}
                     </span>
                   )}
                   {o.order_type === "pickup" && (
@@ -153,8 +153,8 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                       Pickup
                     </span>
                   )}
-                  {delivery > 0 ? ` · +${formatINR(delivery)} delivery` : " · FREE delivery"}
-                  {o.distance_km !== null && ` · ~${o.distance_km} km`}
+                  {delivery > 0 ? ` Â· +${formatINR(delivery)} delivery` : " Â· FREE delivery"}
+                  {o.distance_km !== null && ` Â· ~${o.distance_km} km`}
                 </p>
 
                 {notice?.id === o.id && (
@@ -171,7 +171,7 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                   <button
                     onClick={() => setOpen(open === o.id ? null : o.id)}
                     aria-expanded={open === o.id}
-                    className="flex items-center gap-1 rounded-full border border-cream/15 px-3.5 py-1.5 text-xs font-bold text-sand/70 transition hover:text-cream"
+                    className="flex items-center gap-1 rounded-full border border-cream/15 px-3.5 py-1.5 text-xs font-bold text-sand/90 transition hover:text-cream"
                   >
                     {o.items.length} items
                     <ChevronDown className={`h-3.5 w-3.5 transition ${open === o.id ? "rotate-180" : ""}`} />
@@ -185,7 +185,7 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                     className="rounded-full border border-gold/40 bg-[#faf3e6] px-3.5 py-1.5 text-xs font-bold text-gold outline-none disabled:opacity-50"
                     aria-label={`Update status for order ${o.id.slice(0, 8).toUpperCase()}`}
                   >
-                    <option value="">Move to…</option>
+                    <option value="">Move toâ€¦</option>
                     {FILTERS.slice(1)
                       .filter((s) => s !== o.status)
                       .map((s) => (
@@ -203,7 +203,7 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                         className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${
                           o.payment_status === ps
                             ? "border-gold bg-gold/10 text-gold"
-                            : "border-cream/20 text-sand/70"
+                            : "border-cream/20 text-sand/90"
                         } ${pendingPayId === o.id ? "opacity-50" : ""}`}
                       >
                         {ps.charAt(0).toUpperCase() + ps.slice(1)}
@@ -212,7 +212,7 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                   </div>
                   <Link
                     href={`/admin67/orders/${o.id}/bill`}
-                    className="flex items-center gap-1 rounded-full border border-cream/20 px-3.5 py-1.5 text-xs font-bold text-sand/70 transition hover:border-gold/60 hover:text-gold"
+                    className="flex items-center gap-1 rounded-full border border-cream/20 px-3.5 py-1.5 text-xs font-bold text-sand/90 transition hover:border-gold/60 hover:text-gold"
                   >
                     <ReceiptText className="h-3.5 w-3.5" /> Bill
                   </Link>
@@ -226,8 +226,8 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                   <ul className="mt-3 space-y-1.5 border-t border-cream/10 pt-3 text-sm">
                     {o.items.map((it, i) => (
                       <li key={i} className="flex justify-between gap-3">
-                        <span className="text-sand/80">
-                          <span className="font-bold text-cream">{it.qty}×</span> {it.item_name}
+                        <span className="text-sand/90">
+                          <span className="font-bold text-cream">{it.qty}Ã—</span> {it.item_name}
                         </span>
                         <span className="font-semibold">{formatINR(it.unit_price_inr * it.qty)}</span>
                       </li>

@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/dishes";
 
-export const metadata = { title: "Daily Sales — Admin" };
+export const metadata = { title: "Daily Sales â€” Admin" };
 
 type DailySale = {
   sale_date: string;
@@ -16,7 +16,7 @@ type DailySale = {
 
 export default async function DailySalesPage() {
   const supabase = await createClient();
-  // ISO "YYYY-MM-DD" in IST — matches daily_sales.sale_date exactly.
+  // ISO "YYYY-MM-DD" in IST â€” matches daily_sales.sale_date exactly.
   // (en-IN formatting is day-first, which cannot build a timestamp.)
   const TODAY = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata",
@@ -86,8 +86,8 @@ export default async function DailySalesPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-black">Daily sales</h1>
-          <p className="mt-1 text-sm text-sand/60">
-            {TODAY} · cash, UPI and order counts
+          <p className="mt-1 text-sm text-sand/85">
+            {TODAY} Â· cash, UPI and order counts
           </p>
         </div>
       </div>
@@ -95,7 +95,7 @@ export default async function DailySalesPage() {
       {/* KPI cards */}
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="premium-card p-5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-sand/55">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-sand/90">
             Orders today
           </p>
           <p className="font-display mt-1 text-3xl font-black text-gold">
@@ -103,7 +103,7 @@ export default async function DailySalesPage() {
           </p>
         </div>
         <div className="premium-card p-5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-sand/55">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-sand/90">
             Gross revenue
           </p>
           <p className="font-display mt-1 text-3xl font-black text-gold">
@@ -111,7 +111,7 @@ export default async function DailySalesPage() {
           </p>
         </div>
         <div className="premium-card p-5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-sand/55">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-sand/90">
             Cash (COD)
           </p>
           <p className="font-display mt-1 text-3xl font-black text-gold">
@@ -119,7 +119,7 @@ export default async function DailySalesPage() {
           </p>
         </div>
         <div className="premium-card p-5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-sand/55">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-sand/90">
             UPI
           </p>
           <p className="font-display mt-1 text-3xl font-black text-gold">
@@ -130,7 +130,7 @@ export default async function DailySalesPage() {
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="premium-card p-5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-sand/55">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-sand/90">
             Paid
           </p>
           <p className="font-display mt-1 text-3xl font-black text-lime-700">
@@ -138,7 +138,7 @@ export default async function DailySalesPage() {
           </p>
         </div>
         <div className="premium-card p-5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-sand/55">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-sand/90">
             Pending payment
           </p>
           <p className="font-display mt-1 text-3xl font-black text-chili">
@@ -146,7 +146,7 @@ export default async function DailySalesPage() {
           </p>
         </div>
         <div className="premium-card p-5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-sand/55">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-sand/90">
             Delivery fees
           </p>
           <p className="font-display mt-1 text-3xl font-black text-gold">
@@ -154,7 +154,7 @@ export default async function DailySalesPage() {
           </p>
         </div>
         <div className="premium-card p-5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-sand/55">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-sand/90">
             Net (after delivery)
           </p>
           <p className="font-display mt-1 text-3xl font-black text-gold">
@@ -168,14 +168,14 @@ export default async function DailySalesPage() {
         <h2 className="font-display text-lg font-bold">Top dishes today</h2>
         <div className="mt-4">
           {topDishes.length === 0 ? (
-            <p className="text-sm text-sand/50">No dishes sold today yet.</p>
+            <p className="text-sm text-sand/90">No dishes sold today yet.</p>
           ) : (
             <ul className="space-y-2">
               {topDishes.map((d) => (
                 <li key={d.name} className="flex items-center justify-between gap-3 border-b border-cream/5 pb-2 last:border-0 text-sm">
                   <span className="font-semibold">{d.name}</span>
                   <div className="flex items-center gap-3 text-right">
-                    <span className="font-bold text-sand/60">{d.qty}×</span>
+                    <span className="font-bold text-sand/85">{d.qty}Ã—</span>
                     <span className="font-black text-gold">{formatINR(d.revenue)}</span>
                   </div>
                 </li>
@@ -190,7 +190,7 @@ export default async function DailySalesPage() {
         <h2 className="font-display text-lg font-bold">Orders today</h2>
         <div className="mt-4 space-y-2">
           {(orders ?? []).length === 0 ? (
-            <p className="text-sm text-sand/50">No orders today yet.</p>
+            <p className="text-sm text-sand/90">No orders today yet.</p>
           ) : (
             (orders ?? []).map((o) => (
               <div
@@ -199,8 +199,8 @@ export default async function DailySalesPage() {
               >
                 <div className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{o.customer_name}</span>
-                  <span className="block text-[11px] text-sand/50">
-                    #{o.id.slice(0, 8).toUpperCase()} ·{" "}
+                  <span className="block text-[11px] text-sand/90">
+                    #{o.id.slice(0, 8).toUpperCase()} Â·{" "}
                     {new Date(o.created_at).toLocaleTimeString("en-IN", {
                       hour: "numeric",
                       minute: "2-digit",
@@ -226,16 +226,16 @@ export default async function DailySalesPage() {
           <table className="w-full text-left text-sm border-collapse">
             <thead>
               <tr className="border-b border-cream/10">
-                <th className="pb-2 text-xs font-bold uppercase text-sand/50">Date</th>
-                <th className="pb-2 text-xs font-bold uppercase text-sand/50 text-right">Orders</th>
-                <th className="pb-2 text-xs font-bold uppercase text-sand/50 text-right">Revenue</th>
-                <th className="pb-2 text-xs font-bold uppercase text-sand/50 text-right">Cash</th>
-                <th className="pb-2 text-xs font-bold uppercase text-sand/50 text-right">UPI</th>
+                <th className="pb-2 text-xs font-bold uppercase text-sand/90">Date</th>
+                <th className="pb-2 text-xs font-bold uppercase text-sand/90 text-right">Orders</th>
+                <th className="pb-2 text-xs font-bold uppercase text-sand/90 text-right">Revenue</th>
+                <th className="pb-2 text-xs font-bold uppercase text-sand/90 text-right">Cash</th>
+                <th className="pb-2 text-xs font-bold uppercase text-sand/90 text-right">UPI</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-cream/5">
               {(sales ?? []).map((s) => (
-                <tr key={s.sale_date} className="text-sand/70">
+                <tr key={s.sale_date} className="text-sand/90">
                   <td className="py-2 font-mono">{s.sale_date}</td>
                   <td className="py-2 text-right font-semibold">{Number(s.order_count) || 0}</td>
                   <td className="py-2 text-right">{formatINR(Number(s.gross_revenue) || 0)}</td>

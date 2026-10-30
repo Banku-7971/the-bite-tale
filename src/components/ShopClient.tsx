@@ -75,13 +75,13 @@ export default function ShopClient({
       {/* search + filters */}
       <div className="flex flex-col gap-3 sm:flex-row">
         <label className="flex flex-1 items-center gap-2.5 rounded-full border border-cream/15 bg-card px-5 py-3 focus-within:border-gold/60">
-          <Search className="h-4 w-4 shrink-0 text-sand/50" />
+          <Search className="h-4 w-4 shrink-0 text-sand/90" />
           <span className="sr-only">Search the menu</span>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search bowls, sandwiches, pasta, maggie…"
-            className="w-full bg-transparent text-sm outline-none placeholder:text-sand/40"
+            placeholder="Search bowls, sandwiches, pasta, maggieâ€¦"
+            className="w-full bg-transparent text-sm outline-none placeholder:text-sand/60"
             maxLength={60}
             type="search"
           />
@@ -93,7 +93,7 @@ export default function ShopClient({
             className={`flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-bold transition ${
               vegOnly
                 ? "border-leaf bg-leaf/20 text-cream"
-                : "border-cream/15 bg-card text-sand/70 hover:border-leaf/60"
+                : "border-cream/15 bg-card text-sand/90 hover:border-leaf/60"
             }`}
           >
             <Leaf className="h-4 w-4" /> Veg
@@ -104,7 +104,7 @@ export default function ShopClient({
             className={`flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-bold transition ${
               bestOnly
                 ? "border-gold bg-gold/15 text-gold"
-                : "border-cream/15 bg-card text-sand/70 hover:border-gold/50"
+                : "border-cream/15 bg-card text-sand/90 hover:border-gold/50"
             }`}
           >
             <Star className="h-4 w-4" /> Specials
@@ -115,10 +115,10 @@ export default function ShopClient({
             className={`rounded-full border px-4 py-3 text-sm font-bold transition ${
               maxPrice !== null
                 ? "border-gold bg-gold/15 text-gold"
-                : "border-cream/15 bg-card text-sand/70 hover:border-gold/50"
+                : "border-cream/15 bg-card text-sand/90 hover:border-gold/50"
             }`}
           >
-            Under ₹{priceCap}
+            Under â‚¹{priceCap}
           </button>
           {notAvailableCount > 0 && (
             <button
@@ -127,7 +127,7 @@ export default function ShopClient({
               className={`rounded-full border px-4 py-3 text-sm font-bold transition ${
                 availableOnly
                   ? "border-chili bg-chili/15 text-chili"
-                  : "border-cream/15 bg-card text-sand/70 hover:border-chili/50"
+                  : "border-cream/15 bg-card text-sand/90 hover:border-chili/50"
               }`}
             >
               Available only ({notAvailableCount} off)
@@ -148,7 +148,7 @@ export default function ShopClient({
               className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold transition ${
                 active
                   ? "bg-gold text-[#221809] shadow-lg shadow-gold/25"
-                  : "border border-cream/15 bg-card text-sand/70 hover:border-gold/50 hover:text-cream"
+                  : "border border-cream/15 bg-card text-sand/90 hover:border-gold/50 hover:text-cream"
               }`}
             >
               {c.name}
@@ -157,7 +157,7 @@ export default function ShopClient({
         })}
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-sand/55">
+      <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-sand/90">
         <p aria-live="polite">
           Showing{" "}
           <span className="font-bold text-cream">{filtered.length}</span> of{" "}
@@ -166,7 +166,7 @@ export default function ShopClient({
         {filtersActive && (
           <button
             onClick={clearFilters}
-            className="flex items-center gap-1 rounded-full border border-cream/15 px-3 py-1 text-xs font-bold text-sand/70 transition hover:border-chili/60 hover:text-chili"
+            className="flex items-center gap-1 rounded-full border border-cream/15 px-3 py-1 text-xs font-bold text-sand/90 transition hover:border-chili/60 hover:text-chili"
           >
             <X className="h-3 w-3" /> Clear filters
           </button>
@@ -176,7 +176,7 @@ export default function ShopClient({
       {filtered.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-cream/15 p-12 text-center">
           <p className="font-display text-2xl">Nothing matched that craving</p>
-          <p className="mt-2 text-sm text-sand/60">
+          <p className="mt-2 text-sm text-sand/85">
             Try clearing the search or picking another category.
           </p>
         </div>

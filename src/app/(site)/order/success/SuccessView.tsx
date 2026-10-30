@@ -27,12 +27,12 @@ export default function SuccessView({
       <h1 className="font-display mt-6 text-4xl font-black sm:text-5xl">
         Order confirmed!
       </h1>
-      <p className="mt-4 text-sand/70">
+      <p className="mt-4 text-sand/90">
         Dhonnobad! Your food hits the flame now
         {showTotal && (
           <>
             {" "}
-            — <span className="font-bold text-gold">{formatINR(total)}</span>{" "}
+            â€” <span className="font-bold text-gold">{formatINR(total)}</span>{" "}
             payable on delivery
           </>
         )}
@@ -40,7 +40,7 @@ export default function SuccessView({
       </p>
 
       {id && (
-        <p className="mx-auto mt-4 w-fit rounded-full border border-cream/15 bg-card px-4 py-2 font-mono text-xs text-sand/70">
+        <p className="mx-auto mt-4 w-fit rounded-full border border-cream/15 bg-card px-4 py-2 font-mono text-xs text-sand/90">
           Order #{id.slice(0, 8).toUpperCase()}
         </p>
       )}
@@ -48,13 +48,13 @@ export default function SuccessView({
       {showTotal && (
         <dl className="mx-auto mt-5 w-fit space-y-1 rounded-2xl border border-cream/15 bg-card px-5 py-4 text-sm">
           {subtotal > 0 && (
-            <div className="flex justify-between gap-8 text-sand/70">
+            <div className="flex justify-between gap-8 text-sand/90">
               <dt>Subtotal</dt>
               <dd className="font-semibold text-cream">{formatINR(subtotal)}</dd>
             </div>
           )}
           {hasDelivery && (
-            <div className="flex justify-between gap-8 text-sand/70">
+            <div className="flex justify-between gap-8 text-sand/90">
               <dt>Delivery</dt>
               <dd className="font-semibold text-cream">
                 {delivery === 0 ? "FREE" : formatINR(delivery)}
@@ -66,7 +66,7 @@ export default function SuccessView({
             <dd className="font-display text-lg text-gold">{formatINR(total)}</dd>
           </div>
           {dist && (
-            <div className="flex justify-between gap-8 text-xs text-sand/55">
+            <div className="flex justify-between gap-8 text-xs text-sand/90">
               <dt>Distance</dt>
               <dd>~{dist} km from the kitchen</dd>
             </div>
@@ -75,11 +75,11 @@ export default function SuccessView({
       )}
 
       <p className="mx-auto mt-4 flex w-fit items-center gap-2 rounded-full bg-gold/10 px-5 py-2.5 text-sm font-semibold text-gold">
-        <Radio className="h-4 w-4" /> Watch it cook live — placed → preparing →
+        <Radio className="h-4 w-4" /> Watch it cook live â€” placed â†’ preparing â†’
         on its way
       </p>
 
-      <p className="mt-4 flex items-center justify-center gap-2 text-sm text-sand/60">
+      <p className="mt-4 flex items-center justify-center gap-2 text-sm text-sand/85">
         <Phone className="h-4 w-4" /> Need to change something? Call us and we
         will update it before it leaves the kitchen.
       </p>

@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { MenuItem } from "@/lib/dishes";
 import { listModifierGroups } from "../modifiers/actions";
 
-export const metadata = { title: "Menu — Admin" };
+export const metadata = { title: "Menu â€” Admin" };
 
 export default async function AdminMenuPage() {
   const supabase = await createClient();
@@ -16,7 +16,7 @@ export default async function AdminMenuPage() {
   return (
     <div>
       <h1 className="font-display text-3xl font-black">Menu</h1>
-      <p className="mt-1 text-sm text-sand/60">
+      <p className="mt-1 text-sm text-sand/85">
         Add dishes with photos, prices and tags. Link modifier groups (spice,
         sides, toppings) on the edit form. Changes go live on the site instantly.
       </p>

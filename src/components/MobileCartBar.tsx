@@ -63,12 +63,12 @@ export default function MobileCartBar({
         >
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sand/60">
+              <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sand/85">
                 <ShoppingBag className="h-3.5 w-3.5 text-gold" />
                 {count} {count === 1 ? "item" : "items"}
               </p>
               <p className="font-display text-lg font-black leading-tight">
-                {total > 0 ? formatINR(total) : "—"}
+                {total > 0 ? formatINR(total) : "â€”"}
               </p>
             </div>
             <button
@@ -76,7 +76,7 @@ export default function MobileCartBar({
               className={`shrink-0 rounded-full px-6 py-3 text-sm font-bold transition active:scale-95 ${
                 acceptingOrders
                   ? "bg-gold text-[#221809] shadow-lg shadow-gold/30"
-                  : "bg-cream/10 text-sand/60"
+                  : "bg-cream/10 text-sand/85"
               }`}
             >
               {acceptingOrders ? "View cart" : "Kitchen closed"}

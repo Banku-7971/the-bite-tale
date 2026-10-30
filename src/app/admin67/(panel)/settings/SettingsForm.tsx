@@ -12,9 +12,9 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
   );
 
   const inputCls =
-    "mt-1.5 w-full rounded-xl border border-cream/20 bg-[#faf3e6] px-4 py-2.5 text-sm text-[#2b2118] outline-none transition placeholder:text-sand/40 focus:border-gold/70";
+    "mt-1.5 w-full rounded-xl border border-cream/20 bg-[#faf3e6] px-4 py-2.5 text-sm text-[#2b2118] outline-none transition placeholder:text-sand/60 focus:border-gold/70";
   const labelCls =
-    "block text-xs font-bold uppercase tracking-wider text-sand/60";
+    "block text-xs font-bold uppercase tracking-wider text-sand/85";
 
   return (
     <form
@@ -36,7 +36,7 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
         </label>
         <label className={labelCls}>
           FSSAI Lic. No.
-          <input name="fssai" maxLength={30} defaultValue={initial.fssai} placeholder="Applied for…" className={inputCls} />
+          <input name="fssai" maxLength={30} defaultValue={initial.fssai} placeholder="Applied forâ€¦" className={inputCls} />
         </label>
         <label className={`${labelCls} sm:col-span-2`}>
           Announcement bar (empty = hidden)
@@ -49,7 +49,7 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
           />
         </label>
         <label className={labelCls}>
-          Delivery fee (₹)
+          Delivery fee (â‚¹)
           <input
             name="delivery_fee"
             required
@@ -59,7 +59,7 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
           />
         </label>
         <label className={labelCls}>
-          Free delivery above (₹)
+          Free delivery above (â‚¹)
           <input
             name="free_delivery_at"
             required
@@ -71,7 +71,7 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
       </div>
 
       <h2 className="font-display mt-8 text-lg font-bold text-[#2b2118]">
-        Delivery zones <span className="text-xs font-normal text-sand/60">(base fee covers first X km, then ₹/km)</span>
+        Delivery zones <span className="text-xs font-normal text-sand/85">(base fee covers first X km, then â‚¹/km)</span>
       </h2>
       <div className="mt-3 grid gap-4 sm:grid-cols-2">
         <label className={labelCls}>
@@ -87,7 +87,7 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
           <input name="delivery_base_km" required inputMode="decimal" defaultValue={initial.baseKm} className={inputCls} />
         </label>
         <label className={labelCls}>
-          ₹ per extra km
+          â‚¹ per extra km
           <input name="delivery_per_km" required inputMode="numeric" defaultValue={initial.perKm} className={inputCls} />
         </label>
         <label className={`${labelCls} sm:col-span-2`}>
@@ -103,7 +103,7 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
       )}
       {"ok" in state && state.ok && (
         <p className="mt-4 flex items-center gap-2 rounded-xl border border-lime-500/50 bg-lime-500/10 px-4 py-3 text-sm text-lime-700">
-          <CheckCircle2 className="h-4 w-4" /> Saved — live across the site in a minute or two.
+          <CheckCircle2 className="h-4 w-4" /> Saved â€” live across the site in a minute or two.
         </p>
       )}
 

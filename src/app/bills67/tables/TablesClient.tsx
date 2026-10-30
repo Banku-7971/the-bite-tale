@@ -49,15 +49,15 @@ export default function TablesClient({
     <div>
       <div>
         <h1 className="font-display text-3xl font-black text-gold">Dine-in tables</h1>
-        <p className="mt-1 text-sm text-sand/60">
-          {rows.length} tables · {occupiedCount} occupied · a table frees up when
+        <p className="mt-1 text-sm text-sand/85">
+          {rows.length} tables Â· {occupiedCount} occupied Â· a table frees up when
           its bill is settled (paid) or voided
         </p>
       </div>
 
       {!dbReady && (
         <div className="mt-4 rounded-2xl border border-chili/40 bg-chili/10 px-4 py-3 text-sm font-semibold text-chili">
-          Tables live in the database — run supabase/bills67.sql in the SQL Editor first.
+          Tables live in the database â€” run supabase/bills67.sql in the SQL Editor first.
         </div>
       )}
 
@@ -67,14 +67,14 @@ export default function TablesClient({
           value={label}
           onChange={(e) => setLabel(e.target.value)}
           placeholder="Table name (e.g. T1, Balcony 2)"
-          className="min-w-[200px] flex-1 rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/40 outline-none focus:border-gold/60"
+          className="min-w-[200px] flex-1 rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
         />
         <input
           value={seats}
           onChange={(e) => setSeats(e.target.value)}
           inputMode="numeric"
           placeholder="Seats"
-          className="w-24 rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/40 outline-none focus:border-gold/60"
+          className="w-24 rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
         />
         <button
           onClick={() => {
@@ -94,8 +94,8 @@ export default function TablesClient({
 
       {/* list */}
       {rows.length === 0 ? (
-        <p className="mt-8 rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/60">
-          No tables yet — add your first one above.
+        <p className="mt-8 rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/85">
+          No tables yet â€” add your first one above.
         </p>
       ) : (
         <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -107,7 +107,7 @@ export default function TablesClient({
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="font-display text-xl font-black text-cream">{t.label}</p>
-                  <p className="flex items-center gap-1 text-xs font-semibold text-sand/50">
+                  <p className="flex items-center gap-1 text-xs font-semibold text-sand/90">
                     <Users className="h-3 w-3" /> {t.seats} seats
                   </p>
                 </div>
@@ -130,14 +130,14 @@ export default function TablesClient({
                     href={`/bills67/bills/${t.billId}`}
                     className="mt-1 inline-block font-bold text-gold underline-offset-2 hover:underline"
                   >
-                    Open bill →
+                    Open bill â†’
                   </Link>
                 </div>
               )}
               {t.occupied && !t.billId && (
                 <div className="mt-3 rounded-xl border border-gold/30 bg-gold/5 px-3 py-2 text-xs">
                   <p className="font-bold text-gold">Held bill on this table</p>
-                  <p className="mt-0.5 text-sand/60">
+                  <p className="mt-0.5 text-sand/85">
                     Resume it from the New bill screen.
                   </p>
                 </div>
@@ -148,7 +148,7 @@ export default function TablesClient({
                   onClick={() =>
                     setEditing({ id: t.id, label: t.label, seats: String(t.seats) })
                   }
-                  className="rounded-full border border-cream/15 px-3 py-1.5 text-[11px] font-bold text-sand/70 transition hover:text-cream"
+                  className="rounded-full border border-cream/15 px-3 py-1.5 text-[11px] font-bold text-sand/90 transition hover:text-cream"
                 >
                   Rename
                 </button>
@@ -158,7 +158,7 @@ export default function TablesClient({
                       run(() => deleteTable(t.id), t.id);
                   }}
                   disabled={pending}
-                  className="flex items-center gap-1 rounded-full border border-cream/15 px-3 py-1.5 text-[11px] font-bold text-sand/60 transition hover:border-chili/50 hover:text-chili disabled:opacity-50"
+                  className="flex items-center gap-1 rounded-full border border-cream/15 px-3 py-1.5 text-[11px] font-bold text-sand/85 transition hover:border-chili/50 hover:text-chili disabled:opacity-50"
                 >
                   <Trash2 className="h-3 w-3" /> Delete
                 </button>
@@ -212,7 +212,7 @@ export default function TablesClient({
               </button>
               <button
                 onClick={() => setEditing(null)}
-                className="rounded-2xl border border-cream/15 px-4 text-sm font-bold text-sand/70"
+                className="rounded-2xl border border-cream/15 px-4 text-sm font-bold text-sand/90"
               >
                 Cancel
               </button>

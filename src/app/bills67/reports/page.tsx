@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/dishes";
 import { Ban } from "lucide-react";
 
-export const metadata = { title: "Reports — POS" };
+export const metadata = { title: "Reports â€” POS" };
 
 type SP = { from?: string; to?: string };
 
@@ -73,7 +73,7 @@ export default async function ReportsPage({
 
   const KPI = ({ label, value, accent }: { label: string; value: string; accent?: string }) => (
     <div className="premium-card p-4">
-      <p className="text-[10px] font-bold uppercase tracking-wider text-sand/55">{label}</p>
+      <p className="text-[10px] font-bold uppercase tracking-wider text-sand/90">{label}</p>
       <p className={`font-display mt-1 text-2xl font-black ${accent ?? "text-gold"}`}>{value}</p>
     </div>
   );
@@ -83,11 +83,11 @@ export default async function ReportsPage({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-black text-gold">Reports</h1>
-          <p className="mt-1 text-sm text-sand/60">
-            {from === to ? from : `${from} → ${to}`} · Kolkata days
+          <p className="mt-1 text-sm text-sand/85">
+            {from === to ? from : `${from} â†’ ${to}`} Â· Kolkata days
           </p>
         </div>
-        {/* GET form — no JS needed */}
+        {/* GET form â€” no JS needed */}
         <form className="flex flex-wrap items-center gap-2" action="/bills67/reports">
           <input
             type="date"
@@ -121,7 +121,7 @@ export default async function ReportsPage({
         <KPI label="Delivery fees" value={formatINR(deliveryFees)} />
         <KPI
           label="Unsettled bills"
-          value={`${unpaid.length} · ${formatINR(unpaid.reduce((n, o) => n + grand(o), 0))}`}
+          value={`${unpaid.length} Â· ${formatINR(unpaid.reduce((n, o) => n + grand(o), 0))}`}
           accent={unpaid.length > 0 ? "text-chili" : "text-gold"}
         />
       </div>
@@ -140,8 +140,8 @@ export default async function ReportsPage({
               const rev = a.reduce((n, o) => n + grand(o), 0);
               return (
                 <li key={label as string} className="flex justify-between">
-                  <span className="font-semibold text-sand/70">
-                    {label as string} · {a.length}
+                  <span className="font-semibold text-sand/90">
+                    {label as string} Â· {a.length}
                   </span>
                   <span className="font-black text-gold">{formatINR(rev)}</span>
                 </li>
@@ -153,14 +153,14 @@ export default async function ReportsPage({
           <h2 className="font-display text-base font-bold">By payment</h2>
           <ul className="mt-3 space-y-2 text-sm">
             <li className="flex justify-between">
-              <span className="font-semibold text-sand/70">
-                Cash · {live.filter((o) => o.payment_method === "cod").length}
+              <span className="font-semibold text-sand/90">
+                Cash Â· {live.filter((o) => o.payment_method === "cod").length}
               </span>
               <span className="font-black text-gold">{formatINR(cash)}</span>
             </li>
             <li className="flex justify-between">
-              <span className="font-semibold text-sand/70">
-                UPI · {live.filter((o) => o.payment_method === "upi").length}
+              <span className="font-semibold text-sand/90">
+                UPI Â· {live.filter((o) => o.payment_method === "upi").length}
               </span>
               <span className="font-black text-gold">{formatINR(upi)}</span>
             </li>
@@ -170,8 +170,8 @@ export default async function ReportsPage({
           <h2 className="font-display text-base font-bold">Settlement</h2>
           <ul className="mt-3 space-y-2 text-sm">
             <li className="flex justify-between">
-              <span className="font-semibold text-sand/70">
-                Paid · {live.filter((o) => o.payment_status === "paid").length}
+              <span className="font-semibold text-sand/90">
+                Paid Â· {live.filter((o) => o.payment_status === "paid").length}
               </span>
               <span className="font-black text-lime-400">
                 {formatINR(
@@ -182,8 +182,8 @@ export default async function ReportsPage({
               </span>
             </li>
             <li className="flex justify-between">
-              <span className="font-semibold text-sand/70">
-                Pending / unpaid · {unpaid.length}
+              <span className="font-semibold text-sand/90">
+                Pending / unpaid Â· {unpaid.length}
               </span>
               <span className="font-black text-chili">
                 {formatINR(unpaid.reduce((n, o) => n + grand(o), 0))}
@@ -197,12 +197,12 @@ export default async function ReportsPage({
       <div className="mt-8">
         <h2 className="font-display text-lg font-bold">Item-wise sales</h2>
         {dishRows.length === 0 ? (
-          <p className="mt-3 text-sm text-sand/50">No sales in this period.</p>
+          <p className="mt-3 text-sm text-sand/90">No sales in this period.</p>
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-cream/10 text-[10px] uppercase text-sand/50">
+                <tr className="border-b border-cream/10 text-[10px] uppercase text-sand/90">
                   <th className="pb-2">Dish</th>
                   <th className="pb-2 text-right">Qty</th>
                   <th className="pb-2 text-right">Revenue</th>
@@ -210,7 +210,7 @@ export default async function ReportsPage({
               </thead>
               <tbody className="divide-y divide-cream/5">
                 {dishRows.map((d) => (
-                  <tr key={d.name} className="text-sand/70">
+                  <tr key={d.name} className="text-sand/90">
                     <td className="py-2 font-semibold text-cream">{d.name}</td>
                     <td className="py-2 text-right font-bold">{d.qty}</td>
                     <td className="py-2 text-right font-black text-gold">
@@ -235,10 +235,10 @@ export default async function ReportsPage({
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-lime-500/20 bg-lime-500/5 px-4 py-2.5 text-sm"
               >
                 <span className="font-bold text-cream">
-                  #{o.id.slice(0, 8).toUpperCase()} · {o.customer_name}
+                  #{o.id.slice(0, 8).toUpperCase()} Â· {o.customer_name}
                 </span>
                 <span className="font-black text-lime-400">
-                  −{formatINR(Number(o.discount_inr))} off · bill{" "}
+                  âˆ’{formatINR(Number(o.discount_inr))} off Â· bill{" "}
                   {formatINR(grand(o))}
                 </span>
               </li>
@@ -260,11 +260,11 @@ export default async function ReportsPage({
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-chili/20 bg-chili/5 px-4 py-2.5 text-sm"
               >
                 <span className="font-bold text-cream">
-                  #{o.id.slice(0, 8).toUpperCase()} · {o.customer_name} ·{" "}
+                  #{o.id.slice(0, 8).toUpperCase()} Â· {o.customer_name} Â·{" "}
                   {formatINR(grand(o))}
                 </span>
                 <span className="text-xs font-semibold text-chili">
-                  {o.cancel_reason || "no reason given"} ·{" "}
+                  {o.cancel_reason || "no reason given"} Â·{" "}
                   {new Date(o.created_at).toLocaleString("en-IN", {
                     day: "numeric",
                     month: "short",

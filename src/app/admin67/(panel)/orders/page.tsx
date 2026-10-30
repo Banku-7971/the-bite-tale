@@ -3,7 +3,7 @@ import { Plus } from "lucide-react";
 import OrdersClient, { type AdminOrder } from "./OrdersClient";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Orders — Admin" };
+export const metadata = { title: "Orders â€” Admin" };
 
 export default async function AdminOrdersPage() {
   const supabase = await createClient();
@@ -49,8 +49,8 @@ export default async function AdminOrdersPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-black">Orders</h1>
-          <p className="mt-1 text-sm text-sand/60">
-            {list.length} orders · statuses update instantly for the kitchen.
+          <p className="mt-1 text-sm text-sand/85">
+            {list.length} orders Â· statuses update instantly for the kitchen.
           </p>
         </div>
         <Link

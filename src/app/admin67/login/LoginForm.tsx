@@ -24,11 +24,11 @@ export default function LoginForm() {
       <h1 className="font-display mt-4 text-center text-2xl font-bold">
         Kitchen Admin
       </h1>
-      <p className="mt-1 text-center text-sm text-sand/60">
+      <p className="mt-1 text-center text-sm text-sand/85">
         Staff only. This page is rate-limited and logged.
       </p>
 
-      <label className="mt-6 block text-xs font-bold uppercase tracking-wider text-sand/60">
+      <label className="mt-6 block text-xs font-bold uppercase tracking-wider text-sand/85">
         Email
         <input
           name="email"
@@ -37,18 +37,18 @@ export default function LoginForm() {
           maxLength={120}
           autoComplete="username"
           placeholder="you@thebitetale.in"
-          className="mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm font-normal normal-case tracking-normal outline-none transition placeholder:text-sand/35 focus:border-gold/70"
+          className="mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm font-normal normal-case tracking-normal outline-none transition placeholder:text-sand/60 focus:border-gold/70"
         />
       </label>
-      <label className="mt-4 block text-xs font-bold uppercase tracking-wider text-sand/60">
+      <label className="mt-4 block text-xs font-bold uppercase tracking-wider text-sand/85">
         Password
         <input
           name="password"
           type="password"
           required
           autoComplete="current-password"
-          placeholder="••••••••"
-          className="mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm font-normal normal-case tracking-normal outline-none transition placeholder:text-sand/35 focus:border-gold/70"
+          placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+          className="mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm font-normal normal-case tracking-normal outline-none transition placeholder:text-sand/60 focus:border-gold/70"
         />
       </label>
 
@@ -82,7 +82,7 @@ export default function LoginForm() {
         ) : (
           <Lock className="h-4 w-4" />
         )}
-        {pending ? "Checking…" : "Unlock dashboard"}
+        {pending ? "Checkingâ€¦" : "Unlock dashboard"}
       </button>
     </form>
   );

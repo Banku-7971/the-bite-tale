@@ -107,7 +107,7 @@ export default async function PosBillPage({
           <p className="font-display text-base font-bold">
             Split this bill {splitN} ways
           </p>
-          <p className="mt-1 text-xs text-sand/55">
+          <p className="mt-1 text-xs text-sand/90">
             Each part prints its own receipt with an equal share of{" "}
             {formatINR(grand)}. Print them one by one.
           </p>
@@ -296,7 +296,7 @@ export default async function PosBillPage({
       <div className="no-print mt-4 text-center">
         <Link
           href="/bills67/bills"
-          className="text-xs font-bold text-sand/50 transition hover:text-sand"
+          className="text-xs font-bold text-sand/90 transition hover:text-sand"
         >
           ← Back to bills
         </Link>

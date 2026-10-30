@@ -34,8 +34,8 @@ export default function KitchenStatusCard({
       }
       setMsg(
         next
-          ? "Kitchen is open — customers can order again."
-          : "Kitchen paused — new orders are blocked."
+          ? "Kitchen is open â€” customers can order again."
+          : "Kitchen paused â€” new orders are blocked."
       );
     });
   }
@@ -76,7 +76,7 @@ export default function KitchenStatusCard({
           <h2 className="font-display text-xl font-bold">
             {on ? "Taking orders" : "Orders paused"}
           </h2>
-          <p className="mt-0.5 text-sm text-sand/65">
+          <p className="mt-0.5 text-sm text-sand/85">
             {on
               ? "Customers can add to cart and place orders right now."
               : "The whole site is closed to new orders. Existing orders still flow."}
@@ -103,15 +103,15 @@ export default function KitchenStatusCard({
 
       {!on && (
         <div className="mt-5 border-t border-chili/25 pt-5">
-          <label className="block text-xs font-bold uppercase tracking-wider text-sand/60">
+          <label className="block text-xs font-bold uppercase tracking-wider text-sand/85">
             Message customers see while closed
             <div className="mt-1.5 flex gap-2">
               <input
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 maxLength={120}
-                placeholder="e.g. Back at 5 PM — stock ran out!"
-                className="w-full rounded-xl border border-cream/20 bg-[#faf3e6] px-4 py-2.5 text-sm text-[#2b2118] outline-none transition placeholder:text-sand/40 focus:border-gold/70"
+                placeholder="e.g. Back at 5 PM â€” stock ran out!"
+                className="w-full rounded-xl border border-cream/20 bg-[#faf3e6] px-4 py-2.5 text-sm text-[#2b2118] outline-none transition placeholder:text-sand/60 focus:border-gold/70"
               />
               <button
                 type="button"

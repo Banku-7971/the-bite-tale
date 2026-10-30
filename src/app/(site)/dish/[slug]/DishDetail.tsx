@@ -15,7 +15,7 @@ export function Stars({ value, className = "h-4 w-4" }: { value: number; classNa
       {[1, 2, 3, 4, 5].map((i) => (
         <Star
           key={i}
-          className={`${className} ${i <= Math.round(value) ? "fill-gold text-gold" : "text-sand/30"}`}
+          className={`${className} ${i <= Math.round(value) ? "fill-gold text-gold" : "text-sand/85"}`}
         />
       ))}
     </span>
@@ -85,7 +85,7 @@ export default function DishDetail({
         <h1 className="font-display mt-2 text-4xl font-black sm:text-5xl">
           {dish.name}
         </h1>
-        <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-sm text-sand/70 transition hover:text-gold">
+        <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-sm text-sand/90 transition hover:text-gold">
           <Stars value={summary.avg} />
           {summary.count > 0 ? (
             <span>
@@ -96,12 +96,12 @@ export default function DishDetail({
             <span>No reviews yet — be the first</span>
           )}
         </a>
-        <p className="mt-4 leading-relaxed text-sand/75">{dish.description}</p>
+        <p className="mt-4 leading-relaxed text-sand/90">{dish.description}</p>
 
         {(dish.tags ?? []).length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
             {(dish.tags ?? []).map((t) => (
-              <span key={t} className="rounded-full bg-cream/10 px-3 py-1 text-xs font-semibold text-sand/75">
+              <span key={t} className="rounded-full bg-cream/10 px-3 py-1 text-xs font-semibold text-sand/90">
                 {t}
               </span>
             ))}
@@ -139,7 +139,7 @@ export default function DishDetail({
                     </span>
                     <span className="flex-1 text-sm font-bold">{a.name}</span>
                     <span
-                      className={`font-display text-sm font-black ${on ? "text-gold" : "text-sand/60"}`}
+                      className={`font-display text-sm font-black ${on ? "text-gold" : "text-sand/85"}`}
                     >
                       +{formatINR(a.price)}
                     </span>
@@ -192,7 +192,7 @@ export default function DishDetail({
               <p className="font-display text-lg font-bold text-chili">
                 Not available right now
               </p>
-              <p className="mt-1 text-sm text-sand/70">
+              <p className="mt-1 text-sm text-sand/90">
                 We have run out of this one for today. It is still on the menu —
                 check back later or browse the rest of the spread.
               </p>
@@ -205,7 +205,7 @@ export default function DishDetail({
             </div>
           )}
         </div>
-        <p className="mt-3 text-xs text-sand/50">
+        <p className="mt-3 text-xs text-sand/90">
           Cooked fresh after you order · Free delivery over ₹499
         </p>
       </div>

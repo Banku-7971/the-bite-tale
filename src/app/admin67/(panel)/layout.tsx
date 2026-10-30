@@ -19,12 +19,12 @@ import { createClient } from "@/lib/supabase/server";
 import { getSiteSettings } from "@/lib/settings";
 import KitchenToggle from "./KitchenToggle";
 
-// Admin routes always render per-request (session-dependent) — never static.
+// Admin routes always render per-request (session-dependent) â€” never static.
 export const instant = false;
 
 // The back office must never be indexed, ever.
 export const metadata = {
-  title: "Kitchen Admin — The Bite Tale",
+  title: "Kitchen Admin â€” The Bite Tale",
   robots: { index: false, follow: false, nocache: true },
 };
 
@@ -58,7 +58,7 @@ export default async function AdminLayout({
 
   return (
     <div className="flex min-h-screen bg-night">
-      {/* ── Sidebar ── */}
+      {/* â”€â”€ Sidebar â”€â”€ */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/10 bg-[#241a10] px-4 py-6 text-[#cfc2ad] lg:flex">
         <Link href="/admin67" className="flex items-center gap-2.5">
           <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full ring-2 ring-gold/60">
@@ -120,7 +120,7 @@ export default async function AdminLayout({
         </div>
       </aside>
 
-      {/* ── Mobile bar ── */}
+      {/* â”€â”€ Mobile bar â”€â”€ */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-cream/10 bg-coal/90 px-4 py-3 backdrop-blur lg:hidden">
           <Link href="/admin67" className="flex items-center gap-2">
@@ -151,7 +151,7 @@ export default async function AdminLayout({
             <Link
               key={t.href}
               href={t.href}
-              className="flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold text-sand/70 transition hover:bg-cream/5 hover:text-cream"
+              className="flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold text-sand/90 transition hover:bg-cream/5 hover:text-cream"
             >
               <t.icon className="h-3.5 w-3.5" /> {t.label}
             </Link>

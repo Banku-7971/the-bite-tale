@@ -94,7 +94,7 @@ export default function CheckoutClient({
   );
 
   // Delivery quote comes from the SERVER (it prices from the address, not
-  // from anything the browser can lie about) — so the number shown here is
+  // from anything the browser can lie about) â€” so the number shown here is
   // exactly the number charged at submit time. The quote is tagged with the
   // address it was computed for, so a stale quote can never be shown.
   const [quote, setQuote] = useState<{
@@ -136,7 +136,7 @@ export default function CheckoutClient({
   function detectLocation() {
     setLocNote(null);
     if (!("geolocation" in navigator)) {
-      setLocNote("This device has no GPS — type your full address instead.");
+      setLocNote("This device has no GPS â€” type your full address instead.");
       return;
     }
     setLocating(true);
@@ -148,12 +148,12 @@ export default function CheckoutClient({
           lng: pos.coords.longitude,
           label: "your GPS pin",
         });
-        setLocNote("Location locked — we price delivery from your address.");
+        setLocNote("Location locked â€” we price delivery from your address.");
       },
       () => {
         setLocating(false);
         setLocNote(
-          "Location blocked — type your full address and we will find it."
+          "Location blocked â€” type your full address and we will find it."
         );
       },
       { timeout: 10000, maximumAge: 300000 }
@@ -205,7 +205,7 @@ export default function CheckoutClient({
     return (
       <div className="rounded-2xl border border-dashed border-cream/15 p-12 text-center">
         <p className="font-display text-2xl">Your thali is empty</p>
-        <p className="mt-2 text-sm text-sand/60">
+        <p className="mt-2 text-sm text-sand/85">
           Add something delicious from the shop first.
         </p>
         <a
@@ -219,7 +219,7 @@ export default function CheckoutClient({
   }
 
   const inputCls =
-    "w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm outline-none transition placeholder:text-sand/35 focus:border-gold/70";
+    "w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm outline-none transition placeholder:text-sand/60 focus:border-gold/70";
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
@@ -243,7 +243,7 @@ export default function CheckoutClient({
         </div>
         <div className="mt-5 space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/60">
+            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/85">
               Name
             </label>
             <input
@@ -256,7 +256,7 @@ export default function CheckoutClient({
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/60">
+            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/85">
               Mobile (10-digit)
             </label>
             <input
@@ -272,7 +272,7 @@ export default function CheckoutClient({
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/60">
+            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/85">
               Full address (Kolkata)
             </label>
             <textarea
@@ -280,23 +280,23 @@ export default function CheckoutClient({
               value={form.address}
               maxLength={500}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
-              placeholder="Flat, street, landmark, area…"
+              placeholder="Flat, street, landmark, areaâ€¦"
               autoComplete="street-address"
               aria-describedby="address-help"
             />
             <p
               id="address-help"
-              className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-sand/55"
+              className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-sand/90"
             >
               <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               {quoteLoading ? (
                 <span className="flex items-center gap-1.5">
                   <Loader2 className="h-3 w-3 animate-spin" /> Checking your
-                  address…
+                  addressâ€¦
                 </span>
               ) : quoteFresh && quote.distanceKm !== null ? (
                 <>
-                  ~{quote.distanceKm} km from the kitchen · delivery{" "}
+                  ~{quote.distanceKm} km from the kitchen Â· delivery{" "}
                   {delivery === 0 ? "is free" : formatINR(delivery)}
                 </>
               ) : (
@@ -308,13 +308,13 @@ export default function CheckoutClient({
             </p>
             {quoteFresh && quote.outsideZone && (
               <p className="mt-1.5 rounded-lg border border-chili/50 bg-chili/10 px-3 py-2 text-xs font-bold text-chili">
-                That address looks outside our delivery zone — try a closer
+                That address looks outside our delivery zone â€” try a closer
                 address or call us.
               </p>
             )}
           </div>
           <div>
-            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/60">
+            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/85">
               Delivery location
             </span>
             <button
@@ -329,23 +329,23 @@ export default function CheckoutClient({
                 <Navigation className="h-4 w-4" />
               )}
               {locating
-                ? "Locating…"
+                ? "Locatingâ€¦"
                 : coords
-                  ? "Location locked — tap to re-detect"
+                  ? "Location locked â€” tap to re-detect"
                   : "Use my location (optional)"}
             </button>
-            <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-sand/55">
+            <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-sand/90">
               <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               {coords
                 ? `GPS pin captured (${coords.label}). Delivery is priced from your written address.`
-                : "Your address is all we need — GPS just helps us double-check the distance."}
+                : "Your address is all we need â€” GPS just helps us double-check the distance."}
             </p>
             {locNote && (
               <p className="mt-1.5 text-xs font-semibold text-gold">{locNote}</p>
             )}
           </div>
           <div>
-            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/60">
+            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/85">
               Pay with
             </span>
             <div className="grid grid-cols-2 gap-3">
@@ -363,7 +363,7 @@ export default function CheckoutClient({
                   className={`flex items-center gap-2.5 rounded-xl border px-4 py-3.5 text-sm font-semibold transition ${
                     form.payment === o.v
                       ? "border-gold bg-gold/10 text-gold"
-                      : "border-cream/15 text-sand/70 hover:border-cream/30"
+                      : "border-cream/15 text-sand/90 hover:border-cream/30"
                   }`}
                 >
                   <o.icon className="h-4.5 w-4.5" /> {o.label}
@@ -377,7 +377,7 @@ export default function CheckoutClient({
             {error}
           </p>
         )}
-        <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-sm text-sand/70">
+        <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-sm text-sand/90">
           <input
             type="checkbox"
             checked={agreed}
@@ -406,8 +406,8 @@ export default function CheckoutClient({
         {session === "out" && (
           <div className="mt-4 rounded-2xl border border-gold/40 bg-gold/5 p-4 text-center">
             <p className="text-sm font-bold">Log in to place your order</p>
-            <p className="mt-1 text-xs text-sand/60">
-              One account per thali — keeps spam and fake orders out. Your cart
+            <p className="mt-1 text-xs text-sand/85">
+              One account per thali â€” keeps spam and fake orders out. Your cart
               is saved.
             </p>
             <Link
@@ -425,19 +425,19 @@ export default function CheckoutClient({
         >
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
           {pending
-            ? "Placing order…"
+            ? "Placing orderâ€¦"
             : !acceptingOrders
               ? "Kitchen is closed"
-              : `Place order · ${formatINR(grand)}`}
+              : `Place order Â· ${formatINR(grand)}`}
         </button>
         {!acceptingOrders ? (
           <p className="mt-3 rounded-xl border border-chili/40 bg-chili/10 px-4 py-3 text-center text-sm font-semibold text-chili">
             We are not taking orders right now
-            {closedNote ? ` — ${closedNote}` : "."}
+            {closedNote ? ` â€” ${closedNote}` : "."}
           </p>
         ) : (
-          <p className="mt-3 text-center text-[11px] text-sand/50">
-            Prices and delivery are verified on our server at checkout — what you
+          <p className="mt-3 text-center text-[11px] text-sand/90">
+            Prices and delivery are verified on our server at checkout â€” what you
             see is what you pay.
           </p>
         )}
@@ -449,8 +449,8 @@ export default function CheckoutClient({
         <ul className="mt-4 space-y-3">
           {detailed.map((l) => (
             <li key={keyOf(l)} className="flex justify-between gap-3 text-sm">
-              <span className="text-sand/80">
-                <span className="font-bold text-cream">{l.qty}×</span>{" "}
+              <span className="text-sand/90">
+                <span className="font-bold text-cream">{l.qty}Ã—</span>{" "}
                 {l.item.name}
                 {l.addons.length > 0 && (
                   <span className="block text-xs font-semibold text-gold/85">
@@ -465,11 +465,11 @@ export default function CheckoutClient({
           ))}
         </ul>
         <div className="mt-4 space-y-1.5 border-t border-cream/10 pt-4 text-sm">
-          <div className="flex justify-between text-sand/70">
+          <div className="flex justify-between text-sand/90">
             <span>Subtotal</span>
             <span>{formatINR(total)}</span>
           </div>
-          <div className="flex justify-between text-sand/70">
+          <div className="flex justify-between text-sand/90">
             <span>Delivery</span>
             <span>{delivery === 0 ? "FREE" : formatINR(delivery)}</span>
           </div>
@@ -480,9 +480,9 @@ export default function CheckoutClient({
             </span>
           </div>
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-sand/50">
+        <p className="mt-3 text-xs leading-relaxed text-sand/90">
           Free delivery over {formatINR(freeDeliveryAt)}. Prices verified on our
-          server at checkout — what you see is what you pay.
+          server at checkout â€” what you see is what you pay.
         </p>
       </div>
     </div>

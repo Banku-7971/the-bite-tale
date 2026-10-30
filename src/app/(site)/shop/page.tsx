@@ -5,7 +5,7 @@ import { getCategories, getMenuItems } from "@/lib/menu";
 export const instant = false;
 
 export const metadata = {
-  title: "Full Menu — Order Online",
+  title: "Full Menu â€” Order Online",
   description: "Full Kolkata cloud kitchen menu: bowls, sandwiches, pasta, maggie.",
 };
 
@@ -32,7 +32,7 @@ export default async function ShopPage({
       <h1 className="font-display mt-2 text-4xl font-black sm:text-5xl">
         Shop the menu
       </h1>
-      <p className="mt-3 max-w-xl text-sand/70">
+      <p className="mt-3 max-w-xl text-sand/90">
         Everything is cooked to order in Haritaki Bagan. Add to your thali and
         check out in a minute.
       </p>

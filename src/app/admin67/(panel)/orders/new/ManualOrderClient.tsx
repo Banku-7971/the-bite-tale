@@ -60,26 +60,26 @@ export default function ManualOrderClient({
         setError(res.error ?? "Save failed.");
         return;
       }
-      // Bill is created automatically — land straight on it.
+      // Bill is created automatically â€” land straight on it.
       router.push(`/admin67/orders/${res.orderId}/bill`);
     });
   }
 
   const inputCls =
-    "w-full rounded-xl border border-cream/20 bg-[#faf3e6] px-4 py-2.5 text-sm text-[#2b2118] outline-none transition placeholder:text-sand/40 focus:border-gold/70";
+    "w-full rounded-xl border border-cream/20 bg-[#faf3e6] px-4 py-2.5 text-sm text-[#2b2118] outline-none transition placeholder:text-sand/60 focus:border-gold/70";
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
       {/* dish picker */}
       <div className="rounded-2xl border border-cream/10 bg-white p-5">
         <label className="flex items-center gap-2.5 rounded-full border border-cream/20 bg-[#faf3e6] px-5 py-2.5 focus-within:border-gold/60">
-          <Search className="h-4 w-4 shrink-0 text-sand/50" />
+          <Search className="h-4 w-4 shrink-0 text-sand/90" />
           <span className="sr-only">Search dishes</span>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search dishes…"
-            className="w-full bg-transparent text-sm text-[#2b2118] outline-none placeholder:text-sand/40"
+            placeholder="Search dishesâ€¦"
+            className="w-full bg-transparent text-sm text-[#2b2118] outline-none placeholder:text-sand/60"
             maxLength={60}
             type="search"
           />
@@ -91,7 +91,7 @@ export default function ManualOrderClient({
               type="button"
               onClick={() => setCat(c.slug)}
               className={`whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-bold transition ${
-                cat === c.slug ? "bg-gold text-[#221809]" : "border border-cream/20 text-sand/70"
+                cat === c.slug ? "bg-gold text-[#221809]" : "border border-cream/20 text-sand/90"
               }`}
             >
               {c.name}
@@ -170,7 +170,7 @@ export default function ManualOrderClient({
             onChange={(e) =>
               setForm({ ...form, distance: e.target.value.replace(/[^0-9.]/g, "") })
             }
-            placeholder="Distance in km (optional — auto fee)"
+            placeholder="Distance in km (optional â€” auto fee)"
             autoComplete="off"
           />
           <div className="grid grid-cols-2 gap-2">
@@ -187,7 +187,7 @@ export default function ManualOrderClient({
                 className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
                   form.payment === o.v
                     ? "border-gold bg-gold/10 text-gold"
-                    : "border-cream/20 text-sand/70"
+                    : "border-cream/20 text-sand/90"
                 }`}
               >
                 <o.icon className="h-4 w-4" /> {o.label}
@@ -201,7 +201,7 @@ export default function ManualOrderClient({
           </p>
         )}
         <div className="mt-4 flex items-center justify-between text-sm text-[#2b2118]">
-          <span className="text-sand/70">
+          <span className="text-sand/90">
             {lines.reduce((n, l) => n + l.qty, 0)} items
           </span>
           <span className="font-display text-2xl font-black text-gold">
@@ -214,7 +214,7 @@ export default function ManualOrderClient({
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-bold text-[#221809] shadow-lg shadow-gold/25 transition hover:brightness-110 disabled:opacity-50"
         >
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-          {pending ? "Saving…" : "Save + open bill"}
+          {pending ? "Savingâ€¦" : "Save + open bill"}
         </button>
       </div>
     </div>

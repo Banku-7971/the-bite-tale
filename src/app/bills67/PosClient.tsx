@@ -211,7 +211,7 @@ export default function PosClient({
     });
   };
 
-  // ── loyalty ──
+  // â”€â”€ loyalty â”€â”€
   async function lookupPoints() {
     const p = phone.replace(/[\s-]/g, "");
     if (!/^[6-9][0-9]{9}$/.test(p)) {
@@ -222,7 +222,7 @@ export default function PosClient({
     setPoints(res.ok ? res.points ?? 0 : null);
   }
 
-  // ── hold / resume ──
+  // â”€â”€ hold / resume â”€â”€
   async function hold() {
     if (lines.length === 0) return setError("Add at least one dish to hold.");
     if (orderType === "dine_in" && !table)
@@ -281,7 +281,7 @@ export default function PosClient({
     });
   }
 
-  // ── totals ──
+  // â”€â”€ totals â”€â”€
   const subtotal = lines.reduce((n, l) => n + l.unit * l.qty, 0);
   const dv = discountValue.trim() === "" ? 0 : Number(discountValue);
   let discount = 0;
@@ -293,7 +293,7 @@ export default function PosClient({
   }
   discount = Math.min(discount, Math.max(0, subtotal - 1));
 
-  // Loyalty redemption — 1 pt = ₹1, never below a ₹1 bill.
+  // Loyalty redemption â€” 1 pt = â‚¹1, never below a â‚¹1 bill.
   const rawRedeem = Math.round(Number(redeem) || 0);
   const redeemNum = Math.min(
     Math.max(0, rawRedeem),
@@ -327,7 +327,7 @@ export default function PosClient({
 
   const grand = subtotal - discount - redeemNum + chargesNum + fee;
 
-  // ── save ──
+  // â”€â”€ save â”€â”€
   async function save() {
     if (submitting) return;
     setError(null);
@@ -389,12 +389,12 @@ export default function PosClient({
 
   return (
     <div className="grid gap-5 xl:grid-cols-[1fr,400px]">
-      {/* ═══ LEFT — menu ═══ */}
+      {/* â•â•â• LEFT â€” menu â•â•â• */}
       <div className="min-w-0">
         {!tablesReady && (
           <div className="mb-4 rounded-2xl border border-chili/40 bg-chili/10 px-4 py-3 text-sm font-semibold text-chili">
-            Dine-in tables, discounts and day-close need the DB update — run
-            supabase/bills67.sql in Supabase → SQL Editor first.
+            Dine-in tables, discounts and day-close need the DB update â€” run
+            supabase/bills67.sql in Supabase â†’ SQL Editor first.
           </div>
         )}
 
@@ -411,7 +411,7 @@ export default function PosClient({
               className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold transition ${
                 orderType === t.id
                   ? "bg-gold text-[#221809] shadow-lg shadow-gold/20"
-                  : "border border-cream/15 text-sand/70 hover:text-cream"
+                  : "border border-cream/15 text-sand/90 hover:text-cream"
               }`}
             >
               <t.icon className="h-4 w-4" /> {t.label}
@@ -421,12 +421,12 @@ export default function PosClient({
 
         {/* search */}
         <div className="relative mt-4">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-sand/40" />
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-sand/85" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search dishes…"
-            className="w-full rounded-2xl border border-cream/15 bg-white/5 py-3 pl-11 pr-4 text-sm font-semibold text-cream placeholder:text-sand/40 outline-none focus:border-gold/60"
+            placeholder="Search dishesâ€¦"
+            className="w-full rounded-2xl border border-cream/15 bg-white/5 py-3 pl-11 pr-4 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
           />
         </div>
 
@@ -438,7 +438,7 @@ export default function PosClient({
             className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold transition ${
               cat === "all"
                 ? "bg-gold text-[#221809]"
-                : "border border-cream/15 text-sand/70 hover:text-cream"
+                : "border border-cream/15 text-sand/90 hover:text-cream"
             }`}
           >
             All
@@ -451,7 +451,7 @@ export default function PosClient({
               className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold transition ${
                 cat === c.id
                   ? "bg-gold text-[#221809]"
-                  : "border border-cream/15 text-sand/70 hover:text-cream"
+                  : "border border-cream/15 text-sand/90 hover:text-cream"
               }`}
             >
               {c.name}
@@ -461,7 +461,7 @@ export default function PosClient({
 
         {/* item grid */}
         {filtered.length === 0 ? (
-          <p className="mt-8 rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/60">
+          <p className="mt-8 rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/85">
             No dishes match.
           </p>
         ) : (
@@ -495,8 +495,8 @@ export default function PosClient({
                 <p className="pr-5 text-sm font-bold leading-snug text-cream">
                   {it.name}
                 </p>
-                <p className="mt-1.5 text-xs font-semibold text-sand/50">
-                  {catName.get(it.category_id ?? "") ?? "—"}
+                <p className="mt-1.5 text-xs font-semibold text-sand/90">
+                  {catName.get(it.category_id ?? "") ?? "â€”"}
                 </p>
                 <p className="mt-2 flex items-center justify-between">
                   <span className="font-display text-base font-black text-gold">
@@ -520,7 +520,7 @@ export default function PosClient({
                           ? `Mark ${it.name} not available`
                           : `Mark ${it.name} available`
                       }
-                      className="flex h-6 w-6 items-center justify-center rounded-full border border-cream/15 text-sand/45 transition hover:border-gold/60 hover:text-gold disabled:opacity-50"
+                      className="flex h-6 w-6 items-center justify-center rounded-full border border-cream/15 text-sand/85 transition hover:border-gold/60 hover:text-gold disabled:opacity-50"
                     >
                       {transBusy ? (
                         <Loader2 className="h-3 w-3 animate-spin" />
@@ -533,7 +533,7 @@ export default function PosClient({
                     {it.is_available ? (
                       <>
                         {(it.add_ons?.length ?? 0) > 0 ? (
-                          <span className="rounded-full bg-cream/10 px-2 py-0.5 text-[10px] font-bold text-sand/70">
+                          <span className="rounded-full bg-cream/10 px-2 py-0.5 text-[10px] font-bold text-sand/90">
                             +{(it.add_ons ?? []).length} extras
                           </span>
                         ) : (
@@ -543,7 +543,7 @@ export default function PosClient({
                         )}
                       </>
                     ) : (
-                      <span className="text-[10px] font-bold uppercase tracking-wide text-sand/40">
+                      <span className="text-[10px] font-bold uppercase tracking-wide text-sand/85">
                         Not available
                       </span>
                     )}
@@ -555,7 +555,7 @@ export default function PosClient({
         )}
       </div>
 
-      {/* ═══ RIGHT — cart ═══ */}
+      {/* â•â•â• RIGHT â€” cart â•â•â• */}
       <div className="min-w-0">
         {/* held bills */}
         {held.length > 0 && (
@@ -571,7 +571,7 @@ export default function PosClient({
                   {held.length}
                 </span>
               </span>
-              <span className="text-[11px] font-bold text-sand/50">
+              <span className="text-[11px] font-bold text-sand/90">
                 {heldOpen ? "Hide" : "Show"}
               </span>
             </button>
@@ -585,15 +585,15 @@ export default function PosClient({
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-bold text-cream">
                         {h.orderType === "dine_in" && h.tableLabel
-                          ? `${h.tableLabel} · `
+                          ? `${h.tableLabel} Â· `
                           : ""}
                         {h.name || "Walk-in"}{" "}
-                        <span className="font-normal text-sand/50">
-                          · {h.lines.reduce((n, l) => n + l.qty, 0)} items ·{" "}
+                        <span className="font-normal text-sand/90">
+                          Â· {h.lines.reduce((n, l) => n + l.qty, 0)} items Â·{" "}
                           {formatINR(h.lines.reduce((n, l) => n + l.unit * l.qty, 0))}
                         </span>
                       </p>
-                      <p className="text-[10px] text-sand/40">
+                      <p className="text-[10px] text-sand/85">
                         held{" "}
                         {new Date(h.createdAt).toLocaleTimeString("en-IN", {
                           hour: "numeric",
@@ -609,7 +609,7 @@ export default function PosClient({
                     </button>
                     <button
                       onClick={() => discardHeld(h.id)}
-                      className="rounded-full border border-cream/15 p-1 text-sand/50 transition hover:border-chili/50 hover:text-chili"
+                      className="rounded-full border border-cream/15 p-1 text-sand/90 transition hover:border-chili/50 hover:text-chili"
                       aria-label="Discard held bill"
                     >
                       <Trash2 className="h-3 w-3" />
@@ -638,7 +638,7 @@ export default function PosClient({
                 </button>
                 <button
                   onClick={clearAll}
-                  className="flex items-center gap-1 rounded-full border border-cream/15 px-3 py-1 text-xs font-bold text-sand/60 transition hover:border-chili/50 hover:text-chili"
+                  className="flex items-center gap-1 rounded-full border border-cream/15 px-3 py-1 text-xs font-bold text-sand/85 transition hover:border-chili/50 hover:text-chili"
                 >
                   <Trash2 className="h-3 w-3" /> Clear
                 </button>
@@ -649,12 +649,12 @@ export default function PosClient({
           {/* dine-in tables */}
           {orderType === "dine_in" && (
             <div className="mt-3">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-sand/50">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-sand/90">
                 Table
               </p>
               {tables.length === 0 ? (
-                <p className="mt-1.5 text-xs text-sand/50">
-                  No tables yet — add them under “Dine-in tables”.
+                <p className="mt-1.5 text-xs text-sand/90">
+                  No tables yet â€” add them under â€œDine-in tablesâ€.
                 </p>
               ) : (
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -671,7 +671,7 @@ export default function PosClient({
                             ? "cursor-not-allowed border-chili/40 bg-chili/10 text-chili"
                             : table === t.label
                               ? "border-gold bg-gold text-[#221809]"
-                              : "border-cream/20 text-sand/70 hover:border-gold/60 hover:text-cream"
+                              : "border-cream/20 text-sand/90 hover:border-gold/60 hover:text-cream"
                         }`}
                       >
                         {t.label}
@@ -689,7 +689,7 @@ export default function PosClient({
           {/* lines */}
           <div className="nice-scroll mt-3 max-h-64 space-y-2 overflow-y-auto">
             {lines.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-cream/15 p-6 text-center text-xs text-sand/50">
+              <p className="rounded-xl border border-dashed border-cream/15 p-6 text-center text-xs text-sand/90">
                 Tap dishes to add them.
               </p>
             ) : (
@@ -704,13 +704,13 @@ export default function PosClient({
                         {l.name}
                       </p>
                       {l.addons.length > 0 && (
-                        <p className="truncate text-[11px] font-semibold text-sand/50">
+                        <p className="truncate text-[11px] font-semibold text-sand/90">
                           + {l.addons.map((a) => a.name).join(", ")}
                         </p>
                       )}
                       {l.note && (
                         <p className="truncate text-[11px] font-bold text-gold">
-                          ✎ {l.note}
+                          âœŽ {l.note}
                         </p>
                       )}
                     </div>
@@ -721,7 +721,7 @@ export default function PosClient({
                         className={`rounded-full p-1 transition ${
                           l.note
                             ? "text-gold hover:bg-gold/10"
-                            : "text-sand/35 hover:bg-gold/10 hover:text-gold"
+                            : "text-sand/85 hover:bg-gold/10 hover:text-gold"
                         }`}
                         aria-label={`Note for ${l.name}`}
                       >
@@ -729,7 +729,7 @@ export default function PosClient({
                       </button>
                       <button
                         onClick={() => setQty(l.key, 0)}
-                        className="text-sand/40 transition hover:text-chili"
+                        className="text-sand/85 transition hover:text-chili"
                         aria-label={`Remove ${l.name}`}
                       >
                         <X className="h-3.5 w-3.5" />
@@ -740,7 +740,7 @@ export default function PosClient({
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => setQty(l.key, l.qty - 1)}
-                        className="flex h-7 w-7 items-center justify-center rounded-full border border-cream/20 text-sand/80 transition hover:border-gold/60 hover:text-gold"
+                        className="flex h-7 w-7 items-center justify-center rounded-full border border-cream/20 text-sand/90 transition hover:border-gold/60 hover:text-gold"
                         aria-label={`Less ${l.name}`}
                       >
                         <Minus className="h-3.5 w-3.5" />
@@ -750,7 +750,7 @@ export default function PosClient({
                       </span>
                       <button
                         onClick={() => setQty(l.key, l.qty + 1)}
-                        className="flex h-7 w-7 items-center justify-center rounded-full border border-cream/20 text-sand/80 transition hover:border-gold/60 hover:text-gold"
+                        className="flex h-7 w-7 items-center justify-center rounded-full border border-cream/20 text-sand/90 transition hover:border-gold/60 hover:text-gold"
                         aria-label={`More ${l.name}`}
                       >
                         <Plus className="h-3.5 w-3.5" />
@@ -771,7 +771,7 @@ export default function PosClient({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Customer name"
-              className="rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/40 outline-none focus:border-gold/60"
+              className="rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
             />
             <input
               value={phone}
@@ -779,7 +779,7 @@ export default function PosClient({
               onBlur={lookupPoints}
               inputMode="numeric"
               placeholder="Mobile number"
-              className="rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/40 outline-none focus:border-gold/60"
+              className="rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
             />
           </div>
 
@@ -789,20 +789,20 @@ export default function PosClient({
               <Wallet className="h-4 w-4 shrink-0 text-gold" />
               {points > 0 ? (
                 <>
-                  <p className="min-w-0 flex-1 truncate text-[11px] font-bold text-sand/80">
-                    {points} pts <span className="text-sand/45">(₹{points} · 1 pt = ₹1)</span>
+                  <p className="min-w-0 flex-1 truncate text-[11px] font-bold text-sand/90">
+                    {points} pts <span className="text-sand/85">(â‚¹{points} Â· 1 pt = â‚¹1)</span>
                   </p>
                   <input
                     value={redeem}
                     onChange={(e) => setRedeem(e.target.value)}
                     inputMode="numeric"
                     placeholder="Use pts"
-                    className="w-20 rounded-lg border border-cream/15 bg-white/5 px-2 py-1.5 text-xs font-bold text-cream placeholder:text-sand/40 outline-none focus:border-gold/60"
+                    className="w-20 rounded-lg border border-cream/15 bg-white/5 px-2 py-1.5 text-xs font-bold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
                   />
                 </>
               ) : (
-                <p className="text-[11px] font-semibold text-sand/60">
-                  No points yet — every ₹100 paid earns 1 pt (₹1 off later).
+                <p className="text-[11px] font-semibold text-sand/85">
+                  No points yet â€” every â‚¹100 paid earns 1 pt (â‚¹1 off later).
                 </p>
               )}
             </div>
@@ -815,7 +815,7 @@ export default function PosClient({
                 onChange={(e) => setAddress(e.target.value)}
                 rows={2}
                 placeholder="Delivery address"
-                className="mt-2 w-full rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/40 outline-none focus:border-gold/60"
+                className="mt-2 w-full rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
               />
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <div className="relative">
@@ -824,23 +824,23 @@ export default function PosClient({
                     onChange={(e) => setDistance(e.target.value)}
                     inputMode="decimal"
                     placeholder="Distance km"
-                    className="w-full rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/40 outline-none focus:border-gold/60"
+                    className="w-full rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
                   />
                 </div>
                 <input
                   value={feeOverride}
                   onChange={(e) => setFeeOverride(e.target.value)}
                   inputMode="numeric"
-                  placeholder={`Fee ₹ (blank = auto${fee > 0 ? ` ${fee}` : ""})`}
-                  className="rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/40 outline-none focus:border-gold/60"
+                  placeholder={`Fee â‚¹ (blank = auto${fee > 0 ? ` ${fee}` : ""})`}
+                  className="rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
                 />
               </div>
-              <p className="mt-1.5 text-[11px] font-semibold text-sand/50">
+              <p className="mt-1.5 text-[11px] font-semibold text-sand/90">
                 {outsideZone
-                  ? "Outside the delivery zone — enter a fee manually to override."
+                  ? "Outside the delivery zone â€” enter a fee manually to override."
                   : fee === 0
                     ? `Free delivery within ${zone.baseKm} km.`
-                    : `Auto fee ${formatINR(autoFee ?? zone.baseFee)} — override above if needed.`}
+                    : `Auto fee ${formatINR(autoFee ?? zone.baseFee)} â€” override above if needed.`}
               </p>
             </>
           )}
@@ -854,10 +854,10 @@ export default function PosClient({
                 className={`px-3 text-xs font-black transition ${
                   discountMode === "flat"
                     ? "bg-gold text-[#221809]"
-                    : "bg-white/5 text-sand/60"
+                    : "bg-white/5 text-sand/85"
                 }`}
               >
-                ₹
+                â‚¹
               </button>
               <button
                 onClick={() => setDiscountMode("pct")}
@@ -865,7 +865,7 @@ export default function PosClient({
                 className={`px-3 text-xs font-black transition ${
                   discountMode === "pct"
                     ? "bg-gold text-[#221809]"
-                    : "bg-white/5 text-sand/60"
+                    : "bg-white/5 text-sand/85"
                 }`}
               >
                 %
@@ -875,15 +875,15 @@ export default function PosClient({
                 onChange={(e) => setDiscountValue(e.target.value)}
                 inputMode="numeric"
                 placeholder="Discount"
-                className="w-full bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/40 outline-none"
+                className="w-full bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none"
               />
             </div>
             <input
               value={charges}
               onChange={(e) => setCharges(e.target.value)}
               inputMode="numeric"
-              placeholder="Packing / service ₹"
-              className="rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/40 outline-none focus:border-gold/60"
+              placeholder="Packing / service â‚¹"
+              className="rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
             />
           </div>
 
@@ -898,7 +898,7 @@ export default function PosClient({
                   className={`flex-1 px-3 py-2.5 text-xs font-black uppercase transition ${
                     payment === p
                       ? "bg-gold text-[#221809]"
-                      : "bg-white/5 text-sand/60 hover:text-cream"
+                      : "bg-white/5 text-sand/85 hover:text-cream"
                   }`}
                 >
                   {p === "cod" ? "Cash" : "UPI"}
@@ -912,36 +912,36 @@ export default function PosClient({
                 onChange={(e) => setIsPaid(e.target.checked)}
                 className="h-4 w-4 accent-[#e8a33d]"
               />
-              <span className="text-xs font-bold text-sand/70">Received</span>
+              <span className="text-xs font-bold text-sand/90">Received</span>
             </label>
           </div>
 
           {/* totals */}
           <div className="mt-3 space-y-1 border-t border-cream/10 pt-3 text-sm">
-            <div className="flex justify-between text-sand/60">
+            <div className="flex justify-between text-sand/85">
               <span>Subtotal</span>
               <span className="font-bold">{formatINR(subtotal)}</span>
             </div>
             {discount > 0 && (
               <div className="flex justify-between text-lime-400">
                 <span>Discount</span>
-                <span className="font-bold">−{formatINR(discount)}</span>
+                <span className="font-bold">âˆ’{formatINR(discount)}</span>
               </div>
             )}
             {redeemNum > 0 && (
               <div className="flex justify-between text-lime-400">
                 <span>Loyalty points</span>
-                <span className="font-bold">−{formatINR(redeemNum)}</span>
+                <span className="font-bold">âˆ’{formatINR(redeemNum)}</span>
               </div>
             )}
             {chargesNum > 0 && (
-              <div className="flex justify-between text-sand/60">
+              <div className="flex justify-between text-sand/85">
                 <span>Packing / service</span>
                 <span className="font-bold">+{formatINR(chargesNum)}</span>
               </div>
             )}
             {orderType === "delivery" && (
-              <div className="flex justify-between text-sand/60">
+              <div className="flex justify-between text-sand/85">
                 <span>Delivery</span>
                 <span className="font-bold">
                   {fee === 0 ? "FREE" : `+${formatINR(fee)}`}
@@ -975,12 +975,12 @@ export default function PosClient({
             ) : (
               <ShoppingBag className="h-4 w-4" />
             )}
-            Save &amp; print bill · {formatINR(grand)}
+            Save &amp; print bill Â· {formatINR(grand)}
           </button>
         </div>
       </div>
 
-      {/* ═══ add-on picker ═══ */}
+      {/* â•â•â• add-on picker â•â•â• */}
       {pickItem && (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center"
@@ -997,13 +997,13 @@ export default function PosClient({
                 <p className="font-display text-lg font-black text-cream">
                   {pickItem.name}
                 </p>
-                <p className="text-xs font-semibold text-sand/50">
-                  {formatINR(pickItem.price_inr)} · add extras (max 4)
+                <p className="text-xs font-semibold text-sand/90">
+                  {formatINR(pickItem.price_inr)} Â· add extras (max 4)
                 </p>
               </div>
               <button
                 onClick={() => setPickItem(null)}
-                className="rounded-full border border-cream/15 p-1.5 text-sand/60 transition hover:text-cream"
+                className="rounded-full border border-cream/15 p-1.5 text-sand/85 transition hover:text-cream"
                 aria-label="Close"
               >
                 <X className="h-4 w-4" />
@@ -1025,7 +1025,7 @@ export default function PosClient({
                     className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-3 text-sm font-bold transition ${
                       on
                         ? "border-gold bg-gold/10 text-gold"
-                        : "border-cream/15 text-sand/80 hover:border-gold/50"
+                        : "border-cream/15 text-sand/90 hover:border-gold/50"
                     } ${!on && picked.length >= 4 ? "cursor-not-allowed opacity-40" : ""}`}
                   >
                     <span className="flex items-center gap-2.5">
@@ -1034,7 +1034,7 @@ export default function PosClient({
                           on ? "border-gold bg-gold text-[#221809]" : "border-cream/30"
                         }`}
                       >
-                        {on ? "✓" : ""}
+                        {on ? "âœ“" : ""}
                       </span>
                       {a.name}
                     </span>
@@ -1055,7 +1055,7 @@ export default function PosClient({
               }}
               className="mt-4 w-full rounded-2xl bg-gold py-3 text-sm font-black text-[#221809] transition hover:brightness-110 active:scale-[0.99]"
             >
-              Add to bill ·{" "}
+              Add to bill Â·{" "}
               {formatINR(
                 pickItem.price_inr +
                   (pickItem.add_ons ?? [])

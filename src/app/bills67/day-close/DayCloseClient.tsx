@@ -84,23 +84,23 @@ export default function DayCloseClient({
   }
 
   const variance = (v: number | null) =>
-    v === null ? "—" : v === 0 ? "✓ exact" : `${v > 0 ? "+" : "−"}${formatINR(Math.abs(v))}`;
+    v === null ? "â€”" : v === 0 ? "âœ“ exact" : `${v > 0 ? "+" : "âˆ’"}${formatINR(Math.abs(v))}`;
 
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-black text-gold">Day close</h1>
-          <p className="mt-1 text-sm text-sand/60">
-            Z-report · count the cash, match the UPI, close the day
+          <p className="mt-1 text-sm text-sand/85">
+            Z-report Â· count the cash, match the UPI, close the day
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => shiftDate(-1)}
-            className="rounded-full border border-cream/15 px-3.5 py-2 text-xs font-bold text-sand/70 transition hover:text-cream"
+            className="rounded-full border border-cream/15 px-3.5 py-2 text-xs font-bold text-sand/90 transition hover:text-cream"
           >
-            ← Prev
+            â† Prev
           </button>
           <input
             type="date"
@@ -111,16 +111,16 @@ export default function DayCloseClient({
           <button
             onClick={() => shiftDate(1)}
             disabled={date >= today}
-            className="rounded-full border border-cream/15 px-3.5 py-2 text-xs font-bold text-sand/70 transition hover:text-cream disabled:opacity-40"
+            className="rounded-full border border-cream/15 px-3.5 py-2 text-xs font-bold text-sand/90 transition hover:text-cream disabled:opacity-40"
           >
-            Next →
+            Next â†’
           </button>
         </div>
       </div>
 
       {!dbReady && (
         <div className="mt-4 rounded-2xl border border-chili/40 bg-chili/10 px-4 py-3 text-sm font-semibold text-chili">
-          Day closes are stored in the database — run supabase/bills67.sql in
+          Day closes are stored in the database â€” run supabase/bills67.sql in
           the SQL Editor first.
         </div>
       )}
@@ -129,8 +129,8 @@ export default function DayCloseClient({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="font-display text-2xl font-black">Z-Report</p>
-            <p className="text-sm text-sand/60">
-              {date} · {dayCount} bills
+            <p className="text-sm text-sand/85">
+              {date} Â· {dayCount} bills
             </p>
           </div>
           <button
@@ -143,7 +143,7 @@ export default function DayCloseClient({
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl border border-cream/10 bg-white/5 p-4">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-sand/55">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-sand/90">
               Expected cash (COD)
             </p>
             <p className="font-display mt-1 text-3xl font-black text-gold">
@@ -151,7 +151,7 @@ export default function DayCloseClient({
             </p>
           </div>
           <div className="rounded-2xl border border-cream/10 bg-white/5 p-4">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-sand/55">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-sand/90">
               Expected UPI
             </p>
             <p className="font-display mt-1 text-3xl font-black text-gold">
@@ -162,27 +162,27 @@ export default function DayCloseClient({
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="block">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-sand/55">
-              Opening float ₹
+            <span className="text-[10px] font-bold uppercase tracking-wider text-sand/90">
+              Opening float â‚¹
             </span>
             <input
               value={openingFloat}
               onChange={(e) => setOpeningFloat(e.target.value)}
               inputMode="numeric"
               placeholder="0"
-              className="mt-1 w-full rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/40 outline-none focus:border-gold/60"
+              className="mt-1 w-full rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
             />
           </label>
           <label className="block">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-sand/55">
-              Counted cash ₹
+            <span className="text-[10px] font-bold uppercase tracking-wider text-sand/90">
+              Counted cash â‚¹
             </span>
             <input
               value={countedCash}
               onChange={(e) => setCountedCash(e.target.value)}
               inputMode="numeric"
               placeholder={String(expectedCash)}
-              className="mt-1 w-full rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/40 outline-none focus:border-gold/60"
+              className="mt-1 w-full rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
             />
             {cashVar !== null && (
               <span
@@ -195,15 +195,15 @@ export default function DayCloseClient({
             )}
           </label>
           <label className="block">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-sand/55">
-              Counted UPI ₹
+            <span className="text-[10px] font-bold uppercase tracking-wider text-sand/90">
+              Counted UPI â‚¹
             </span>
             <input
               value={countedUpi}
               onChange={(e) => setCountedUpi(e.target.value)}
               inputMode="numeric"
               placeholder={String(expectedUpi)}
-              className="mt-1 w-full rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/40 outline-none focus:border-gold/60"
+              className="mt-1 w-full rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
             />
             {upiVar !== null && (
               <span
@@ -216,14 +216,14 @@ export default function DayCloseClient({
             )}
           </label>
           <label className="block">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-sand/55">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-sand/90">
               Note
             </span>
             <input
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="e.g. ₹20 change float"
-              className="mt-1 w-full rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/40 outline-none focus:border-gold/60"
+              placeholder="e.g. â‚¹20 change float"
+              className="mt-1 w-full rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
             />
           </label>
         </div>
@@ -253,12 +253,12 @@ export default function DayCloseClient({
       <div className="no-print mt-8">
         <h2 className="font-display text-lg font-bold">Last closes</h2>
         {history.length === 0 ? (
-          <p className="mt-3 text-sm text-sand/50">No closes yet.</p>
+          <p className="mt-3 text-sm text-sand/90">No closes yet.</p>
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-cream/10 text-[10px] uppercase text-sand/50">
+                <tr className="border-b border-cream/10 text-[10px] uppercase text-sand/90">
                   <th className="pb-2">Date</th>
                   <th className="pb-2 text-right">Bills</th>
                   <th className="pb-2 text-right">Cash exp / count</th>
@@ -272,7 +272,7 @@ export default function DayCloseClient({
                   return (
                     <tr
                       key={h.sale_date}
-                      className="cursor-pointer text-sand/70 hover:text-cream"
+                      className="cursor-pointer text-sand/90 hover:text-cream"
                       onClick={() =>
                         router.push(`/bills67/day-close?date=${h.sale_date}`)
                       }
@@ -282,13 +282,13 @@ export default function DayCloseClient({
                       <td className="py-2 text-right">
                         {formatINR(h.expected_cash)} / {formatINR(h.counted_cash)}{" "}
                         <span className={cv === 0 ? "text-lime-400" : "text-chili"}>
-                          ({cv === 0 ? "✓" : `${cv > 0 ? "+" : "−"}${formatINR(Math.abs(cv))}`})
+                          ({cv === 0 ? "âœ“" : `${cv > 0 ? "+" : "âˆ’"}${formatINR(Math.abs(cv))}`})
                         </span>
                       </td>
                       <td className="py-2 text-right">
                         {formatINR(h.expected_upi)} / {formatINR(h.counted_upi)}{" "}
                         <span className={uv === 0 ? "text-lime-400" : "text-chili"}>
-                          ({uv === 0 ? "✓" : `${uv > 0 ? "+" : "−"}${formatINR(Math.abs(uv))}`})
+                          ({uv === 0 ? "âœ“" : `${uv > 0 ? "+" : "âˆ’"}${formatINR(Math.abs(uv))}`})
                         </span>
                       </td>
                     </tr>

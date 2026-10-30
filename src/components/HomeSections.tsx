@@ -21,8 +21,8 @@ import {
 import DishCard from "./DishCard";
 import type { Category, MenuItem } from "@/lib/dishes";
 
-// Shared section entrance: rise + "focus in" (blur → sharp). The blur is what
-// makes it read premium — content eases into focus like a camera pull.
+// Shared section entrance: rise + "focus in" (blur â†’ sharp). The blur is what
+// makes it read premium â€” content eases into focus like a camera pull.
 const fadeUp = {
   initial: { opacity: 0, y: 28, filter: "blur(10px)" },
   whileInView: { opacity: 1, y: 0, filter: "blur(0px)" },
@@ -53,7 +53,7 @@ function CountUp({ to }: { to: number }) {
   return <>{n}</>;
 }
 
-// One headline word inside an overflow mask — slides up like a title card.
+// One headline word inside an overflow mask â€” slides up like a title card.
 function RevealWord({
   text,
   i,
@@ -96,7 +96,7 @@ function Stat({ value, label }: { value: React.ReactNode; label: string }) {
   return (
     <div className="px-5 first:pl-0">
       <dt className="font-display text-3xl font-black text-[#221809]">{value}</dt>
-      <dd className="mt-1 text-xs uppercase tracking-wider text-sand/60">{label}</dd>
+      <dd className="mt-1 text-xs uppercase tracking-wider text-sand/85">{label}</dd>
     </div>
   );
 }
@@ -105,7 +105,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
   const glowRef = useRef<HTMLDivElement>(null);
   const { scrollY } = useScroll();
   // scroll-linked depth: the watermark drifts up + tilts, the orbit badge lags
-  // behind the content — cheap parallax, transform-only.
+  // behind the content â€” cheap parallax, transform-only.
   const wmY = useTransform(scrollY, [0, 800], [0, -120]);
   const wmRotate = useTransform(scrollY, [0, 800], [0, 14]);
   const orbY = useTransform(scrollY, [0, 800], [0, 60]);
@@ -128,7 +128,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
         style={{ background: "radial-gradient(circle, rgba(233,163,25,0.22), transparent 65%)" }}
       />
 
-      {/* orbiting badge — lags the scroll for depth */}
+      {/* orbiting badge â€” lags the scroll for depth */}
       <motion.div
         aria-hidden="true"
         style={{ y: orbY }}
@@ -140,7 +140,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
               <path id="bite-circle" d="M 50,50 m -38,0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0" />
             </defs>
             <text className="fill-gold text-[8.2px] font-bold uppercase" style={{ letterSpacing: "0.24em" }}>
-              <textPath href="#bite-circle">fresh · hot · kolkata · the bite tale ·</textPath>
+              <textPath href="#bite-circle">fresh Â· hot Â· kolkata Â· the bite tale Â·</textPath>
             </text>
           </svg>
           <span className="grid h-16 w-16 place-items-center rounded-full bg-gold shadow-xl shadow-gold/30">
@@ -150,7 +150,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
       </motion.div>
 
       <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-6 sm:pt-24">
-        {/* watermark logo — slow drift + tilt on scroll */}
+        {/* watermark logo â€” slow drift + tilt on scroll */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-10 top-1/2 hidden -translate-y-1/2 opacity-[0.07] lg:block"
@@ -168,7 +168,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
         >
           <p className="inline-flex items-center gap-3 rounded-full border border-gold/40 bg-white/70 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-gold shadow-sm backdrop-blur">
             <span className="h-px w-6 bg-gold/60" aria-hidden="true" />
-            <Flame className="h-3.5 w-3.5" /> North Kolkata · Cooked fresh to order
+            <Flame className="h-3.5 w-3.5" /> North Kolkata Â· Cooked fresh to order
             <span className="h-px w-6 bg-gold/60" aria-hidden="true" />
           </p>
           <h1 className="font-display mt-6 text-6xl font-black leading-[0.98] tracking-tight sm:text-8xl">
@@ -181,9 +181,9 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
               <RevealWord text="hot." i={3} grad last />
             </span>
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-sand/75">
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-sand/90">
             Protein bowls, grilled sandwiches, creamy pasta and
-            Korean-spicy maggie — from our cloud kitchen to your door.
+            Korean-spicy maggie â€” from our cloud kitchen to your door.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
@@ -199,8 +199,8 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
               Our story
             </Link>
           </div>
-          <div className="mt-6 flex flex-wrap gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-sand/55">
-            {["COD · UPI", "Free delivery ₹499+", "Cooked to order"].map((t) => (
+          <div className="mt-6 flex flex-wrap gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-sand/90">
+            {["COD Â· UPI", "Free delivery â‚¹499+", "Cooked to order"].map((t) => (
               <span key={t} className="rounded-full border border-cream/15 bg-white/60 px-3.5 py-1.5">
                 {t}
               </span>
@@ -210,7 +210,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
           <dl className="mt-12 grid max-w-lg grid-cols-3 divide-x divide-[#2b2118]/10">
             <Stat value={<><CountUp to={dishCount} />+</>} label="dishes on the menu" />
             <Stat value={<CountUp to={catCount} />} label="counters & cuisines" />
-            <Stat value="COD · UPI" label="pay your way" />
+            <Stat value="COD Â· UPI" label="pay your way" />
           </dl>
         </motion.div>
       </div>
@@ -269,7 +269,7 @@ export function Marquee({ items }: { items: string[] }) {
             key={i}
             className="flex items-center gap-8 text-sm font-bold uppercase tracking-[0.2em] text-gold"
           >
-            {t} <span className="text-chili">✦</span>
+            {t} <span className="text-chili">âœ¦</span>
           </span>
         ))}
       </div>
@@ -323,12 +323,12 @@ export function WhyUs() {
     {
       icon: Bike,
       title: "Built for delivery",
-      body: "Sealed hot-box packs delivered fresh across central Kolkata — free within 2 km.",
+      body: "Sealed hot-box packs delivered fresh across central Kolkata â€” free within 2 km.",
     },
     {
       icon: Wallet,
       title: "Honest Kolkata pricing",
-      body: "Full plates from ₹49. Student-friendly, family-approved, no delivery ambush.",
+      body: "Full plates from â‚¹49. Student-friendly, family-approved, no delivery ambush.",
     },
   ];
   return (
@@ -347,7 +347,7 @@ export function WhyUs() {
             <h3 className="font-display mt-4 text-xl font-semibold">
               {c.title}
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-sand/65">
+            <p className="mt-2 text-sm leading-relaxed text-sand/85">
               {c.body}
             </p>
           </motion.div>
@@ -402,11 +402,11 @@ export function CtaBanner() {
       >
         <BadgeCheck className="mx-auto h-8 w-8 text-gold" />
         <h2 className="font-display mx-auto mt-4 max-w-xl text-3xl font-black sm:text-4xl">
-          Hungry now? Free delivery over ₹499
+          Hungry now? Free delivery over â‚¹499
         </h2>
-        <p className="mx-auto mt-3 max-w-md text-sm text-sand/70">
+        <p className="mx-auto mt-3 max-w-md text-sm text-sand/90">
           Cash on delivery & UPI accepted. Hot box, sealed pack, zero
-          spill — bhodrolok guarantee.
+          spill â€” bhodrolok guarantee.
         </p>
         <Link
           href="/shop"

@@ -29,10 +29,10 @@ type Option = {
 };
 
 const inputCls =
-  "w-full rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/35 focus:border-gold/70";
+  "w-full rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/60 focus:border-gold/70";
 
 const labelCls =
-  "block text-xs font-bold uppercase tracking-wider text-sand/60 mt-2";
+  "block text-xs font-bold uppercase tracking-wider text-sand/85 mt-2";
 
 export default function ModifierGroupClient({
   initialGroups,
@@ -156,7 +156,7 @@ export default function ModifierGroupClient({
 
   return (
     <div>
-      {/* ── Toolbar ── */}
+      {/* â”€â”€ Toolbar â”€â”€ */}
       <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={openAdd}
@@ -179,12 +179,12 @@ export default function ModifierGroupClient({
         </p>
       )}
 
-      {/* ── List ── */}
+      {/* â”€â”€ List â”€â”€ */}
       <ul className="mt-5 space-y-2.5">
         {groups.length === 0 ? (
-          <li className="rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/60">
-            No modifier groups yet. Add your first one above — e.g. “Spice
-            Level” with Mild / Medium / Spicy.
+          <li className="rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/85">
+            No modifier groups yet. Add your first one above â€” e.g. â€œSpice
+            Levelâ€ with Mild / Medium / Spicy.
           </li>
         ) : (
           groups.map((g) => {
@@ -196,10 +196,10 @@ export default function ModifierGroupClient({
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold">{g.name}</p>
-                  <p className="text-xs text-sand/55">
-                    Pick {g.min_select}–{g.max_select} ·{" "}
+                  <p className="text-xs text-sand/90">
+                    Pick {g.min_select}â€“{g.max_select} Â·{" "}
                     {gOpts.length
-                      ? gOpts.map((o) => `${o.name} ₹${o.price_inr}`).join(", ")
+                      ? gOpts.map((o) => `${o.name} â‚¹${o.price_inr}`).join(", ")
                       : "no options yet"}
                   </p>
                 </div>
@@ -214,7 +214,7 @@ export default function ModifierGroupClient({
                   </button>
                   <button
                     onClick={() => remove(g.id, g.name)}
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-sand/50 transition hover:bg-chili/20 hover:text-chili"
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-sand/90 transition hover:bg-chili/20 hover:text-chili"
                     aria-label={`Delete ${g.name}`}
                   >
                     <Trash2 className="h-4 w-4" />
@@ -226,7 +226,7 @@ export default function ModifierGroupClient({
         )}
       </ul>
 
-      {/* ── Editor ── */}
+      {/* â”€â”€ Editor â”€â”€ */}
       {formOpen && (
         <form
           onSubmit={submit}
@@ -263,7 +263,7 @@ export default function ModifierGroupClient({
               How many must the customer pick?
               <div className="mt-1.5 flex gap-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-sand/60">Min:</span>
+                  <span className="text-xs font-semibold text-sand/85">Min:</span>
                   <input
                     type="number"
                     value={f.min_select}
@@ -274,7 +274,7 @@ export default function ModifierGroupClient({
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-sand/60">Max:</span>
+                  <span className="text-xs font-semibold text-sand/85">Max:</span>
                   <input
                     type="number"
                     value={f.max_select}
@@ -289,8 +289,8 @@ export default function ModifierGroupClient({
 
             <label className={`${labelCls} sm:col-span-2`}>
               Options (one per row)
-              <p className="mt-1 text-[11px] font-medium text-sand/45">
-                Each option can add ₹ to the dish price. Leave price 0 for no
+              <p className="mt-1 text-[11px] font-medium text-sand/85">
+                Each option can add â‚¹ to the dish price. Leave price 0 for no
                 extra charge.
               </p>
               <div className="mt-1.5 space-y-2">
@@ -309,14 +309,14 @@ export default function ModifierGroupClient({
                       min={0}
                       max={500}
                       onChange={(e) => setOptionField(i, "price", Number(e.target.value) || 0)}
-                      placeholder="₹"
+                      placeholder="â‚¹"
                       className="w-24 rounded-xl border border-cream/15 bg-night px-3 py-2.5 text-sm outline-none focus:border-gold/70"
                     />
                     <button
                       type="button"
                       onClick={() => removeOption(i)}
                       disabled={f.options.length === 1}
-                      className="shrink-0 rounded-full p-1.5 text-sand/50 transition hover:bg-chili/20 hover:text-chili disabled:opacity-40"
+                      className="shrink-0 rounded-full p-1.5 text-sand/90 transition hover:bg-chili/20 hover:text-chili disabled:opacity-40"
                       aria-label="Remove option"
                     >
                       <X className="h-4 w-4" />

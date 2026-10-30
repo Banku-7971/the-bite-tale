@@ -98,11 +98,11 @@ function Stat({
           <Icon className={`h-4.5 w-4.5 ${accent}`} />
         </span>
       </div>
-      <p className="mt-3 text-[11px] font-bold uppercase tracking-wider text-sand/55">
+      <p className="mt-3 text-[11px] font-bold uppercase tracking-wider text-sand/90">
         {label}
       </p>
       <p className="font-display mt-1 text-2xl font-black sm:text-3xl">{value}</p>
-      <p className="mt-1 text-[11px] text-sand/55">{sub}</p>
+      <p className="mt-1 text-[11px] text-sand/90">{sub}</p>
     </div>
   );
 }
@@ -144,7 +144,7 @@ function TrafficChart({ series }: { series: Series[] }) {
         const ho = h(s.orders);
         return (
           <g key={s.day}>
-            <title>{`${DAY_LABEL(s.day)} — ${s.visitors} visitors, ${s.orders} orders`}</title>
+            <title>{`${DAY_LABEL(s.day)} â€” ${s.visitors} visitors, ${s.orders} orders`}</title>
             <rect
               x={x}
               y={H - PAD_B - hv}
@@ -229,7 +229,7 @@ function RevenueChart({ series }: { series: Series[] }) {
           stroke="#b87a08"
           strokeWidth={2}
         >
-          <title>{`${DAY_LABEL(series[i].day)} — ${formatINR(series[i].revenue)}`}</title>
+          <title>{`${DAY_LABEL(series[i].day)} â€” ${formatINR(series[i].revenue)}`}</title>
         </circle>
       ))}
     </svg>
@@ -238,13 +238,13 @@ function RevenueChart({ series }: { series: Series[] }) {
 
 function ChartEmpty() {
   return (
-    <div className="grid h-[210px] place-items-center rounded-xl border border-dashed border-cream/15 text-sm text-sand/50">
+    <div className="grid h-[210px] place-items-center rounded-xl border border-dashed border-cream/15 text-sm text-sand/90">
       No data yet
     </div>
   );
 }
 
-/** 24 slim bars — when the kitchen gets busy. */
+/** 24 slim bars â€” when the kitchen gets busy. */
 function HourChart({ hours }: { hours: { hour: number; orders: number }[] }) {
   const map = new Map(hours.map((h) => [h.hour, h.orders]));
   const max = Math.max(1, ...hours.map((h) => h.orders));
@@ -256,14 +256,14 @@ function HourChart({ hours }: { hours: { hour: number; orders: number }[] }) {
           return (
             <div
               key={h}
-              title={`${h}:00 — ${v} order${v === 1 ? "" : "s"}`}
+              title={`${h}:00 â€” ${v} order${v === 1 ? "" : "s"}`}
               className="flex-1 rounded-t bg-gradient-to-t from-chili/70 to-gold"
               style={{ height: `${Math.max(3, (v / max) * 100)}%`, opacity: v ? 1 : 0.18 }}
             />
           );
         })}
       </div>
-      <div className="mt-1.5 flex justify-between text-[10px] font-bold text-sand/40">
+      <div className="mt-1.5 flex justify-between text-[10px] font-bold text-sand/85">
         <span>12 AM</span>
         <span>6 AM</span>
         <span>12 PM</span>
@@ -285,7 +285,7 @@ function BarList({
 }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   if (!rows.length) {
-    return <p className="py-6 text-center text-sm text-sand/50">No data yet</p>;
+    return <p className="py-6 text-center text-sm text-sand/90">No data yet</p>;
   }
   return (
     <ul className="space-y-2.5">
@@ -296,7 +296,7 @@ function BarList({
             <span className="shrink-0 font-bold text-gold">
               {format(r.value)}
               {r.sub ? (
-                <span className="ml-1.5 text-[11px] font-medium text-sand/45">
+                <span className="ml-1.5 text-[11px] font-medium text-sand/85">
                   {r.sub}
                 </span>
               ) : null}
@@ -311,7 +311,7 @@ function BarList({
         </li>
       ))}
       {total > 0 && (
-        <li className="pt-1 text-right text-[11px] text-sand/40">
+        <li className="pt-1 text-right text-[11px] text-sand/85">
           {format(total)} total
         </li>
       )}
@@ -366,7 +366,7 @@ export default async function AdminDashboard() {
 
   return (
     <div>
-      {/* ── Header ── */}
+      {/* â”€â”€ Header â”€â”€ */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-gold">
@@ -379,7 +379,7 @@ export default async function AdminDashboard() {
           <h1 className="font-display mt-1 text-3xl font-black sm:text-4xl">
             Kitchen command centre
           </h1>
-          <p className="mt-1 text-sm text-sand/60">
+          <p className="mt-1 text-sm text-sand/85">
             {openOrders?.length
               ? `${openOrders.length} order${openOrders.length === 1 ? "" : "s"} in flight right now.`
               : "No orders in the kitchen right now."}
@@ -400,7 +400,7 @@ export default async function AdminDashboard() {
       {trackingMissing && (
         <p className="mt-6 flex items-start gap-2.5 rounded-2xl border border-chili/40 bg-chili/10 px-4 py-3 text-sm font-semibold text-chili">
           <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
-          Traffic tracking is not wired up yet — run{" "}
+          Traffic tracking is not wired up yet â€” run{" "}
           <code className="rounded bg-chili/15 px-1.5 py-0.5 font-mono text-xs">
             supabase/admin-panel-v2.sql
           </code>{" "}
@@ -408,29 +408,29 @@ export default async function AdminDashboard() {
         </p>
       )}
 
-      {/* ── KPI row ── */}
+      {/* â”€â”€ KPI row â”€â”€ */}
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <Stat
           icon={Users}
-          label="Visitors · 14d"
+          label="Visitors Â· 14d"
           value={a.totals.visitors.toLocaleString("en-IN")}
           sub={`${a.today.visitors} today`}
         />
         <Stat
           icon={Eye}
-          label="Page views · 14d"
+          label="Page views Â· 14d"
           value={a.totals.views.toLocaleString("en-IN")}
           sub={`${a.today.views} today`}
         />
         <Stat
           icon={ShoppingBag}
-          label="Orders · 14d"
+          label="Orders Â· 14d"
           value={a.totals.orders.toLocaleString("en-IN")}
           sub={`${a.today.orders} today`}
         />
         <Stat
           icon={IndianRupee}
-          label="Revenue · 14d"
+          label="Revenue Â· 14d"
           value={formatINR(a.totals.revenue)}
           sub={`${formatINR(a.today.revenue)} today`}
         />
@@ -438,7 +438,7 @@ export default async function AdminDashboard() {
           icon={TrendingUp}
           label="Avg order"
           value={formatINR(a.totals.aov)}
-          sub={`${a.totals.delivered} delivered · ${a.totals.cancelled} cancelled`}
+          sub={`${a.totals.delivered} delivered Â· ${a.totals.cancelled} cancelled`}
           accent="text-leaf"
         />
         <Stat
@@ -450,7 +450,7 @@ export default async function AdminDashboard() {
         />
       </div>
 
-      {/* ── Charts ── */}
+      {/* â”€â”€ Charts â”€â”€ */}
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.45fr_1fr]">
         <div className="premium-card p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -458,10 +458,10 @@ export default async function AdminDashboard() {
               <BarChart3 className="h-4.5 w-4.5 text-gold" /> Traffic &amp; orders
             </h2>
             <div className="flex items-center gap-4 text-[11px] font-bold">
-              <span className="flex items-center gap-1.5 text-sand/70">
+              <span className="flex items-center gap-1.5 text-sand/90">
                 <span className="h-2.5 w-2.5 rounded-full bg-gold" /> Visitors
               </span>
-              <span className="flex items-center gap-1.5 text-sand/70">
+              <span className="flex items-center gap-1.5 text-sand/90">
                 <span className="h-2.5 w-2.5 rounded-full bg-chili" /> Orders
               </span>
             </div>
@@ -473,7 +473,7 @@ export default async function AdminDashboard() {
 
         <div className="premium-card p-5">
           <h2 className="font-display flex items-center gap-2 text-lg font-bold">
-            <IndianRupee className="h-4.5 w-4.5 text-gold" /> Revenue · last 14
+            <IndianRupee className="h-4.5 w-4.5 text-gold" /> Revenue Â· last 14
             days
           </h2>
           <div className="mt-4">
@@ -482,7 +482,7 @@ export default async function AdminDashboard() {
         </div>
       </div>
 
-      {/* ── Mid row ── */}
+      {/* â”€â”€ Mid row â”€â”€ */}
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <div className="premium-card p-5">
           <h2 className="font-display flex items-center gap-2 text-lg font-bold">
@@ -525,7 +525,7 @@ export default async function AdminDashboard() {
             <HourChart hours={a.hours} />
           </div>
           <div className="mt-5 border-t border-cream/10 pt-4">
-            <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-sand/55">
+            <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-sand/90">
               Devices
             </p>
             <BarList
@@ -536,13 +536,13 @@ export default async function AdminDashboard() {
         </div>
       </div>
 
-      {/* ── Bottom row ── */}
+      {/* â”€â”€ Bottom row â”€â”€ */}
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <div className="premium-card p-5">
           <h2 className="font-display text-lg font-bold">Most visited pages</h2>
           <ul className="mt-4 space-y-2">
             {a.pages.length === 0 && (
-              <li className="py-4 text-center text-sm text-sand/50">
+              <li className="py-4 text-center text-sm text-sand/90">
                 No traffic recorded yet
               </li>
             )}
@@ -554,8 +554,8 @@ export default async function AdminDashboard() {
                 <span className="truncate font-mono text-xs font-semibold">
                   {p.path}
                 </span>
-                <span className="shrink-0 text-xs font-bold text-sand/60">
-                  {p.views} views · {p.visitors} visitors
+                <span className="shrink-0 text-xs font-bold text-sand/85">
+                  {p.views} views Â· {p.visitors} visitors
                 </span>
               </li>
             ))}
@@ -574,7 +574,7 @@ export default async function AdminDashboard() {
           </div>
           <ul className="mt-4 space-y-2">
             {(recent ?? []).length === 0 && (
-              <li className="py-4 text-center text-sm text-sand/50">
+              <li className="py-4 text-center text-sm text-sand/90">
                 No orders yet
               </li>
             )}
@@ -587,8 +587,8 @@ export default async function AdminDashboard() {
                   <span className="block truncate font-semibold">
                     {o.customer_name}
                   </span>
-                  <span className="block font-mono text-[11px] text-sand/50">
-                    #{o.id.slice(0, 8).toUpperCase()} ·{" "}
+                  <span className="block font-mono text-[11px] text-sand/90">
+                    #{o.id.slice(0, 8).toUpperCase()} Â·{" "}
                     {new Date(o.created_at).toLocaleString("en-IN", {
                       day: "numeric",
                       month: "short",
@@ -601,7 +601,7 @@ export default async function AdminDashboard() {
                   <span className="block font-display font-black text-gold">
                     {formatINR(o.total_inr + (o.delivery_fee ?? 0))}
                   </span>
-                  <span className="block text-[11px] capitalize text-sand/50">
+                  <span className="block text-[11px] capitalize text-sand/90">
                     {o.status.replaceAll("_", " ")}
                   </span>
                 </span>

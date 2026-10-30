@@ -10,6 +10,7 @@ import {
   Printer,
   ReceiptText,
   Search,
+  Share2,
   ShoppingBag,
   Utensils,
 } from "lucide-react";
@@ -45,7 +46,7 @@ type Filters = {
 };
 
 const PAY_PILL: Record<string, string> = {
-  pending: "bg-cream/10 text-sand/60",
+  pending: "bg-cream/10 text-sand/85",
   paid: "bg-lime-500/15 text-lime-700",
   unpaid: "bg-chili/15 text-chili",
 };
@@ -55,7 +56,7 @@ const STATUS_PILL: Record<string, string> = {
   preparing: "bg-chili/15 text-chili",
   out_for_delivery: "bg-sky-400/15 text-sky-700",
   delivered: "bg-lime-500/15 text-lime-700",
-  cancelled: "bg-cream/10 text-sand/50",
+  cancelled: "bg-cream/10 text-sand/90",
 };
 
 const TYPE_ICON = { dine_in: Utensils, delivery: Bike, pickup: ShoppingBag } as const;
@@ -127,9 +128,9 @@ export default function BillsClient({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-black text-gold">Bills</h1>
-          <p className="mt-1 text-sm text-sand/60">
-            {rows.length} bills {filters.all ? "· all dates" : `· ${filters.date || today}`}{" "}
-            · {unsettled.length} unsettled · {formatINR(collected)} collected
+          <p className="mt-1 text-sm text-sand/85">
+            {rows.length} bills {filters.all ? "Â· all dates" : `Â· ${filters.date || today}`}{" "}
+            Â· {unsettled.length} unsettled Â· {formatINR(collected)} collected
           </p>
         </div>
         <Link
@@ -142,7 +143,7 @@ export default function BillsClient({
 
       {!dbReady && (
         <div className="mt-4 rounded-2xl border border-chili/40 bg-chili/10 px-4 py-3 text-sm font-semibold text-chili">
-          Some POS fields are missing — run supabase/bills67.sql in the SQL Editor.
+          Some POS fields are missing â€” run supabase/bills67.sql in the SQL Editor.
         </div>
       )}
 
@@ -162,7 +163,7 @@ export default function BillsClient({
           className={`rounded-full px-4 py-2 text-xs font-bold transition ${
             filters.all
               ? "bg-gold text-[#221809]"
-              : "border border-cream/15 text-sand/70 hover:text-cream"
+              : "border border-cream/15 text-sand/90 hover:text-cream"
           }`}
         >
           All dates
@@ -170,7 +171,7 @@ export default function BillsClient({
         <select
           value={filters.payment}
           onChange={(e) => go({ payment: e.target.value })}
-          className="rounded-full border border-cream/15 bg-white/5 px-4 py-2 text-xs font-bold text-sand/80 outline-none focus:border-gold/60"
+          className="rounded-full border border-cream/15 bg-white/5 px-4 py-2 text-xs font-bold text-sand/90 outline-none focus:border-gold/60"
         >
           <option value="all">All payments</option>
           <option value="pending">Pending</option>
@@ -180,26 +181,26 @@ export default function BillsClient({
         <select
           value={filters.status}
           onChange={(e) => go({ status: e.target.value })}
-          className="rounded-full border border-cream/15 bg-white/5 px-4 py-2 text-xs font-bold text-sand/80 outline-none focus:border-gold/60"
+          className="rounded-full border border-cream/15 bg-white/5 px-4 py-2 text-xs font-bold text-sand/90 outline-none focus:border-gold/60"
         >
           <option value="all">All statuses</option>
           <option value="live">Live (placed/preparing/out)</option>
           <option value="cancelled">Cancelled only</option>
         </select>
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-sand/40" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-sand/85" />
           <input
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && go({ phone })}
             inputMode="numeric"
-            placeholder="Phone…"
-            className="w-36 rounded-full border border-cream/15 bg-white/5 py-2 pl-9 pr-3 text-xs font-bold text-cream placeholder:text-sand/40 outline-none focus:border-gold/60"
+            placeholder="Phoneâ€¦"
+            className="w-36 rounded-full border border-cream/15 bg-white/5 py-2 pl-9 pr-3 text-xs font-bold text-cream placeholder:text-sand/60 outline-none focus:border-gold/60"
           />
         </div>
         <button
           onClick={() => go({ phone })}
-          className="rounded-full border border-cream/15 px-4 py-2 text-xs font-bold text-sand/70 transition hover:text-cream"
+          className="rounded-full border border-cream/15 px-4 py-2 text-xs font-bold text-sand/90 transition hover:text-cream"
         >
           Search
         </button>
@@ -207,7 +208,7 @@ export default function BillsClient({
 
       {/* list */}
       {rows.length === 0 ? (
-        <p className="mt-8 rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/60">
+        <p className="mt-8 rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/85">
           No bills match these filters.
         </p>
       ) : (
@@ -224,7 +225,7 @@ export default function BillsClient({
               >
                 <div className="min-w-[190px] flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-sand/50">
+                    <span className="font-mono text-xs font-bold text-sand/90">
                       #{b.id.slice(0, 8).toUpperCase()}
                     </span>
                     {b.token_no !== null && (
@@ -244,11 +245,17 @@ export default function BillsClient({
                     )}
                   </div>
                   <p className="mt-1 truncate text-sm font-bold text-cream">
-                    {b.customer_name}{" "}
-                    <span className="font-normal text-sand/50">· {b.customer_phone}</span>
+                    <Link
+                      href={`/bills67/bills/${b.id}`}
+                      className="underline decoration-sand/40 decoration-2 underline-offset-4 transition hover:text-gold hover:decoration-gold"
+                      title="Open this bill"
+                    >
+                      {b.customer_name}
+                    </Link>{" "}
+                    <span className="font-normal text-sand/85">Â· {b.customer_phone}</span>
                   </p>
-                  <p className="mt-0.5 truncate text-[11px] text-sand/50">
-                    {b.items.map((i) => `${i.qty}× ${i.name}`).join(", ") || "—"}
+                  <p className="mt-0.5 truncate text-[11px] text-sand/90">
+                    {b.items.map((i) => `${i.qty}Ã— ${i.name}`).join(", ") || "â€”"}
                   </p>
                   {b.cancel_reason && (
                     <p className="mt-0.5 text-[11px] font-bold text-chili">
@@ -261,14 +268,14 @@ export default function BillsClient({
                   <p className="font-display text-lg font-black text-gold">
                     {formatINR(grand)}
                   </p>
-                  <p className="flex items-center justify-end gap-1 text-[11px] font-bold text-sand/50">
+                  <p className="flex items-center justify-end gap-1 text-[11px] font-bold text-sand/90">
                     <Icon className="h-3 w-3" />
-                    {b.order_type.replaceAll("_", "-")} ·{" "}
+                    {b.order_type.replaceAll("_", "-")} Â·{" "}
                     {new Date(b.created_at).toLocaleTimeString("en-IN", {
                       hour: "numeric",
                       minute: "2-digit",
                     })}{" "}
-                    · {b.payment_method.toUpperCase()}
+                    Â· {b.payment_method.toUpperCase()}
                   </p>
                 </div>
 
@@ -284,13 +291,20 @@ export default function BillsClient({
                     disabled={busyId === b.id}
                     onChange={(e) => e.target.value && setPayment(b.id, e.target.value)}
                     aria-label={`Settle ${b.id.slice(0, 8).toUpperCase()}`}
-                    className="rounded-full border border-cream/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-sand/80 outline-none focus:border-gold/60 disabled:opacity-50"
+                    className="rounded-full border border-cream/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-sand/90 outline-none focus:border-gold/60 disabled:opacity-50"
                   >
-                    <option value="">Settle…</option>
+                    <option value="">Settleâ€¦</option>
                     <option value="paid">Paid</option>
                     <option value="pending">Pending</option>
                     <option value="unpaid">Unpaid</option>
                   </select>
+                  <Link
+                    href={`/bills67/bills/${b.id}?share=1`}
+                    className="flex items-center gap-1 rounded-full border border-cream/15 px-2.5 py-1.5 text-[11px] font-bold text-sand/90 transition hover:border-gold/50 hover:bg-gold/10 hover:text-gold"
+                    title="Share bill photo (WhatsApp etc.)"
+                  >
+                    <Share2 className="h-3 w-3" />
+                  </Link>
                   <Link
                     href={`/bills67/bills/${b.id}`}
                     className="flex items-center gap-1 rounded-full border border-gold/40 px-3 py-1.5 text-[11px] font-bold text-gold transition hover:bg-gold/10"
@@ -301,7 +315,7 @@ export default function BillsClient({
                     <button
                       onClick={() => voidBill(b.id)}
                       disabled={busyId === b.id}
-                      className="flex items-center gap-1 rounded-full border border-cream/15 px-2.5 py-1.5 text-[11px] font-bold text-sand/60 transition hover:border-chili/50 hover:text-chili disabled:opacity-50"
+                      className="flex items-center gap-1 rounded-full border border-cream/15 px-2.5 py-1.5 text-[11px] font-bold text-sand/85 transition hover:border-chili/50 hover:text-chili disabled:opacity-50"
                     >
                       <Ban className="h-3 w-3" /> Void
                     </button>
@@ -316,8 +330,8 @@ export default function BillsClient({
         </ul>
       )}
 
-      <p className="mt-4 flex items-center gap-1.5 text-[11px] text-sand/40">
-        <ReceiptText className="h-3 w-3" /> Bills are priced by the database —
+      <p className="mt-4 flex items-center gap-1.5 text-[11px] text-sand/85">
+        <ReceiptText className="h-3 w-3" /> Bills are priced by the database â€”
         the POS can never invent a total.
       </p>
     </div>

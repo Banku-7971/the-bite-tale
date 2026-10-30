@@ -34,12 +34,12 @@ function NavLinks({ mobile = false }: { mobile?: boolean }) {
             className={
               mobile
                 ? `rounded-full px-4 py-1.5 text-sm font-medium ${
-                    current ? "bg-cream/10 text-cream" : "text-sand/70"
+                    current ? "bg-cream/10 text-cream" : "text-sand/90"
                   }`
                 : `rounded-full px-4 py-2 text-sm font-medium transition ${
                     current
                       ? "bg-cream/10 text-cream"
-                      : "text-sand/70 hover:bg-cream/5 hover:text-cream"
+                      : "text-sand/90 hover:bg-cream/5 hover:text-cream"
                   }`
             }
           >
@@ -72,7 +72,7 @@ export default function Navbar() {
             <span className="font-display block text-lg font-semibold tracking-tight">
               The Bite Tale
             </span>
-            <span className="block text-[10px] font-medium uppercase tracking-[0.22em] text-sand/60">
+            <span className="block text-[10px] font-medium uppercase tracking-[0.22em] text-sand/85">
               Kolkata Cloud Kitchen
             </span>
           </span>

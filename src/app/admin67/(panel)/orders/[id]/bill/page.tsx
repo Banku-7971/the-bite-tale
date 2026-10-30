@@ -64,7 +64,7 @@ export default async function BillPage({
       <div className="no-print mb-5 flex flex-wrap items-center gap-3">
         <Link
           href="/admin67/orders"
-          className="flex items-center gap-1.5 rounded-full border border-cream/20 px-4 py-2 text-sm font-semibold text-sand/70 transition hover:text-cream"
+          className="flex items-center gap-1.5 rounded-full border border-cream/20 px-4 py-2 text-sm font-semibold text-sand/90 transition hover:text-cream"
         >
           <ArrowLeft className="h-4 w-4" /> All orders
         </Link>
@@ -104,7 +104,7 @@ export default async function BillPage({
             <span>{when}</span>
           </div>
           <div className="flex items-center justify-between border-b border-dashed border-[#2b2118]/20 px-6 py-3 text-xs font-bold">
-            <span className={`rounded-full px-2.5 py-0.5 border ${(order.payment_status ?? "pending") === "paid" ? "border-lime-700/40 bg-lime-500/10 text-lime-700" : (order.payment_status ?? "pending") === "unpaid" ? "border-chili/40 bg-chili/10 text-chili" : "border-cream/20 text-sand/60"}`}>
+            <span className={`rounded-full px-2.5 py-0.5 border ${(order.payment_status ?? "pending") === "paid" ? "border-lime-700/40 bg-lime-500/10 text-lime-700" : (order.payment_status ?? "pending") === "unpaid" ? "border-chili/40 bg-chili/10 text-chili" : "border-cream/20 text-sand/85"}`}>
               Payment: {(order.payment_status ?? "pending").toUpperCase()}
             </span>
             <span>{order.payment_method.toUpperCase()}</span>
@@ -172,7 +172,7 @@ export default async function BillPage({
               Paid via {order.payment_method === "upi" ? "UPI" : "Cash on Delivery"}
               {order.payment_method === "cod" ? " — please keep change ready" : ""}
               ·{" "}
-              <span className={`font-bold ${(order.payment_status ?? "pending") === "paid" ? "text-lime-700" : (order.payment_status ?? "pending") === "unpaid" ? "text-chili" : "text-sand/60"}`}>
+              <span className={`font-bold ${(order.payment_status ?? "pending") === "paid" ? "text-lime-700" : (order.payment_status ?? "pending") === "unpaid" ? "text-chili" : "text-sand/85"}`}>
                 {(order.payment_status ?? "pending").toUpperCase()}
               </span>
             </p>

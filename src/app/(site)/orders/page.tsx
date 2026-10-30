@@ -4,9 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/dishes";
 import LiveRefresh from "./LiveRefresh";
 
-export const metadata = { title: "My orders — The Bite Tale" };
+export const metadata = { title: "My orders â€” The Bite Tale" };
 
-// Depends on the looked-up phone — never static.
+// Depends on the looked-up phone â€” never static.
 export const instant = false;
 
 type TrackedItem = { name: string; qty: number; price: number };
@@ -29,7 +29,7 @@ type Tracked = {
   items: TrackedItem[];
 };
 
-// Status → step index on the progress track.
+// Status â†’ step index on the progress track.
 const STEP_INDEX: Record<string, number> = {
   placed: 0,
   preparing: 1,
@@ -65,10 +65,10 @@ function Stepper({ status, orderType }: { status: string; orderType: string }) {
                     ? "bg-leaf text-white"
                     : active
                       ? "bg-gold text-[#221809]"
-                      : "bg-cream/15 text-sand/50"
+                      : "bg-cream/15 text-sand/90"
                 }`}
               >
-                {done ? "✓" : i + 1}
+                {done ? "âœ“" : i + 1}
               </span>
               <span
                 className={`h-1 flex-1 rounded-full ${
@@ -78,7 +78,7 @@ function Stepper({ status, orderType }: { status: string; orderType: string }) {
             </span>
             <span
               className={`max-w-full truncate text-[9px] font-bold uppercase tracking-wide ${
-                done || active ? "text-gold" : "text-sand/45"
+                done || active ? "text-gold" : "text-sand/85"
               }`}
             >
               {label}
@@ -109,7 +109,7 @@ export default async function MyOrdersPage({
     });
     if (rpcError) {
       error = /PGRST202|42883|does not exist/i.test(rpcError.message)
-        ? "Live tracking needs the latest database update — run supabase/bills67.sql in the SQL Editor."
+        ? "Live tracking needs the latest database update â€” run supabase/bills67.sql in the SQL Editor."
         : "Could not load your orders. Please try again.";
     } else {
       rows = (Array.isArray(data) ? data : []) as Tracked[];
@@ -127,14 +127,14 @@ export default async function MyOrdersPage({
         Order tracking
       </p>
       <h1 className="font-display mt-2 text-4xl font-black">My orders</h1>
-      <p className="mt-2 text-sm text-sand/60">
-        Every order on your number — past and live, straight from the kitchen.
+      <p className="mt-2 text-sm text-sand/85">
+        Every order on your number â€” past and live, straight from the kitchen.
       </p>
 
       {/* phone lookup */}
       <form action="/orders" className="mt-6 flex gap-2">
         <label className="flex flex-1 items-center gap-2.5 rounded-full border border-cream/15 bg-card px-5 py-3 focus-within:border-gold/60">
-          <Phone className="h-4 w-4 shrink-0 text-sand/50" />
+          <Phone className="h-4 w-4 shrink-0 text-sand/90" />
           <span className="sr-only">Mobile number</span>
           <input
             name="phone"
@@ -143,7 +143,7 @@ export default async function MyOrdersPage({
             maxLength={14}
             required
             placeholder="Your mobile number"
-            className="w-full bg-transparent text-sm outline-none placeholder:text-sand/40"
+            className="w-full bg-transparent text-sm outline-none placeholder:text-sand/60"
           />
         </label>
         <button
@@ -162,12 +162,12 @@ export default async function MyOrdersPage({
 
       {!valid && !error && (
         <div className="premium-card mt-8 p-10 text-center">
-          <PackageOpen className="mx-auto h-12 w-12 text-sand/40" strokeWidth={1.5} />
+          <PackageOpen className="mx-auto h-12 w-12 text-sand/85" strokeWidth={1.5} />
           <p className="font-display mt-4 text-xl font-bold">
             Enter the number you ordered with
           </p>
-          <p className="mt-2 text-sm text-sand/60">
-            No password needed — your orders live on your phone number. You&apos;ll
+          <p className="mt-2 text-sm text-sand/85">
+            No password needed â€” your orders live on your phone number. You&apos;ll
             see live status the moment the kitchen starts cooking.
           </p>
         </div>
@@ -175,7 +175,7 @@ export default async function MyOrdersPage({
 
       {valid && rows.length === 0 && !error && (
         <div className="premium-card mt-8 p-10 text-center">
-          <PackageOpen className="mx-auto h-12 w-12 text-sand/40" strokeWidth={1.5} />
+          <PackageOpen className="mx-auto h-12 w-12 text-sand/85" strokeWidth={1.5} />
           <p className="font-display mt-4 text-xl font-bold">
             No orders on this number yet
           </p>
@@ -190,12 +190,12 @@ export default async function MyOrdersPage({
 
       {rows.length > 0 && (
         <LiveRefresh>
-          <p className="mt-6 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-sand/50">
+          <p className="mt-6 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-sand/90">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-leaf opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-leaf" />
             </span>
-            Live — updates automatically
+            Live â€” updates automatically
           </p>
 
           {/* live now */}
@@ -210,7 +210,7 @@ export default async function MyOrdersPage({
           {/* history */}
           {past.length > 0 && (
             <section className="mt-8">
-              <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-sand/50">
+              <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-sand/90">
                 Earlier orders
               </h2>
               <div className="mt-3 space-y-4">
@@ -240,7 +240,7 @@ function OrderCard({ o }: { o: Tracked }) {
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <p className="font-mono text-xs font-bold tracking-wider text-sand/60">
+          <p className="font-mono text-xs font-bold tracking-wider text-sand/85">
             #{o.id.slice(0, 8).toUpperCase()}
           </p>
           {o.token_no !== null && (
@@ -249,7 +249,7 @@ function OrderCard({ o }: { o: Tracked }) {
             </span>
           )}
         </div>
-        <p className="text-xs text-sand/55">
+        <p className="text-xs text-sand/90">
           {new Date(o.created_at).toLocaleString("en-IN", {
             day: "numeric",
             month: "short",
@@ -263,7 +263,7 @@ function OrderCard({ o }: { o: Tracked }) {
       {cancelled ? (
         <p className="mt-3 flex items-center gap-2 rounded-xl border border-chili/40 bg-chili/10 px-3 py-2 text-xs font-bold text-chili">
           <Ban className="h-3.5 w-3.5" />
-          Order cancelled{o.cancel_reason ? ` — ${o.cancel_reason}` : ""}
+          Order cancelled{o.cancel_reason ? ` â€” ${o.cancel_reason}` : ""}
         </p>
       ) : (
         <div className="mt-4">
@@ -275,7 +275,7 @@ function OrderCard({ o }: { o: Tracked }) {
           )}
           {o.status === "out_for_delivery" && (
             <p className="mt-3 flex items-center gap-2 text-xs font-semibold text-gold">
-              🛵 Out the door — rider on the way to you
+              ðŸ›µ Out the door â€” rider on the way to you
             </p>
           )}
           {o.status === "delivered" && (
@@ -290,8 +290,8 @@ function OrderCard({ o }: { o: Tracked }) {
         <ul className="mt-4 space-y-1 border-t border-cream/10 pt-3 text-sm">
           {o.items.map((it, i) => (
             <li key={i} className="flex justify-between gap-3">
-              <span className="text-sand/80">
-                <span className="font-bold text-cream">{it.qty}×</span> {it.name}
+              <span className="text-sand/90">
+                <span className="font-bold text-cream">{it.qty}Ã—</span> {it.name}
               </span>
               <span className="whitespace-nowrap font-semibold">
                 {formatINR(it.qty * it.price)}
@@ -302,15 +302,15 @@ function OrderCard({ o }: { o: Tracked }) {
       )}
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-cream/10 pt-4">
-        <p className="text-xs text-sand/60">
+        <p className="text-xs text-sand/85">
           {o.order_type === "dine_in"
-            ? `Dine-in${o.table_label ? ` · Table ${o.table_label}` : ""}`
+            ? `Dine-in${o.table_label ? ` Â· Table ${o.table_label}` : ""}`
             : o.order_type === "pickup"
               ? "Pickup at counter"
               : typeof o.distance_km === "number" && o.distance_km !== null
-                ? `Delivery · ~${o.distance_km} km`
+                ? `Delivery Â· ~${o.distance_km} km`
                 : "Delivery"}
-          {" · "}
+          {" Â· "}
           {o.payment_method === "upi"
             ? `UPI${o.payment_status === "paid" ? " paid" : ""}`
             : "Cash"}

@@ -49,7 +49,7 @@ export default async function DishPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <nav className="text-sm text-sand/55">
+      <nav className="text-sm text-sand/90">
         <Link href="/" className="transition hover:text-gold">Home</Link>
         {" / "}
         <Link href="/shop" className="transition hover:text-gold">Shop</Link>

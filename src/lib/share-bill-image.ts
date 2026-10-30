@@ -1,6 +1,6 @@
 "use client";
 
-import { toBlob } from "html-to-image";
+import { getFontEmbedCSS, toBlob } from "html-to-image";
 
 export type ShareBillResult =
   | "shared" // native share sheet completed
@@ -8,6 +8,14 @@ export type ShareBillResult =
   | "downloaded" // not shareable here — saved the PNG instead
   | "missing" // no #bill node on screen
   | "error"; // rendering failed
+
+// Embedding web fonts scans every stylesheet (the Tailwind build is huge) and
+// is the slowest part of the render — do it once per page load, then reuse.
+let fontCss: Promise<string> | null = null;
+function cachedFontCss(node: HTMLElement): Promise<string> {
+  if (!fontCss) fontCss = getFontEmbedCSS(node).catch(() => "");
+  return fontCss;
+}
 
 /**
  * Renders the on-screen bill card (#bill) to a PNG and hands the actual image
@@ -21,8 +29,9 @@ export async function shareBillImage(nodeId = "bill"): Promise<ShareBillResult> 
   const opts = { backgroundColor: "#ffffff", pixelRatio: 2 };
 
   let blob: Blob | null = null;
+  const fonts = await cachedFontCss(node);
   try {
-    blob = await toBlob(node, opts);
+    blob = await toBlob(node, fonts ? { ...opts, fontEmbedCSS: fonts } : opts);
   } catch {
     // Font-embedding CORS hiccups etc. — retry without web fonts.
     try {

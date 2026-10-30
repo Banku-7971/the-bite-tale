@@ -29,14 +29,11 @@ export default async function PosBillPage({
   if (!isUuid(id)) notFound();
 
   const supabase = await createClient();
-  const [{ data: order }, settingsRes] = await Promise.all([
-    supabase.from("orders").select("*").eq("id", id).maybeSingle(),
-    getSiteSettings().catch(() => null),
-  ]);
-  if (!order) notFound();
 
-  const [{ data: items }, tblRes, openRes] = await Promise.all([
-    supabase.from("order_items").select("*").eq("order_id", id).order("created_at"),
+  // One parallel round: every query runs at once — items ride along as a
+  // foreign-key embed on the order row (cuts a full DB round-trip).
+  const [orderRes, tblRes, openRes, settingsRes] = await Promise.all([
+    supabase.from("orders").select("*, order_items(*)").eq("id", id).maybeSingle(),
     supabase.from("dine_tables").select("label,seats").order("sort_order").order("label"),
     supabase
       .from("orders")
@@ -44,10 +41,21 @@ export default async function PosBillPage({
       .eq("order_type", "dine_in")
       .neq("status", "cancelled")
       .neq("payment_status", "paid"),
+    getSiteSettings().catch(() => null),
   ]);
-  const settings = settingsRes ?? DEFAULT_SETTINGS;
+  const order = orderRes.data;
+  if (!order) notFound();
 
-  const lines = items ?? [];
+  const lines: {
+    id?: string;
+    item_name: string;
+    qty: number;
+    unit_price_inr: number;
+    notes?: string | null;
+    created_at?: string;
+  }[] = order.order_items ?? [];
+  lines.sort((a, b) => (a.created_at ?? "").localeCompare(b.created_at ?? ""));
+  const settings = settingsRes ?? DEFAULT_SETTINGS;
   const subtotal = lines.reduce((n, l) => n + l.qty * l.unit_price_inr, 0);
   const charges = typeof order.charges_inr === "number" ? order.charges_inr : 0;
   const discount = Math.max(

@@ -28,7 +28,10 @@ export default async function BillsPage({
   const all = sp.all === "1" || !dateParam;
   const date = dateParam || TODAY;
 
-  let query = supabase.from("orders").select("*").order("created_at", { ascending: false });
+  let query = supabase
+    .from("orders")
+    .select("*, order_items(item_name, qty)")
+    .order("created_at", { ascending: false });
 
   if (!all) {
     const next = new Date(`${date}T00:00:00Z`);
@@ -49,21 +52,15 @@ export default async function BillsPage({
 
   // Guard: if the POS SQL hasn't run yet the new columns just come back missing —
   // build rows defensively so the page never crashes.
-  const ids = (orders ?? []).map((o) => o.id as string);
-  let items: { order_id: string; item_name: string; qty: number }[] | null = null;
-  if (ids.length > 0) {
-    const res = await supabase
-      .from("order_items")
-      .select("order_id,item_name,qty")
-      .in("order_id", ids);
-    items = res.data;
-  }
-
   const byOrder = new Map<string, { name: string; qty: number }[]>();
-  for (const it of items ?? []) {
-    const arr = byOrder.get(it.order_id) ?? [];
-    arr.push({ name: it.item_name, qty: it.qty });
-    byOrder.set(it.order_id, arr);
+  for (const o of orders ?? []) {
+    byOrder.set(
+      o.id as string,
+      ((o.order_items as { item_name: string; qty: number }[] | null) ?? []).map((i) => ({
+        name: i.item_name,
+        qty: i.qty,
+      }))
+    );
   }
 
   const rows: BillRow[] = (orders ?? []).map((o) => ({

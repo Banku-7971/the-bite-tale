@@ -84,7 +84,7 @@ export default function DayCloseClient({
   }
 
   const variance = (v: number | null) =>
-    v === null ? "â€”" : v === 0 ? "âœ“ exact" : `${v > 0 ? "+" : "âˆ’"}${formatINR(Math.abs(v))}`;
+    v === null ? "—" : v === 0 ? "✓ exact" : `${v > 0 ? "+" : "−"}${formatINR(Math.abs(v))}`;
 
   return (
     <div>
@@ -92,7 +92,7 @@ export default function DayCloseClient({
         <div>
           <h1 className="font-display text-3xl font-black text-gold">Day close</h1>
           <p className="mt-1 text-sm text-sand/85">
-            Z-report Â· count the cash, match the UPI, close the day
+            Z-report · count the cash, match the UPI, close the day
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -100,7 +100,7 @@ export default function DayCloseClient({
             onClick={() => shiftDate(-1)}
             className="rounded-full border border-cream/15 px-3.5 py-2 text-xs font-bold text-sand/90 transition hover:text-cream"
           >
-            â† Prev
+            ← Prev
           </button>
           <input
             type="date"
@@ -113,14 +113,14 @@ export default function DayCloseClient({
             disabled={date >= today}
             className="rounded-full border border-cream/15 px-3.5 py-2 text-xs font-bold text-sand/90 transition hover:text-cream disabled:opacity-40"
           >
-            Next â†’
+            Next →
           </button>
         </div>
       </div>
 
       {!dbReady && (
         <div className="mt-4 rounded-2xl border border-chili/40 bg-chili/10 px-4 py-3 text-sm font-semibold text-chili">
-          Day closes are stored in the database â€” run supabase/bills67.sql in
+          Day closes are stored in the database — run supabase/bills67.sql in
           the SQL Editor first.
         </div>
       )}
@@ -130,7 +130,7 @@ export default function DayCloseClient({
           <div>
             <p className="font-display text-2xl font-black">Z-Report</p>
             <p className="text-sm text-sand/85">
-              {date} Â· {dayCount} bills
+              {date} · {dayCount} bills
             </p>
           </div>
           <button
@@ -163,7 +163,7 @@ export default function DayCloseClient({
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="block">
             <span className="text-[10px] font-bold uppercase tracking-wider text-sand/90">
-              Opening float â‚¹
+              Opening float ₹
             </span>
             <input
               value={openingFloat}
@@ -175,7 +175,7 @@ export default function DayCloseClient({
           </label>
           <label className="block">
             <span className="text-[10px] font-bold uppercase tracking-wider text-sand/90">
-              Counted cash â‚¹
+              Counted cash ₹
             </span>
             <input
               value={countedCash}
@@ -196,7 +196,7 @@ export default function DayCloseClient({
           </label>
           <label className="block">
             <span className="text-[10px] font-bold uppercase tracking-wider text-sand/90">
-              Counted UPI â‚¹
+              Counted UPI ₹
             </span>
             <input
               value={countedUpi}
@@ -222,7 +222,7 @@ export default function DayCloseClient({
             <input
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="e.g. â‚¹20 change float"
+              placeholder="e.g. ₹20 change float"
               className="mt-1 w-full rounded-xl border border-cream/15 bg-white/5 px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
             />
           </label>
@@ -282,13 +282,13 @@ export default function DayCloseClient({
                       <td className="py-2 text-right">
                         {formatINR(h.expected_cash)} / {formatINR(h.counted_cash)}{" "}
                         <span className={cv === 0 ? "text-lime-400" : "text-chili"}>
-                          ({cv === 0 ? "âœ“" : `${cv > 0 ? "+" : "âˆ’"}${formatINR(Math.abs(cv))}`})
+                          ({cv === 0 ? "✓" : `${cv > 0 ? "+" : "−"}${formatINR(Math.abs(cv))}`})
                         </span>
                       </td>
                       <td className="py-2 text-right">
                         {formatINR(h.expected_upi)} / {formatINR(h.counted_upi)}{" "}
                         <span className={uv === 0 ? "text-lime-400" : "text-chili"}>
-                          ({uv === 0 ? "âœ“" : `${uv > 0 ? "+" : "âˆ’"}${formatINR(Math.abs(uv))}`})
+                          ({uv === 0 ? "✓" : `${uv > 0 ? "+" : "−"}${formatINR(Math.abs(uv))}`})
                         </span>
                       </td>
                     </tr>

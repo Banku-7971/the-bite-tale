@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Flame, HeartHandshake, Leaf } from "lucide-react";
 
 export const metadata = {
-  title: "Our story â€” The Bite Tale",
+  title: "Our story — The Bite Tale",
   description: "Why The Bite Tale exists: honest Kolkata food from a Haritaki Bagan cloud kitchen.",
 };
 
@@ -19,7 +19,7 @@ export default function AboutPage() {
         <p>
           The Bite Tale started with one loaded bowl and a stubborn belief:
           Kolkata deserves cloud-kitchen food that tastes like someone&apos;s
-          thakuma supervised it. No frozen patties, no syrupy shortcuts â€”
+          thakuma supervised it. No frozen patties, no syrupy shortcuts —
           fresh bazaar veg, real chicken, a griddle that never cools and a
           wok that never lies.
         </p>

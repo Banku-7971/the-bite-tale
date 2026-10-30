@@ -94,7 +94,7 @@ export default function CheckoutClient({
   );
 
   // Delivery quote comes from the SERVER (it prices from the address, not
-  // from anything the browser can lie about) â€” so the number shown here is
+  // from anything the browser can lie about) — so the number shown here is
   // exactly the number charged at submit time. The quote is tagged with the
   // address it was computed for, so a stale quote can never be shown.
   const [quote, setQuote] = useState<{
@@ -136,7 +136,7 @@ export default function CheckoutClient({
   function detectLocation() {
     setLocNote(null);
     if (!("geolocation" in navigator)) {
-      setLocNote("This device has no GPS â€” type your full address instead.");
+      setLocNote("This device has no GPS — type your full address instead.");
       return;
     }
     setLocating(true);
@@ -148,12 +148,12 @@ export default function CheckoutClient({
           lng: pos.coords.longitude,
           label: "your GPS pin",
         });
-        setLocNote("Location locked â€” we price delivery from your address.");
+        setLocNote("Location locked — we price delivery from your address.");
       },
       () => {
         setLocating(false);
         setLocNote(
-          "Location blocked â€” type your full address and we will find it."
+          "Location blocked — type your full address and we will find it."
         );
       },
       { timeout: 10000, maximumAge: 300000 }
@@ -280,7 +280,7 @@ export default function CheckoutClient({
               value={form.address}
               maxLength={500}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
-              placeholder="Flat, street, landmark, areaâ€¦"
+              placeholder="Flat, street, landmark, area…"
               autoComplete="street-address"
               aria-describedby="address-help"
             />
@@ -292,11 +292,11 @@ export default function CheckoutClient({
               {quoteLoading ? (
                 <span className="flex items-center gap-1.5">
                   <Loader2 className="h-3 w-3 animate-spin" /> Checking your
-                  addressâ€¦
+                  address…
                 </span>
               ) : quoteFresh && quote.distanceKm !== null ? (
                 <>
-                  ~{quote.distanceKm} km from the kitchen Â· delivery{" "}
+                  ~{quote.distanceKm} km from the kitchen · delivery{" "}
                   {delivery === 0 ? "is free" : formatINR(delivery)}
                 </>
               ) : (
@@ -308,7 +308,7 @@ export default function CheckoutClient({
             </p>
             {quoteFresh && quote.outsideZone && (
               <p className="mt-1.5 rounded-lg border border-chili/50 bg-chili/10 px-3 py-2 text-xs font-bold text-chili">
-                That address looks outside our delivery zone â€” try a closer
+                That address looks outside our delivery zone — try a closer
                 address or call us.
               </p>
             )}
@@ -329,16 +329,16 @@ export default function CheckoutClient({
                 <Navigation className="h-4 w-4" />
               )}
               {locating
-                ? "Locatingâ€¦"
+                ? "Locating…"
                 : coords
-                  ? "Location locked â€” tap to re-detect"
+                  ? "Location locked — tap to re-detect"
                   : "Use my location (optional)"}
             </button>
             <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-sand/90">
               <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               {coords
                 ? `GPS pin captured (${coords.label}). Delivery is priced from your written address.`
-                : "Your address is all we need â€” GPS just helps us double-check the distance."}
+                : "Your address is all we need — GPS just helps us double-check the distance."}
             </p>
             {locNote && (
               <p className="mt-1.5 text-xs font-semibold text-gold">{locNote}</p>
@@ -407,7 +407,7 @@ export default function CheckoutClient({
           <div className="mt-4 rounded-2xl border border-gold/40 bg-gold/5 p-4 text-center">
             <p className="text-sm font-bold">Log in to place your order</p>
             <p className="mt-1 text-xs text-sand/85">
-              One account per thali â€” keeps spam and fake orders out. Your cart
+              One account per thali — keeps spam and fake orders out. Your cart
               is saved.
             </p>
             <Link
@@ -425,19 +425,19 @@ export default function CheckoutClient({
         >
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
           {pending
-            ? "Placing orderâ€¦"
+            ? "Placing order…"
             : !acceptingOrders
               ? "Kitchen is closed"
-              : `Place order Â· ${formatINR(grand)}`}
+              : `Place order · ${formatINR(grand)}`}
         </button>
         {!acceptingOrders ? (
           <p className="mt-3 rounded-xl border border-chili/40 bg-chili/10 px-4 py-3 text-center text-sm font-semibold text-chili">
             We are not taking orders right now
-            {closedNote ? ` â€” ${closedNote}` : "."}
+            {closedNote ? ` — ${closedNote}` : "."}
           </p>
         ) : (
           <p className="mt-3 text-center text-[11px] text-sand/90">
-            Prices and delivery are verified on our server at checkout â€” what you
+            Prices and delivery are verified on our server at checkout — what you
             see is what you pay.
           </p>
         )}
@@ -450,7 +450,7 @@ export default function CheckoutClient({
           {detailed.map((l) => (
             <li key={keyOf(l)} className="flex justify-between gap-3 text-sm">
               <span className="text-sand/90">
-                <span className="font-bold text-cream">{l.qty}Ã—</span>{" "}
+                <span className="font-bold text-cream">{l.qty}×</span>{" "}
                 {l.item.name}
                 {l.addons.length > 0 && (
                   <span className="block text-xs font-semibold text-gold/85">
@@ -482,7 +482,7 @@ export default function CheckoutClient({
         </div>
         <p className="mt-3 text-xs leading-relaxed text-sand/90">
           Free delivery over {formatINR(freeDeliveryAt)}. Prices verified on our
-          server at checkout â€” what you see is what you pay.
+          server at checkout — what you see is what you pay.
         </p>
       </div>
     </div>

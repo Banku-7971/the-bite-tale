@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { MenuItem } from "@/lib/dishes";
 import { listModifierGroups } from "../modifiers/actions";
 
-export const metadata = { title: "Menu â€” Admin" };
+export const metadata = { title: "Menu — Admin" };
 
 export default async function AdminMenuPage() {
   const supabase = await createClient();

@@ -34,8 +34,8 @@ export default function KitchenStatusCard({
       }
       setMsg(
         next
-          ? "Kitchen is open â€” customers can order again."
-          : "Kitchen paused â€” new orders are blocked."
+          ? "Kitchen is open — customers can order again."
+          : "Kitchen paused — new orders are blocked."
       );
     });
   }
@@ -110,7 +110,7 @@ export default function KitchenStatusCard({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 maxLength={120}
-                placeholder="e.g. Back at 5 PM â€” stock ran out!"
+                placeholder="e.g. Back at 5 PM — stock ran out!"
                 className="w-full rounded-xl border border-cream/20 bg-[#faf3e6] px-4 py-2.5 text-sm text-[#2b2118] outline-none transition placeholder:text-sand/65 focus:border-gold/70"
               />
               <button

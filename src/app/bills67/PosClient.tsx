@@ -211,7 +211,7 @@ export default function PosClient({
     });
   };
 
-  // â”€â”€ loyalty â”€â”€
+  // ── loyalty ──
   async function lookupPoints() {
     const p = phone.replace(/[\s-]/g, "");
     if (!/^[6-9][0-9]{9}$/.test(p)) {
@@ -222,7 +222,7 @@ export default function PosClient({
     setPoints(res.ok ? res.points ?? 0 : null);
   }
 
-  // â”€â”€ hold / resume â”€â”€
+  // ── hold / resume ──
   async function hold() {
     if (lines.length === 0) return setError("Add at least one dish to hold.");
     if (orderType === "dine_in" && !table)
@@ -281,7 +281,7 @@ export default function PosClient({
     });
   }
 
-  // â”€â”€ totals â”€â”€
+  // ── totals ──
   const subtotal = lines.reduce((n, l) => n + l.unit * l.qty, 0);
   const dv = discountValue.trim() === "" ? 0 : Number(discountValue);
   let discount = 0;
@@ -293,7 +293,7 @@ export default function PosClient({
   }
   discount = Math.min(discount, Math.max(0, subtotal - 1));
 
-  // Loyalty redemption â€” 1 pt = â‚¹1, never below a â‚¹1 bill.
+  // Loyalty redemption — 1 pt = ₹1, never below a ₹1 bill.
   const rawRedeem = Math.round(Number(redeem) || 0);
   const redeemNum = Math.min(
     Math.max(0, rawRedeem),
@@ -327,7 +327,7 @@ export default function PosClient({
 
   const grand = subtotal - discount - redeemNum + chargesNum + fee;
 
-  // â”€â”€ save â”€â”€
+  // ── save ──
   async function save() {
     if (submitting) return;
     setError(null);
@@ -389,12 +389,12 @@ export default function PosClient({
 
   return (
     <div className="grid gap-5 xl:grid-cols-[1fr,400px]">
-      {/* â•â•â• LEFT â€” menu â•â•â• */}
+      {/* ═══ LEFT — menu ═══ */}
       <div className="min-w-0">
         {!tablesReady && (
           <div className="mb-4 rounded-2xl border border-chili/40 bg-chili/10 px-4 py-3 text-sm font-semibold text-chili">
-            Dine-in tables, discounts and day-close need the DB update â€” run
-            supabase/bills67.sql in Supabase â†’ SQL Editor first.
+            Dine-in tables, discounts and day-close need the DB update — run
+            supabase/bills67.sql in Supabase → SQL Editor first.
           </div>
         )}
 
@@ -425,7 +425,7 @@ export default function PosClient({
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search dishesâ€¦"
+            placeholder="Search dishes…"
             className="w-full rounded-2xl border border-cream/15 bg-white/5 py-3 pl-11 pr-4 text-sm font-semibold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
           />
         </div>
@@ -496,7 +496,7 @@ export default function PosClient({
                   {it.name}
                 </p>
                 <p className="mt-1.5 text-xs font-semibold text-sand/90">
-                  {catName.get(it.category_id ?? "") ?? "â€”"}
+                  {catName.get(it.category_id ?? "") ?? "—"}
                 </p>
                 <p className="mt-2 flex items-center justify-between">
                   <span className="font-display text-base font-black text-gold">
@@ -555,7 +555,7 @@ export default function PosClient({
         )}
       </div>
 
-      {/* â•â•â• RIGHT â€” cart â•â•â• */}
+      {/* ═══ RIGHT — cart ═══ */}
       <div className="min-w-0">
         {/* held bills */}
         {held.length > 0 && (
@@ -585,11 +585,11 @@ export default function PosClient({
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-bold text-cream">
                         {h.orderType === "dine_in" && h.tableLabel
-                          ? `${h.tableLabel} Â· `
+                          ? `${h.tableLabel} · `
                           : ""}
                         {h.name || "Walk-in"}{" "}
                         <span className="font-normal text-sand/90">
-                          Â· {h.lines.reduce((n, l) => n + l.qty, 0)} items Â·{" "}
+                          · {h.lines.reduce((n, l) => n + l.qty, 0)} items ·{" "}
                           {formatINR(h.lines.reduce((n, l) => n + l.unit * l.qty, 0))}
                         </span>
                       </p>
@@ -654,7 +654,7 @@ export default function PosClient({
               </p>
               {tables.length === 0 ? (
                 <p className="mt-1.5 text-xs text-sand/90">
-                  No tables yet â€” add them under â€œDine-in tablesâ€.
+                  No tables yet — add them under “Dine-in tables”.
                 </p>
               ) : (
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -710,7 +710,7 @@ export default function PosClient({
                       )}
                       {l.note && (
                         <p className="truncate text-[11px] font-bold text-gold">
-                          âœŽ {l.note}
+                          ✎ {l.note}
                         </p>
                       )}
                     </div>
@@ -790,7 +790,7 @@ export default function PosClient({
               {points > 0 ? (
                 <>
                   <p className="min-w-0 flex-1 truncate text-[11px] font-bold text-sand/90">
-                    {points} pts <span className="text-sand/85">(â‚¹{points} Â· 1 pt = â‚¹1)</span>
+                    {points} pts <span className="text-sand/85">(₹{points} · 1 pt = ₹1)</span>
                   </p>
                   <input
                     value={redeem}
@@ -802,7 +802,7 @@ export default function PosClient({
                 </>
               ) : (
                 <p className="text-[11px] font-semibold text-sand/85">
-                  No points yet â€” every â‚¹100 paid earns 1 pt (â‚¹1 off later).
+                  No points yet — every ₹100 paid earns 1 pt (₹1 off later).
                 </p>
               )}
             </div>
@@ -831,16 +831,16 @@ export default function PosClient({
                   value={feeOverride}
                   onChange={(e) => setFeeOverride(e.target.value)}
                   inputMode="numeric"
-                  placeholder={`Fee â‚¹ (blank = auto${fee > 0 ? ` ${fee}` : ""})`}
+                  placeholder={`Fee ₹ (blank = auto${fee > 0 ? ` ${fee}` : ""})`}
                   className="rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
                 />
               </div>
               <p className="mt-1.5 text-[11px] font-semibold text-sand/90">
                 {outsideZone
-                  ? "Outside the delivery zone â€” enter a fee manually to override."
+                  ? "Outside the delivery zone — enter a fee manually to override."
                   : fee === 0
                     ? `Free delivery within ${zone.baseKm} km.`
-                    : `Auto fee ${formatINR(autoFee ?? zone.baseFee)} â€” override above if needed.`}
+                    : `Auto fee ${formatINR(autoFee ?? zone.baseFee)} — override above if needed.`}
               </p>
             </>
           )}
@@ -857,7 +857,7 @@ export default function PosClient({
                     : "bg-white/5 text-sand/85"
                 }`}
               >
-                â‚¹
+                ₹
               </button>
               <button
                 onClick={() => setDiscountMode("pct")}
@@ -882,7 +882,7 @@ export default function PosClient({
               value={charges}
               onChange={(e) => setCharges(e.target.value)}
               inputMode="numeric"
-              placeholder="Packing / service â‚¹"
+              placeholder="Packing / service ₹"
               className="rounded-xl border border-cream/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
             />
           </div>
@@ -925,13 +925,13 @@ export default function PosClient({
             {discount > 0 && (
               <div className="flex justify-between text-lime-400">
                 <span>Discount</span>
-                <span className="font-bold">âˆ’{formatINR(discount)}</span>
+                <span className="font-bold">−{formatINR(discount)}</span>
               </div>
             )}
             {redeemNum > 0 && (
               <div className="flex justify-between text-lime-400">
                 <span>Loyalty points</span>
-                <span className="font-bold">âˆ’{formatINR(redeemNum)}</span>
+                <span className="font-bold">−{formatINR(redeemNum)}</span>
               </div>
             )}
             {chargesNum > 0 && (
@@ -975,12 +975,12 @@ export default function PosClient({
             ) : (
               <ShoppingBag className="h-4 w-4" />
             )}
-            Save &amp; print bill Â· {formatINR(grand)}
+            Save &amp; print bill · {formatINR(grand)}
           </button>
         </div>
       </div>
 
-      {/* â•â•â• add-on picker â•â•â• */}
+      {/* ═══ add-on picker ═══ */}
       {pickItem && (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center"
@@ -998,7 +998,7 @@ export default function PosClient({
                   {pickItem.name}
                 </p>
                 <p className="text-xs font-semibold text-sand/90">
-                  {formatINR(pickItem.price_inr)} Â· add extras (max 4)
+                  {formatINR(pickItem.price_inr)} · add extras (max 4)
                 </p>
               </div>
               <button
@@ -1034,7 +1034,7 @@ export default function PosClient({
                           on ? "border-gold bg-gold text-[#221809]" : "border-cream/30"
                         }`}
                       >
-                        {on ? "âœ“" : ""}
+                        {on ? "✓" : ""}
                       </span>
                       {a.name}
                     </span>
@@ -1055,7 +1055,7 @@ export default function PosClient({
               }}
               className="mt-4 w-full rounded-2xl bg-gold py-3 text-sm font-black text-[#221809] transition hover:brightness-110 active:scale-[0.99]"
             >
-              Add to bill Â·{" "}
+              Add to bill ·{" "}
               {formatINR(
                 pickItem.price_inr +
                   (pickItem.add_ons ?? [])

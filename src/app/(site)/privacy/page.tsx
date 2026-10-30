@@ -1,6 +1,6 @@
 import { getSiteSettings } from "@/lib/settings";
 
-export const metadata = { title: "Privacy Policy â€” The Bite Tale" };
+export const metadata = { title: "Privacy Policy — The Bite Tale" };
 
 function H({ children }: { children: React.ReactNode }) {
   return <h2 className="font-display mt-8 text-xl font-bold">{children}</h2>;
@@ -21,12 +21,12 @@ export default async function PrivacyPage() {
       <p className="mt-2 text-xs text-sand/90">Last updated: October 2026</p>
 
       <P>
-        We collect only what your order needs â€” nothing more, and we never sell your
+        We collect only what your order needs — nothing more, and we never sell your
         data. This policy explains what we hold under India&apos;s DPDP Act, 2023.
       </P>
       <H>1. What we collect</H>
       <P>
-        Name, 10-digit mobile number, delivery address and order contents â€” provided by
+        Name, 10-digit mobile number, delivery address and order contents — provided by
         you at checkout. We also see basic technical data (IP address) used only for
         fraud/abuse prevention. An account is required to order so we can keep spam
         and fake orders out.

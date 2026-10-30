@@ -144,7 +144,7 @@ function TrafficChart({ series }: { series: Series[] }) {
         const ho = h(s.orders);
         return (
           <g key={s.day}>
-            <title>{`${DAY_LABEL(s.day)} â€” ${s.visitors} visitors, ${s.orders} orders`}</title>
+            <title>{`${DAY_LABEL(s.day)} — ${s.visitors} visitors, ${s.orders} orders`}</title>
             <rect
               x={x}
               y={H - PAD_B - hv}
@@ -229,7 +229,7 @@ function RevenueChart({ series }: { series: Series[] }) {
           stroke="#b87a08"
           strokeWidth={2}
         >
-          <title>{`${DAY_LABEL(series[i].day)} â€” ${formatINR(series[i].revenue)}`}</title>
+          <title>{`${DAY_LABEL(series[i].day)} — ${formatINR(series[i].revenue)}`}</title>
         </circle>
       ))}
     </svg>
@@ -244,7 +244,7 @@ function ChartEmpty() {
   );
 }
 
-/** 24 slim bars â€” when the kitchen gets busy. */
+/** 24 slim bars — when the kitchen gets busy. */
 function HourChart({ hours }: { hours: { hour: number; orders: number }[] }) {
   const map = new Map(hours.map((h) => [h.hour, h.orders]));
   const max = Math.max(1, ...hours.map((h) => h.orders));
@@ -256,7 +256,7 @@ function HourChart({ hours }: { hours: { hour: number; orders: number }[] }) {
           return (
             <div
               key={h}
-              title={`${h}:00 â€” ${v} order${v === 1 ? "" : "s"}`}
+              title={`${h}:00 — ${v} order${v === 1 ? "" : "s"}`}
               className="flex-1 rounded-t bg-gradient-to-t from-chili/70 to-gold"
               style={{ height: `${Math.max(3, (v / max) * 100)}%`, opacity: v ? 1 : 0.18 }}
             />
@@ -366,7 +366,7 @@ export default async function AdminDashboard() {
 
   return (
     <div>
-      {/* â”€â”€ Header â”€â”€ */}
+      {/* ── Header ── */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-gold">
@@ -400,7 +400,7 @@ export default async function AdminDashboard() {
       {trackingMissing && (
         <p className="mt-6 flex items-start gap-2.5 rounded-2xl border border-chili/40 bg-chili/10 px-4 py-3 text-sm font-semibold text-chili">
           <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
-          Traffic tracking is not wired up yet â€” run{" "}
+          Traffic tracking is not wired up yet — run{" "}
           <code className="rounded bg-chili/15 px-1.5 py-0.5 font-mono text-xs">
             supabase/admin-panel-v2.sql
           </code>{" "}
@@ -408,29 +408,29 @@ export default async function AdminDashboard() {
         </p>
       )}
 
-      {/* â”€â”€ KPI row â”€â”€ */}
+      {/* ── KPI row ── */}
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <Stat
           icon={Users}
-          label="Visitors Â· 14d"
+          label="Visitors · 14d"
           value={a.totals.visitors.toLocaleString("en-IN")}
           sub={`${a.today.visitors} today`}
         />
         <Stat
           icon={Eye}
-          label="Page views Â· 14d"
+          label="Page views · 14d"
           value={a.totals.views.toLocaleString("en-IN")}
           sub={`${a.today.views} today`}
         />
         <Stat
           icon={ShoppingBag}
-          label="Orders Â· 14d"
+          label="Orders · 14d"
           value={a.totals.orders.toLocaleString("en-IN")}
           sub={`${a.today.orders} today`}
         />
         <Stat
           icon={IndianRupee}
-          label="Revenue Â· 14d"
+          label="Revenue · 14d"
           value={formatINR(a.totals.revenue)}
           sub={`${formatINR(a.today.revenue)} today`}
         />
@@ -438,7 +438,7 @@ export default async function AdminDashboard() {
           icon={TrendingUp}
           label="Avg order"
           value={formatINR(a.totals.aov)}
-          sub={`${a.totals.delivered} delivered Â· ${a.totals.cancelled} cancelled`}
+          sub={`${a.totals.delivered} delivered · ${a.totals.cancelled} cancelled`}
           accent="text-leaf"
         />
         <Stat
@@ -450,7 +450,7 @@ export default async function AdminDashboard() {
         />
       </div>
 
-      {/* â”€â”€ Charts â”€â”€ */}
+      {/* ── Charts ── */}
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.45fr_1fr]">
         <div className="premium-card p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -473,7 +473,7 @@ export default async function AdminDashboard() {
 
         <div className="premium-card p-5">
           <h2 className="font-display flex items-center gap-2 text-lg font-bold">
-            <IndianRupee className="h-4.5 w-4.5 text-gold" /> Revenue Â· last 14
+            <IndianRupee className="h-4.5 w-4.5 text-gold" /> Revenue · last 14
             days
           </h2>
           <div className="mt-4">
@@ -482,7 +482,7 @@ export default async function AdminDashboard() {
         </div>
       </div>
 
-      {/* â”€â”€ Mid row â”€â”€ */}
+      {/* ── Mid row ── */}
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <div className="premium-card p-5">
           <h2 className="font-display flex items-center gap-2 text-lg font-bold">
@@ -536,7 +536,7 @@ export default async function AdminDashboard() {
         </div>
       </div>
 
-      {/* â”€â”€ Bottom row â”€â”€ */}
+      {/* ── Bottom row ── */}
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <div className="premium-card p-5">
           <h2 className="font-display text-lg font-bold">Most visited pages</h2>
@@ -555,7 +555,7 @@ export default async function AdminDashboard() {
                   {p.path}
                 </span>
                 <span className="shrink-0 text-xs font-bold text-sand/85">
-                  {p.views} views Â· {p.visitors} visitors
+                  {p.views} views · {p.visitors} visitors
                 </span>
               </li>
             ))}
@@ -588,7 +588,7 @@ export default async function AdminDashboard() {
                     {o.customer_name}
                   </span>
                   <span className="block font-mono text-[11px] text-sand/90">
-                    #{o.id.slice(0, 8).toUpperCase()} Â·{" "}
+                    #{o.id.slice(0, 8).toUpperCase()} ·{" "}
                     {new Date(o.created_at).toLocaleString("en-IN", {
                       day: "numeric",
                       month: "short",

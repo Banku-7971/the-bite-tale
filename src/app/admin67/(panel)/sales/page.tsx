@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/dishes";
 
-export const metadata = { title: "Daily Sales â€” Admin" };
+export const metadata = { title: "Daily Sales — Admin" };
 
 type DailySale = {
   sale_date: string;
@@ -16,7 +16,7 @@ type DailySale = {
 
 export default async function DailySalesPage() {
   const supabase = await createClient();
-  // ISO "YYYY-MM-DD" in IST â€” matches daily_sales.sale_date exactly.
+  // ISO "YYYY-MM-DD" in IST — matches daily_sales.sale_date exactly.
   // (en-IN formatting is day-first, which cannot build a timestamp.)
   const TODAY = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata",
@@ -87,7 +87,7 @@ export default async function DailySalesPage() {
         <div>
           <h1 className="font-display text-3xl font-black">Daily sales</h1>
           <p className="mt-1 text-sm text-sand/85">
-            {TODAY} Â· cash, UPI and order counts
+            {TODAY} · cash, UPI and order counts
           </p>
         </div>
       </div>
@@ -175,7 +175,7 @@ export default async function DailySalesPage() {
                 <li key={d.name} className="flex items-center justify-between gap-3 border-b border-cream/5 pb-2 last:border-0 text-sm">
                   <span className="font-semibold">{d.name}</span>
                   <div className="flex items-center gap-3 text-right">
-                    <span className="font-bold text-sand/85">{d.qty}Ã—</span>
+                    <span className="font-bold text-sand/85">{d.qty}×</span>
                     <span className="font-black text-gold">{formatINR(d.revenue)}</span>
                   </div>
                 </li>
@@ -200,7 +200,7 @@ export default async function DailySalesPage() {
                 <div className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{o.customer_name}</span>
                   <span className="block text-[11px] text-sand/90">
-                    #{o.id.slice(0, 8).toUpperCase()} Â·{" "}
+                    #{o.id.slice(0, 8).toUpperCase()} ·{" "}
                     {new Date(o.created_at).toLocaleTimeString("en-IN", {
                       hour: "numeric",
                       minute: "2-digit",

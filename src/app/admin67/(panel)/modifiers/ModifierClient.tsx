@@ -156,7 +156,7 @@ export default function ModifierGroupClient({
 
   return (
     <div>
-      {/* â”€â”€ Toolbar â”€â”€ */}
+      {/* ── Toolbar ── */}
       <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={openAdd}
@@ -179,12 +179,12 @@ export default function ModifierGroupClient({
         </p>
       )}
 
-      {/* â”€â”€ List â”€â”€ */}
+      {/* ── List ── */}
       <ul className="mt-5 space-y-2.5">
         {groups.length === 0 ? (
           <li className="rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/85">
-            No modifier groups yet. Add your first one above â€” e.g. â€œSpice
-            Levelâ€ with Mild / Medium / Spicy.
+            No modifier groups yet. Add your first one above — e.g. “Spice
+            Level” with Mild / Medium / Spicy.
           </li>
         ) : (
           groups.map((g) => {
@@ -197,9 +197,9 @@ export default function ModifierGroupClient({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold">{g.name}</p>
                   <p className="text-xs text-sand/90">
-                    Pick {g.min_select}â€“{g.max_select} Â·{" "}
+                    Pick {g.min_select}–{g.max_select} ·{" "}
                     {gOpts.length
-                      ? gOpts.map((o) => `${o.name} â‚¹${o.price_inr}`).join(", ")
+                      ? gOpts.map((o) => `${o.name} ₹${o.price_inr}`).join(", ")
                       : "no options yet"}
                   </p>
                 </div>
@@ -226,7 +226,7 @@ export default function ModifierGroupClient({
         )}
       </ul>
 
-      {/* â”€â”€ Editor â”€â”€ */}
+      {/* ── Editor ── */}
       {formOpen && (
         <form
           onSubmit={submit}
@@ -290,7 +290,7 @@ export default function ModifierGroupClient({
             <label className={`${labelCls} sm:col-span-2`}>
               Options (one per row)
               <p className="mt-1 text-[11px] font-medium text-sand/85">
-                Each option can add â‚¹ to the dish price. Leave price 0 for no
+                Each option can add ₹ to the dish price. Leave price 0 for no
                 extra charge.
               </p>
               <div className="mt-1.5 space-y-2">
@@ -309,7 +309,7 @@ export default function ModifierGroupClient({
                       min={0}
                       max={500}
                       onChange={(e) => setOptionField(i, "price", Number(e.target.value) || 0)}
-                      placeholder="â‚¹"
+                      placeholder="₹"
                       className="w-24 rounded-xl border border-cream/15 bg-night px-3 py-2.5 text-sm outline-none focus:border-gold/70"
                     />
                     <button

@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/dishes";
 import { ShoppingBag, Users } from "lucide-react";
 
-export const metadata = { title: "Customers â€” POS" };
+export const metadata = { title: "Customers — POS" };
 
 export default async function CustomersPage({
   searchParams,
@@ -37,14 +37,14 @@ export default async function CustomersPage({
         <div>
           <h1 className="font-display text-3xl font-black text-gold">Customers</h1>
           <p className="mt-1 text-sm text-sand/85">
-            {customers?.length ?? 0} customers Â· {formatINR(totalSpend)} lifetime value
+            {customers?.length ?? 0} customers · {formatINR(totalSpend)} lifetime value
           </p>
         </div>
         <form className="flex gap-2" action="/bills67/customers">
           <input
             name="q"
             defaultValue={q}
-            placeholder="Search name or phoneâ€¦"
+            placeholder="Search name or phone…"
             className="w-48 rounded-full border border-cream/15 bg-white/5 px-4 py-2 text-xs font-bold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
           />
           <button
@@ -58,14 +58,14 @@ export default async function CustomersPage({
 
       {!dbReady && (
         <div className="mt-4 rounded-2xl border border-chili/40 bg-chili/10 px-4 py-3 text-sm font-semibold text-chili">
-          The customer view lives in the database â€” run supabase/bills67.sql in
+          The customer view lives in the database — run supabase/bills67.sql in
           the SQL Editor first.
         </div>
       )}
 
       {dbReady && (customers ?? []).length === 0 ? (
         <p className="mt-8 rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/85">
-          No customers yet â€” every bill you save builds this list automatically.
+          No customers yet — every bill you save builds this list automatically.
         </p>
       ) : (
         <ul className="mt-4 space-y-2">
@@ -87,7 +87,7 @@ export default async function CustomersPage({
                   {formatINR(Number(c.lifetime_value ?? 0))}
                 </p>
                 <p className="text-[11px] text-sand/90">
-                  last Â·{" "}
+                  last ·{" "}
                   {new Date(c.last_order_at).toLocaleDateString("en-IN", {
                     day: "numeric",
                     month: "short",

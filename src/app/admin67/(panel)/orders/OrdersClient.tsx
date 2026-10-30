@@ -131,21 +131,21 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
 
                 <p className="mt-2 text-sm text-sand/85">{o.address}</p>
                 <p className="mt-1 text-xs text-sand/85">
-                  #{o.id.slice(0, 8).toUpperCase()} Â·{" "}
+                  #{o.id.slice(0, 8).toUpperCase()} ·{" "}
                   {new Date(o.created_at).toLocaleString("en-IN", {
                     day: "numeric",
                     month: "short",
                     hour: "numeric",
                     minute: "2-digit",
                   })}
-                  Â· {o.payment_method.toUpperCase()}
-                  Â·{" "}
+                  · {o.payment_method.toUpperCase()}
+                  ·{" "}
                   <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${PAY_PILL[o.payment_status] ?? PAY_PILL.pending}`}>
                     {o.payment_status ?? "pending"}
                   </span>
                   {o.order_type === "dine_in" && (
                     <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-bold text-gold">
-                      Dine-in{o.table_label ? ` Â· ${o.table_label}` : ""}
+                      Dine-in{o.table_label ? ` · ${o.table_label}` : ""}
                     </span>
                   )}
                   {o.order_type === "pickup" && (
@@ -153,8 +153,8 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                       Pickup
                     </span>
                   )}
-                  {delivery > 0 ? ` Â· +${formatINR(delivery)} delivery` : " Â· FREE delivery"}
-                  {o.distance_km !== null && ` Â· ~${o.distance_km} km`}
+                  {delivery > 0 ? ` · +${formatINR(delivery)} delivery` : " · FREE delivery"}
+                  {o.distance_km !== null && ` · ~${o.distance_km} km`}
                 </p>
 
                 {notice?.id === o.id && (
@@ -185,7 +185,7 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                     className="rounded-full border border-gold/40 bg-[#faf3e6] px-3.5 py-1.5 text-xs font-bold text-gold outline-none disabled:opacity-50"
                     aria-label={`Update status for order ${o.id.slice(0, 8).toUpperCase()}`}
                   >
-                    <option value="">Move toâ€¦</option>
+                    <option value="">Move to…</option>
                     {FILTERS.slice(1)
                       .filter((s) => s !== o.status)
                       .map((s) => (
@@ -227,7 +227,7 @@ export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
                     {o.items.map((it, i) => (
                       <li key={i} className="flex justify-between gap-3">
                         <span className="text-sand/90">
-                          <span className="font-bold text-cream">{it.qty}Ã—</span> {it.item_name}
+                          <span className="font-bold text-cream">{it.qty}×</span> {it.item_name}
                         </span>
                         <span className="font-semibold">{formatINR(it.unit_price_inr * it.qty)}</span>
                       </li>

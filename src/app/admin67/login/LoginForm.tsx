@@ -47,7 +47,7 @@ export default function LoginForm() {
           type="password"
           required
           autoComplete="current-password"
-          placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+          placeholder="••••••••"
           className="mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm font-normal normal-case tracking-normal outline-none transition placeholder:text-sand/65 focus:border-gold/70"
         />
       </label>
@@ -82,7 +82,7 @@ export default function LoginForm() {
         ) : (
           <Lock className="h-4 w-4" />
         )}
-        {pending ? "Checkingâ€¦" : "Unlock dashboard"}
+        {pending ? "Checking…" : "Unlock dashboard"}
       </button>
     </form>
   );

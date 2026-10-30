@@ -16,9 +16,9 @@ import type { FestivalState } from "@/lib/festivals";
 import { useEffect, useRef, useState } from "react";
 import { VegMark } from "./DishCard";
 
-const CART_EMOJIS = ["ðŸ—", "ðŸ•", "ðŸ”", "ðŸŒ®", "ðŸœ", "ðŸ›", "ðŸ¥˜", "ðŸ°", "ðŸ©", "ðŸª", "ðŸ¥Ÿ", "ðŸš", "ðŸ²", "ðŸŸ", "ðŸŒ¯", "ðŸ§", "ðŸ¥ž", "ðŸ¥", "ðŸž", "ðŸ¦", "ðŸ§‹", "ðŸµ", "ðŸ¯", "ðŸ¤", "ðŸ¥ ", "ðŸ¢", "ðŸ¡", "ðŸ¨"];
+const CART_EMOJIS = ["🍗", "🍕", "🍔", "🌮", "🍜", "🍛", "🥘", "🍰", "🍩", "🍪", "🥟", "🍚", "🍲", "🍟", "🌯", "🧁", "🥞", "🥐", "🍞", "🍦", "🧋", "🍵", "🍯", "🍤", "🥠", "🍢", "🍡", "🍨"];
 
-// Tons of floating food emojis â€” positions derive from index + seed, starting
+// Tons of floating food emojis — positions derive from index + seed, starting
 // at seed 0 so the server render and hydration match exactly. The seed ticks
 // client-side to reshuffle the storm.
 function CartEmojiField({ seed }: { seed: number }) {
@@ -71,7 +71,7 @@ export default function CartDrawer({
   closedNote?: string;
 }) {
   // Real-time tracking: seeded from the server (always right, even on
-  // first paint), then re-synced from the server â€” device clocks are never
+  // first paint), then re-synced from the server — device clocks are never
   // trusted, so a wrong phone clock can't show the wrong daypart.
   const [epoch, setEpoch] = useState(festival.bucket);
   const [daypart, setDaypart] = useState(festival.daypart);
@@ -94,7 +94,7 @@ export default function CartDrawer({
     };
   }, []);
 
-  // Everything rotates together on the clock â€” headline, bubble, mascot,
+  // Everything rotates together on the clock — headline, bubble, mascot,
   // quote, emoji storm. Same bucket = same face for everyone.
   const pool = festival.pool.length > 0 ? festival.pool : [festival.quote];
   const liveQuote = pool[epoch % pool.length];
@@ -108,7 +108,7 @@ export default function CartDrawer({
     ],
     Noon: [
       "Dupurer khide? Thali incoming.",
-      "Lunch o'clock â€” beat the rush.",
+      "Lunch o'clock — beat the rush.",
       "Bhaat-ghum later. Food first.",
     ],
     Afternoon: [
@@ -130,16 +130,16 @@ export default function CartDrawer({
   const nudgePool = NUDGES[daypart];
   const headline = nudgePool[epoch % nudgePool.length];
   const subline = festival.dayName
-    ? `${festival.dayName} Â· ${daypart}`
+    ? `${festival.dayName} · ${daypart}`
     : `${daypart} in Kolkata`;
   const bubbles = ["ekhono khali?", "khali cart?", "oi! khali!", "khali thali?", "khide payni?"];
-  const mascots = ["ðŸ˜‹", "ðŸª”", "ðŸ¤¤", "ðŸŽ‰", "ðŸ˜", "ðŸ˜", "ðŸ¤©", "ðŸŒ¸", "ðŸ˜œ", "ðŸ½ï¸", "ðŸ¥³", "ðŸŽŠ"];
+  const mascots = ["😋", "🪔", "🤤", "🎉", "😍", "🐘", "🤩", "🌸", "😜", "🍽️", "🥳", "🎊"];
   const bubble = bubbles[(epoch + 1) % bubbles.length];
   const mascot = mascots[(epoch + 2) % mascots.length];
   const { lines, isOpen, closeCart, setQty, remove, add } = useCart();
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  // Escape closes the drawer and focus returns to the close button â€” a
+  // Escape closes the drawer and focus returns to the close button — a
   // keyboard user must never be trapped in the cart.
   useEffect(() => {
     if (!isOpen) return;
@@ -216,7 +216,7 @@ export default function CartDrawer({
                   </span>
                 </h2>
                 <p className="mt-0.5 text-xs text-sand/90">
-                  {visibleCount === 0 ? "ekhono khali â€” fix that below" : "pet pujo loadingâ€¦"}
+                  {visibleCount === 0 ? "ekhono khali — fix that below" : "pet pujo loading…"}
                 </p>
               </div>
               <button
@@ -237,7 +237,7 @@ export default function CartDrawer({
                     className="pointer-events-none absolute left-1/2 top-24 h-72 w-72 -translate-x-1/2 rounded-full blur-[90px]"
                     style={{ background: "radial-gradient(circle, rgba(233,163,25,0.20), transparent 65%)" }}
                   />
-                  {["âœ¦", "âœ§", "âœ¦"].map((s, i) => (
+                  {["✦", "✧", "✦"].map((s, i) => (
                     <span
                       key={i}
                       aria-hidden="true"
@@ -269,7 +269,7 @@ export default function CartDrawer({
                     )}
                   </p>
                   <p key={liveQuote} className="max-w-60 text-sm italic leading-relaxed text-gold/90">
-                    â€œ{liveQuote}â€
+                    “{liveQuote}”
                   </p>
                   <Link
                     href="/shop"
@@ -286,7 +286,7 @@ export default function CartDrawer({
                     }}
                     className="flex items-center gap-1.5 rounded-full border border-dashed border-gold/50 px-5 py-2 text-xs font-bold text-gold transition hover:bg-gold/10 active:scale-95"
                   >
-                    <Shuffle className="h-3.5 w-3.5" /> Surprise me â€” pick for me
+                    <Shuffle className="h-3.5 w-3.5" /> Surprise me — pick for me
                   </button>
                   <div className="mt-3 flex w-full items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-sand/85">
                     <span className="h-px flex-1 bg-cream/10" />
@@ -313,7 +313,7 @@ export default function CartDrawer({
                       onClick={closeCart}
                       className="rounded-full border border-cream/15 px-4 py-2 text-xs font-bold text-sand/90 transition hover:border-gold/60 hover:text-gold"
                     >
-                      Under â‚¹200
+                      Under ₹200
                     </Link>
                   </div>
                   <p className="mt-1 text-[10px] font-bold uppercase leading-relaxed tracking-[0.14em] text-sand/85">
@@ -416,7 +416,7 @@ export default function CartDrawer({
                           )}
                           {l.item.is_available === false && (
                             <p className="mt-1.5 rounded-lg border border-chili/40 bg-chili/10 px-2.5 py-1 text-[11px] font-bold text-chili">
-                              Not available â€” remove it to continue
+                              Not available — remove it to continue
                             </p>
                           )}
                         </div>
@@ -438,7 +438,7 @@ export default function CartDrawer({
                       <p className="flex items-center gap-1.5 text-xs font-bold text-gold">
                         <Bike className="h-4 w-4" />
                         {free
-                          ? "FREE delivery unlocked â€” bhodrolok!"
+                          ? "FREE delivery unlocked — bhodrolok!"
                           : `${formatINR(away)} away from FREE delivery`}
                       </p>
                       <div className="mt-2 h-2 overflow-hidden rounded-full bg-night">
@@ -456,14 +456,14 @@ export default function CartDrawer({
                 })()}
                 <div className="mb-1 flex items-center justify-between text-sm">
                   <span className="text-sand/90">
-                    Subtotal Â· {visibleCount} item{visibleCount === 1 ? "" : "s"}
+                    Subtotal · {visibleCount} item{visibleCount === 1 ? "" : "s"}
                   </span>
                   <span className="font-display text-2xl font-black text-gold">
                     {formatINR(total)}
                   </span>
                 </div>
                 <p className="mb-3 text-[11px] text-sand/90">
-                  + {total >= freeDeliveryAt ? "FREE" : formatINR(deliveryFee)} delivery Â·
+                  + {total >= freeDeliveryAt ? "FREE" : formatINR(deliveryFee)} delivery ·
                   pay on arrival
                 </p>
                 {unavailable.length > 0 ? (

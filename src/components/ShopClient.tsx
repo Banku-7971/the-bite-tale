@@ -80,7 +80,7 @@ export default function ShopClient({
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search bowls, sandwiches, pasta, maggieâ€¦"
+            placeholder="Search bowls, sandwiches, pasta, maggie…"
             className="w-full bg-transparent text-sm outline-none placeholder:text-sand/65"
             maxLength={60}
             type="search"
@@ -118,7 +118,7 @@ export default function ShopClient({
                 : "border-cream/15 bg-card text-sand/90 hover:border-gold/50"
             }`}
           >
-            Under â‚¹{priceCap}
+            Under ₹{priceCap}
           </button>
           {notAvailableCount > 0 && (
             <button

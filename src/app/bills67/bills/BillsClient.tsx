@@ -129,8 +129,8 @@ export default function BillsClient({
         <div>
           <h1 className="font-display text-3xl font-black text-gold">Bills</h1>
           <p className="mt-1 text-sm text-sand/85">
-            {rows.length} bills {filters.all ? "Â· all dates" : `Â· ${filters.date || today}`}{" "}
-            Â· {unsettled.length} unsettled Â· {formatINR(collected)} collected
+            {rows.length} bills {filters.all ? "· all dates" : `· ${filters.date || today}`}{" "}
+            · {unsettled.length} unsettled · {formatINR(collected)} collected
           </p>
         </div>
         <Link
@@ -143,7 +143,7 @@ export default function BillsClient({
 
       {!dbReady && (
         <div className="mt-4 rounded-2xl border border-chili/40 bg-chili/10 px-4 py-3 text-sm font-semibold text-chili">
-          Some POS fields are missing â€” run supabase/bills67.sql in the SQL Editor.
+          Some POS fields are missing — run supabase/bills67.sql in the SQL Editor.
         </div>
       )}
 
@@ -194,7 +194,7 @@ export default function BillsClient({
             onChange={(e) => setPhone(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && go({ phone })}
             inputMode="numeric"
-            placeholder="Phoneâ€¦"
+            placeholder="Phone…"
             className="w-36 rounded-full border border-cream/15 bg-white/5 py-2 pl-9 pr-3 text-xs font-bold text-cream placeholder:text-sand/65 outline-none focus:border-gold/60"
           />
         </div>
@@ -252,10 +252,10 @@ export default function BillsClient({
                     >
                       {b.customer_name}
                     </Link>{" "}
-                    <span className="font-normal text-sand/85">Â· {b.customer_phone}</span>
+                    <span className="font-normal text-sand/85">· {b.customer_phone}</span>
                   </p>
                   <p className="mt-0.5 truncate text-[11px] text-sand/90">
-                    {b.items.map((i) => `${i.qty}Ã— ${i.name}`).join(", ") || "â€”"}
+                    {b.items.map((i) => `${i.qty}× ${i.name}`).join(", ") || "—"}
                   </p>
                   {b.cancel_reason && (
                     <p className="mt-0.5 text-[11px] font-bold text-chili">
@@ -270,12 +270,12 @@ export default function BillsClient({
                   </p>
                   <p className="flex items-center justify-end gap-1 text-[11px] font-bold text-sand/90">
                     <Icon className="h-3 w-3" />
-                    {b.order_type.replaceAll("_", "-")} Â·{" "}
+                    {b.order_type.replaceAll("_", "-")} ·{" "}
                     {new Date(b.created_at).toLocaleTimeString("en-IN", {
                       hour: "numeric",
                       minute: "2-digit",
                     })}{" "}
-                    Â· {b.payment_method.toUpperCase()}
+                    · {b.payment_method.toUpperCase()}
                   </p>
                 </div>
 
@@ -293,7 +293,7 @@ export default function BillsClient({
                     aria-label={`Settle ${b.id.slice(0, 8).toUpperCase()}`}
                     className="rounded-full border border-cream/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-sand/90 outline-none focus:border-gold/60 disabled:opacity-50"
                   >
-                    <option value="">Settleâ€¦</option>
+                    <option value="">Settle…</option>
                     <option value="paid">Paid</option>
                     <option value="pending">Pending</option>
                     <option value="unpaid">Unpaid</option>
@@ -331,7 +331,7 @@ export default function BillsClient({
       )}
 
       <p className="mt-4 flex items-center gap-1.5 text-[11px] text-sand/85">
-        <ReceiptText className="h-3 w-3" /> Bills are priced by the database â€”
+        <ReceiptText className="h-3 w-3" /> Bills are priced by the database —
         the POS can never invent a total.
       </p>
     </div>

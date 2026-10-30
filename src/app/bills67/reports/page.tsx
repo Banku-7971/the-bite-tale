@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/dishes";
 import { Ban } from "lucide-react";
 
-export const metadata = { title: "Reports â€” POS" };
+export const metadata = { title: "Reports — POS" };
 
 type SP = { from?: string; to?: string };
 
@@ -84,10 +84,10 @@ export default async function ReportsPage({
         <div>
           <h1 className="font-display text-3xl font-black text-gold">Reports</h1>
           <p className="mt-1 text-sm text-sand/85">
-            {from === to ? from : `${from} â†’ ${to}`} Â· Kolkata days
+            {from === to ? from : `${from} → ${to}`} · Kolkata days
           </p>
         </div>
-        {/* GET form â€” no JS needed */}
+        {/* GET form — no JS needed */}
         <form className="flex flex-wrap items-center gap-2" action="/bills67/reports">
           <input
             type="date"
@@ -121,7 +121,7 @@ export default async function ReportsPage({
         <KPI label="Delivery fees" value={formatINR(deliveryFees)} />
         <KPI
           label="Unsettled bills"
-          value={`${unpaid.length} Â· ${formatINR(unpaid.reduce((n, o) => n + grand(o), 0))}`}
+          value={`${unpaid.length} · ${formatINR(unpaid.reduce((n, o) => n + grand(o), 0))}`}
           accent={unpaid.length > 0 ? "text-chili" : "text-gold"}
         />
       </div>
@@ -141,7 +141,7 @@ export default async function ReportsPage({
               return (
                 <li key={label as string} className="flex justify-between">
                   <span className="font-semibold text-sand/90">
-                    {label as string} Â· {a.length}
+                    {label as string} · {a.length}
                   </span>
                   <span className="font-black text-gold">{formatINR(rev)}</span>
                 </li>
@@ -154,13 +154,13 @@ export default async function ReportsPage({
           <ul className="mt-3 space-y-2 text-sm">
             <li className="flex justify-between">
               <span className="font-semibold text-sand/90">
-                Cash Â· {live.filter((o) => o.payment_method === "cod").length}
+                Cash · {live.filter((o) => o.payment_method === "cod").length}
               </span>
               <span className="font-black text-gold">{formatINR(cash)}</span>
             </li>
             <li className="flex justify-between">
               <span className="font-semibold text-sand/90">
-                UPI Â· {live.filter((o) => o.payment_method === "upi").length}
+                UPI · {live.filter((o) => o.payment_method === "upi").length}
               </span>
               <span className="font-black text-gold">{formatINR(upi)}</span>
             </li>
@@ -171,7 +171,7 @@ export default async function ReportsPage({
           <ul className="mt-3 space-y-2 text-sm">
             <li className="flex justify-between">
               <span className="font-semibold text-sand/90">
-                Paid Â· {live.filter((o) => o.payment_status === "paid").length}
+                Paid · {live.filter((o) => o.payment_status === "paid").length}
               </span>
               <span className="font-black text-lime-400">
                 {formatINR(
@@ -183,7 +183,7 @@ export default async function ReportsPage({
             </li>
             <li className="flex justify-between">
               <span className="font-semibold text-sand/90">
-                Pending / unpaid Â· {unpaid.length}
+                Pending / unpaid · {unpaid.length}
               </span>
               <span className="font-black text-chili">
                 {formatINR(unpaid.reduce((n, o) => n + grand(o), 0))}
@@ -235,10 +235,10 @@ export default async function ReportsPage({
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-lime-500/20 bg-lime-500/5 px-4 py-2.5 text-sm"
               >
                 <span className="font-bold text-cream">
-                  #{o.id.slice(0, 8).toUpperCase()} Â· {o.customer_name}
+                  #{o.id.slice(0, 8).toUpperCase()} · {o.customer_name}
                 </span>
                 <span className="font-black text-lime-400">
-                  âˆ’{formatINR(Number(o.discount_inr))} off Â· bill{" "}
+                  −{formatINR(Number(o.discount_inr))} off · bill{" "}
                   {formatINR(grand(o))}
                 </span>
               </li>
@@ -260,11 +260,11 @@ export default async function ReportsPage({
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-chili/20 bg-chili/5 px-4 py-2.5 text-sm"
               >
                 <span className="font-bold text-cream">
-                  #{o.id.slice(0, 8).toUpperCase()} Â· {o.customer_name} Â·{" "}
+                  #{o.id.slice(0, 8).toUpperCase()} · {o.customer_name} ·{" "}
                   {formatINR(grand(o))}
                 </span>
                 <span className="text-xs font-semibold text-chili">
-                  {o.cancel_reason || "no reason given"} Â·{" "}
+                  {o.cancel_reason || "no reason given"} ·{" "}
                   {new Date(o.created_at).toLocaleString("en-IN", {
                     day: "numeric",
                     month: "short",

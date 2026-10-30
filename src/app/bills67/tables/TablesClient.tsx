@@ -50,14 +50,14 @@ export default function TablesClient({
       <div>
         <h1 className="font-display text-3xl font-black text-gold">Dine-in tables</h1>
         <p className="mt-1 text-sm text-sand/85">
-          {rows.length} tables Â· {occupiedCount} occupied Â· a table frees up when
+          {rows.length} tables · {occupiedCount} occupied · a table frees up when
           its bill is settled (paid) or voided
         </p>
       </div>
 
       {!dbReady && (
         <div className="mt-4 rounded-2xl border border-chili/40 bg-chili/10 px-4 py-3 text-sm font-semibold text-chili">
-          Tables live in the database â€” run supabase/bills67.sql in the SQL Editor first.
+          Tables live in the database — run supabase/bills67.sql in the SQL Editor first.
         </div>
       )}
 
@@ -95,7 +95,7 @@ export default function TablesClient({
       {/* list */}
       {rows.length === 0 ? (
         <p className="mt-8 rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/85">
-          No tables yet â€” add your first one above.
+          No tables yet — add your first one above.
         </p>
       ) : (
         <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -130,7 +130,7 @@ export default function TablesClient({
                     href={`/bills67/bills/${t.billId}`}
                     className="mt-1 inline-block font-bold text-gold underline-offset-2 hover:underline"
                   >
-                    Open bill â†’
+                    Open bill →
                   </Link>
                 </div>
               )}

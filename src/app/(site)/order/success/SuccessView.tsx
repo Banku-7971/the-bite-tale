@@ -32,7 +32,7 @@ export default function SuccessView({
         {showTotal && (
           <>
             {" "}
-            â€” <span className="font-bold text-gold">{formatINR(total)}</span>{" "}
+            — <span className="font-bold text-gold">{formatINR(total)}</span>{" "}
             payable on delivery
           </>
         )}
@@ -75,7 +75,7 @@ export default function SuccessView({
       )}
 
       <p className="mx-auto mt-4 flex w-fit items-center gap-2 rounded-full bg-gold/10 px-5 py-2.5 text-sm font-semibold text-gold">
-        <Radio className="h-4 w-4" /> Watch it cook live â€” placed â†’ preparing â†’
+        <Radio className="h-4 w-4" /> Watch it cook live — placed → preparing →
         on its way
       </p>
 

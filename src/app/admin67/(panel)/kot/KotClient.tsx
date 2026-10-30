@@ -71,7 +71,7 @@ export default function KotClient({
             Kitchen tickets
           </h1>
           <p className="mt-1 text-sm text-sand/85">
-            Orders waiting to cook Â· auto-refreshes every 20s
+            Orders waiting to cook · auto-refreshes every 20s
           </p>
         </div>
         <Link
@@ -145,7 +145,7 @@ export default function KotClient({
                   </p>
                   {o.order_type === "dine_in" && o.table_label && (
                     <p className="text-xs font-black uppercase tracking-wider text-gold">
-                      Dine-in Â· Table {o.table_label}
+                      Dine-in · Table {o.table_label}
                     </p>
                   )}
                   {o.order_type === "pickup" && (
@@ -155,7 +155,7 @@ export default function KotClient({
                   )}
                   {o.distance_km !== null && (
                     <p className="text-[10px] font-bold text-sand/90">
-                      ~{o.distance_km} km Â· {formatINR(o.delivery_fee ?? 0)} delivery
+                      ~{o.distance_km} km · {formatINR(o.delivery_fee ?? 0)} delivery
                     </p>
                   )}
 
@@ -165,7 +165,7 @@ export default function KotClient({
                       <li key={it.item_name + it.qty} className="border-b border-[#2b2118]/10 pb-1 last:border-0">
                         <div className="flex items-baseline gap-2">
                           <span className="font-black text-lg text-[#2b2118]">
-                            {it.qty}Ã—
+                            {it.qty}×
                           </span>
                           <span className="text-sm font-bold text-[#2b2118] truncate">
                             {it.item_name}
@@ -176,7 +176,7 @@ export default function KotClient({
                         </div>
                         {it.notes && (
                           <p className="pl-8 text-[11px] font-black uppercase tracking-wide text-[#b45309]">
-                            âœŽ {it.notes}
+                            ✎ {it.notes}
                           </p>
                         )}
                       </li>
@@ -194,7 +194,7 @@ export default function KotClient({
                     <Timer className="h-3.5 w-3.5 shrink-0" />
                     <span>{byMinute(o.created_at)}</span>
                     <span className="ml-auto">
-                      {o.payment_method.toUpperCase()} Â·
+                      {o.payment_method.toUpperCase()} ·
                       <span className={`font-bold ${o.payment_status === "paid" ? "text-lime-700" : "text-chili"}`}>
                         {(o.payment_status ?? "pending").toUpperCase()}
                       </span>

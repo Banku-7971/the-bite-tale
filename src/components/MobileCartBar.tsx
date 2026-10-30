@@ -68,7 +68,7 @@ export default function MobileCartBar({
                 {count} {count === 1 ? "item" : "items"}
               </p>
               <p className="font-display text-lg font-black leading-tight">
-                {total > 0 ? formatINR(total) : "â€”"}
+                {total > 0 ? formatINR(total) : "—"}
               </p>
             </div>
             <button

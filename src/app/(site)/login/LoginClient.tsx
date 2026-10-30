@@ -78,9 +78,9 @@ export default function LoginClient({ next }: { next: string }) {
       const res = await requestOtp(email, purpose as "up" | "reset", captchaToken);
       if (!res.ok) {
         if (res.exists) {
-          // Already registered â€” drop them on the Log in tab with email kept.
+          // Already registered — drop them on the Log in tab with email kept.
           switchMode("in");
-          setError("This email already has an account â€” log in below.");
+          setError("This email already has an account — log in below.");
           resetCaptcha();
           return;
         }
@@ -133,7 +133,7 @@ export default function LoginClient({ next }: { next: string }) {
           : mode === "in"
             ? "Log in with your email and password."
             : mode === "up"
-              ? "Set a password â€” we verify your email with a code."
+              ? "Set a password — we verify your email with a code."
               : "We verify it is you with a code, then you set a new password."}
       </p>
 
@@ -148,7 +148,7 @@ export default function LoginClient({ next }: { next: string }) {
               autoComplete="one-time-code"
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-              placeholder="â€¢â€¢â€¢â€¢â€¢â€¢"
+              placeholder="••••••"
               className={`${inputCls} text-center text-2xl font-black tracking-[0.4em]`}
             />
           </label>
@@ -164,7 +164,7 @@ export default function LoginClient({ next }: { next: string }) {
           >
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
             {pending
-              ? "Verifyingâ€¦"
+              ? "Verifying…"
               : otpFor.purpose === "up"
                 ? "Verify & create account"
                 : "Verify & set password"}
@@ -179,7 +179,7 @@ export default function LoginClient({ next }: { next: string }) {
               }}
               className="font-semibold text-sand/85 transition hover:text-cream"
             >
-              â† Back
+              ← Back
             </button>
             <button
               type="button"
@@ -215,7 +215,7 @@ export default function LoginClient({ next }: { next: string }) {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                placeholder="••••••••"
                 className={inputCls}
               />
             </label>
@@ -237,7 +237,7 @@ export default function LoginClient({ next }: { next: string }) {
               className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-bold text-[#221809] shadow-lg shadow-gold/25 transition hover:brightness-110 disabled:opacity-60"
             >
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
-              {pending ? "One secâ€¦" : "Log in"}
+              {pending ? "One sec…" : "Log in"}
             </button>
           </form>
           <div className="mt-4 flex items-center justify-between text-sm">
@@ -283,7 +283,7 @@ export default function LoginClient({ next }: { next: string }) {
                   autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                  placeholder="••••••••"
                   className={inputCls}
                 />
               </label>
@@ -298,7 +298,7 @@ export default function LoginClient({ next }: { next: string }) {
                   autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                  placeholder="••••••••"
                   className={inputCls}
                 />
               </label>
@@ -321,7 +321,7 @@ export default function LoginClient({ next }: { next: string }) {
               className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-bold text-[#221809] shadow-lg shadow-gold/25 transition hover:brightness-110 disabled:opacity-60"
             >
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "up" ? <UserPlus className="h-4 w-4" /> : <Send className="h-4 w-4" />}
-              {pending ? "Sendingâ€¦" : "Send OTP"}
+              {pending ? "Sending…" : "Send OTP"}
             </button>
           </form>
           <div className="mt-4 text-center text-sm">
@@ -330,7 +330,7 @@ export default function LoginClient({ next }: { next: string }) {
               onClick={() => switchMode("in")}
               className="font-semibold text-sand/85 transition hover:text-gold"
             >
-              â† Back to log in
+              ← Back to log in
             </button>
           </div>
         </>

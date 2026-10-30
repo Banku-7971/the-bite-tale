@@ -205,14 +205,14 @@ export default function MenuClient({
 
   const inputCls =
     "w-full rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/65 focus:border-gold/70";
-  // Same look, but without w-full â€” inside a flex row the width must come
+  // Same look, but without w-full — inside a flex row the width must come
   // from flex-1 / fixed sizes or the browser collapses the name box.
   const addOnInputCls =
     "rounded-xl border border-cream/15 bg-night px-3 py-2.5 text-sm outline-none transition placeholder:text-sand/65 focus:border-gold/70";
 
   return (
     <div>
-      {/* â”€â”€ Toolbar â”€â”€ */}
+      {/* ── Toolbar ── */}
       <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={openAdd}
@@ -246,7 +246,7 @@ export default function MenuClient({
         </div>
       </div>
 
-      {/* â”€â”€ Filters â”€â”€ */}
+      {/* ── Filters ── */}
       <div className="mt-5 flex flex-col gap-3 sm:flex-row">
         <label className="flex flex-1 items-center gap-2.5 rounded-full border border-cream/15 bg-card px-5 py-2.5 focus-within:border-gold/60">
           <Search className="h-4 w-4 shrink-0 text-sand/90" />
@@ -254,7 +254,7 @@ export default function MenuClient({
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search dishesâ€¦"
+            placeholder="Search dishes…"
             type="search"
             className="w-full bg-transparent text-sm outline-none placeholder:text-sand/65"
             maxLength={60}
@@ -297,7 +297,7 @@ export default function MenuClient({
         </p>
       )}
 
-      {/* â”€â”€ Editor â”€â”€ */}
+      {/* ── Editor ── */}
       {formOpen && (
         <form
           onSubmit={submit}
@@ -330,7 +330,7 @@ export default function MenuClient({
               />
             </label>
             <label className="text-xs font-bold uppercase tracking-wider text-sand/85">
-              Price (â‚¹)
+              Price (₹)
               <input
                 value={f.price}
                 required
@@ -364,7 +364,7 @@ export default function MenuClient({
                 onChange={(e) => setF({ ...f, category_id: e.target.value })}
                 className={`${inputCls} mt-1.5`}
               >
-                <option value="">â€” pick one â€”</option>
+                <option value="">— pick one —</option>
                 {cats.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -383,7 +383,7 @@ export default function MenuClient({
               />
             </label>
             <div className="text-xs font-bold uppercase tracking-wider text-sand/85 sm:col-span-2">
-              Add-ons â€” guests tick these as extras when they add the dish
+              Add-ons — guests tick these as extras when they add the dish
               <span className="mt-1.5 block space-y-2">
                 {addOnRows.map((row, i) => (
                   <span key={i} className="flex items-center gap-2">
@@ -413,7 +413,7 @@ export default function MenuClient({
                           )
                         )
                       }
-                      placeholder="â‚¹20"
+                      placeholder="₹20"
                       className={`${addOnInputCls} w-24 shrink-0 text-center font-normal normal-case tracking-normal`}
                     />
                     <button
@@ -443,12 +443,12 @@ export default function MenuClient({
                 {addOnRows.length >= 6 ? "Max 6 add-ons" : "Add extra"}
               </button>
               <span className="mt-1.5 block text-[11px] font-medium normal-case text-sand/85">
-                Up to 6 extras per dish, â‚¹0â€“â‚¹500 each. They&apos;re charged on
-                top of the dish price at checkout â€” leave empty for none.
+                Up to 6 extras per dish, ₹0–₹500 each. They&apos;re charged on
+                top of the dish price at checkout — leave empty for none.
               </span>
             </div>
             <label className="text-xs font-bold uppercase tracking-wider text-sand/85 sm:col-span-2">
-              Modifier groups â€” customers pick from these when ordering.
+              Modifier groups — customers pick from these when ordering.
             </label>
             <div className="mt-1.5 flex flex-wrap gap-2 sm:col-span-2">
               {modifierGroups.map((g) => {
@@ -469,7 +469,7 @@ export default function MenuClient({
                       ? "border-gold bg-gold/15 text-gold"
                       : "border-cream/15 text-sand/85"}`}
                   >
-                    {selected ? "âœ“ " : ""}
+                    {selected ? "✓ " : ""}
                     {g.name}
                   </button>
                 );
@@ -490,14 +490,14 @@ export default function MenuClient({
                   aria-pressed={v}
                   className={`rounded-full border px-4 py-2 text-xs font-bold transition ${v ? "border-gold bg-gold/15 text-gold" : "border-cream/15 text-sand/85"}`}
                 >
-                  {v ? "âœ“ " : ""}
+                  {v ? "✓ " : ""}
                   {label}
                 </button>
               ))}
             </div>
             <label className="text-xs font-bold uppercase tracking-wider text-sand/85 sm:col-span-2">
               Photo (JPG/PNG/WebP, under 2MB)
-              {editingId ? " â€” leave empty to keep current" : ""}
+              {editingId ? " — leave empty to keep current" : ""}
               <input
                 ref={fileRef}
                 type="file"
@@ -530,7 +530,7 @@ export default function MenuClient({
         </form>
       )}
 
-      {/* â”€â”€ List â”€â”€ */}
+      {/* ── List ── */}
       <ul className="mt-5 space-y-2.5">
         {visible.map((it) => (
           <li
@@ -570,9 +570,9 @@ export default function MenuClient({
               </p>
               <p className="text-xs text-sand/90">
                 {formatINR(it.price_inr)}
-                {(it.tags ?? []).length > 0 && ` Â· ${(it.tags ?? []).join(", ")}`}
+                {(it.tags ?? []).length > 0 && ` · ${(it.tags ?? []).join(", ")}`}
                 {(it.add_ons ?? []).length > 0 &&
-                  ` Â· + ${(it.add_ons ?? []).map((a) => a.name).join(", ")}`}
+                  ` · + ${(it.add_ons ?? []).map((a) => a.name).join(", ")}`}
               </p>
             </div>
 
@@ -581,8 +581,8 @@ export default function MenuClient({
               type="button"
               role="switch"
               aria-checked={it.is_available}
-              aria-label={`${it.name} â€” currently ${it.is_available ? "live" : "hidden"}`}
-              title={it.is_available ? "Live â€” tap to hide" : "Hidden â€” tap to show"}
+              aria-label={`${it.name} — currently ${it.is_available ? "live" : "hidden"}`}
+              title={it.is_available ? "Live — tap to hide" : "Hidden — tap to show"}
               onClick={() => flip(it.id, !it.is_available, it.name)}
               disabled={pending}
               className={`relative h-6 w-11 shrink-0 rounded-full transition disabled:opacity-60 ${
@@ -615,7 +615,7 @@ export default function MenuClient({
         {visible.length === 0 && (
           <li className="rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/85">
             {items.length === 0
-              ? "No dishes yet â€” add your first one above."
+              ? "No dishes yet — add your first one above."
               : "No dishes match that filter."}
           </li>
         )}

@@ -4,9 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/dishes";
 import LiveRefresh from "./LiveRefresh";
 
-export const metadata = { title: "My orders â€” The Bite Tale" };
+export const metadata = { title: "My orders — The Bite Tale" };
 
-// Depends on the looked-up phone â€” never static.
+// Depends on the looked-up phone — never static.
 export const instant = false;
 
 type TrackedItem = { name: string; qty: number; price: number };
@@ -29,7 +29,7 @@ type Tracked = {
   items: TrackedItem[];
 };
 
-// Status â†’ step index on the progress track.
+// Status → step index on the progress track.
 const STEP_INDEX: Record<string, number> = {
   placed: 0,
   preparing: 1,
@@ -68,7 +68,7 @@ function Stepper({ status, orderType }: { status: string; orderType: string }) {
                       : "bg-cream/15 text-sand/90"
                 }`}
               >
-                {done ? "âœ“" : i + 1}
+                {done ? "✓" : i + 1}
               </span>
               <span
                 className={`h-1 flex-1 rounded-full ${
@@ -109,7 +109,7 @@ export default async function MyOrdersPage({
     });
     if (rpcError) {
       error = /PGRST202|42883|does not exist/i.test(rpcError.message)
-        ? "Live tracking needs the latest database update â€” run supabase/bills67.sql in the SQL Editor."
+        ? "Live tracking needs the latest database update — run supabase/bills67.sql in the SQL Editor."
         : "Could not load your orders. Please try again.";
     } else {
       rows = (Array.isArray(data) ? data : []) as Tracked[];
@@ -128,7 +128,7 @@ export default async function MyOrdersPage({
       </p>
       <h1 className="font-display mt-2 text-4xl font-black">My orders</h1>
       <p className="mt-2 text-sm text-sand/85">
-        Every order on your number â€” past and live, straight from the kitchen.
+        Every order on your number — past and live, straight from the kitchen.
       </p>
 
       {/* phone lookup */}
@@ -167,7 +167,7 @@ export default async function MyOrdersPage({
             Enter the number you ordered with
           </p>
           <p className="mt-2 text-sm text-sand/85">
-            No password needed â€” your orders live on your phone number. You&apos;ll
+            No password needed — your orders live on your phone number. You&apos;ll
             see live status the moment the kitchen starts cooking.
           </p>
         </div>
@@ -195,7 +195,7 @@ export default async function MyOrdersPage({
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-leaf opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-leaf" />
             </span>
-            Live â€” updates automatically
+            Live — updates automatically
           </p>
 
           {/* live now */}
@@ -263,7 +263,7 @@ function OrderCard({ o }: { o: Tracked }) {
       {cancelled ? (
         <p className="mt-3 flex items-center gap-2 rounded-xl border border-chili/40 bg-chili/10 px-3 py-2 text-xs font-bold text-chili">
           <Ban className="h-3.5 w-3.5" />
-          Order cancelled{o.cancel_reason ? ` â€” ${o.cancel_reason}` : ""}
+          Order cancelled{o.cancel_reason ? ` — ${o.cancel_reason}` : ""}
         </p>
       ) : (
         <div className="mt-4">
@@ -275,7 +275,7 @@ function OrderCard({ o }: { o: Tracked }) {
           )}
           {o.status === "out_for_delivery" && (
             <p className="mt-3 flex items-center gap-2 text-xs font-semibold text-gold">
-              ðŸ›µ Out the door â€” rider on the way to you
+              🛵 Out the door — rider on the way to you
             </p>
           )}
           {o.status === "delivered" && (
@@ -291,7 +291,7 @@ function OrderCard({ o }: { o: Tracked }) {
           {o.items.map((it, i) => (
             <li key={i} className="flex justify-between gap-3">
               <span className="text-sand/90">
-                <span className="font-bold text-cream">{it.qty}Ã—</span> {it.name}
+                <span className="font-bold text-cream">{it.qty}×</span> {it.name}
               </span>
               <span className="whitespace-nowrap font-semibold">
                 {formatINR(it.qty * it.price)}
@@ -304,13 +304,13 @@ function OrderCard({ o }: { o: Tracked }) {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-cream/10 pt-4">
         <p className="text-xs text-sand/85">
           {o.order_type === "dine_in"
-            ? `Dine-in${o.table_label ? ` Â· Table ${o.table_label}` : ""}`
+            ? `Dine-in${o.table_label ? ` · Table ${o.table_label}` : ""}`
             : o.order_type === "pickup"
               ? "Pickup at counter"
               : typeof o.distance_km === "number" && o.distance_km !== null
-                ? `Delivery Â· ~${o.distance_km} km`
+                ? `Delivery · ~${o.distance_km} km`
                 : "Delivery"}
-          {" Â· "}
+          {" · "}
           {o.payment_method === "upi"
             ? `UPI${o.payment_status === "paid" ? " paid" : ""}`
             : "Cash"}

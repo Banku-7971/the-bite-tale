@@ -4,11 +4,11 @@ import { Home, UtensilsCrossed } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Page Not Found",
-  description: "This page went cold â€” it never made it to the table.",
+  description: "This page went cold — it never made it to the table.",
 };
 
 // Little worried plate mascot, drawn inline so this page stays self-contained.
-// (Root not-found renders outside the (site) layout â€” no cart, no navbar.)
+// (Root not-found renders outside the (site) layout — no cart, no navbar.)
 function LostPlate({ className = "" }: { className?: string }) {
   return (
     <svg
@@ -17,7 +17,7 @@ function LostPlate({ className = "" }: { className?: string }) {
       role="img"
       aria-label="A sad empty plate that never got its food"
     >
-      {/* steam wisps â€” the food got away */}
+      {/* steam wisps — the food got away */}
       <g stroke="var(--color-sand)" strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.5">
         <path d="M78 44c-5-7 5-11 0-18">
           <animate attributeName="opacity" values="0.15;0.6;0.15" dur="2.6s" repeatCount="indefinite" />
@@ -79,7 +79,7 @@ export default function NotFound() {
       />
 
       <div className="relative w-full max-w-2xl text-center">
-        {/* 4 ðŸ½ï¸ 4 â€” the plate is the zero */}
+        {/* 4 🍽️ 4 — the plate is the zero */}
         <div className="flex items-center justify-center gap-2 sm:gap-4">
           <span
             aria-hidden="true"
@@ -95,7 +95,7 @@ export default function NotFound() {
             4
           </span>
         </div>
-        <span className="sr-only">Error 404 â€” page not found</span>
+        <span className="sr-only">Error 404 — page not found</span>
 
         <p className="mt-4 font-display text-[11px] font-bold uppercase tracking-[0.28em] text-gold">
           Gone cold
@@ -109,7 +109,7 @@ export default function NotFound() {
         </h1>
 
         <p className="mx-auto mt-5 max-w-sm text-base leading-relaxed text-sand/90">
-          The page you ordered never made it to the table. Maybe it got eaten â€”
+          The page you ordered never made it to the table. Maybe it got eaten —
           or maybe the URL has a typo. Let&rsquo;s get you something hot instead.
         </p>
 

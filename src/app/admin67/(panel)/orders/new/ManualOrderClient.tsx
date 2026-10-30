@@ -60,7 +60,7 @@ export default function ManualOrderClient({
         setError(res.error ?? "Save failed.");
         return;
       }
-      // Bill is created automatically â€” land straight on it.
+      // Bill is created automatically — land straight on it.
       router.push(`/admin67/orders/${res.orderId}/bill`);
     });
   }
@@ -78,7 +78,7 @@ export default function ManualOrderClient({
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search dishesâ€¦"
+            placeholder="Search dishes…"
             className="w-full bg-transparent text-sm text-[#2b2118] outline-none placeholder:text-sand/65"
             maxLength={60}
             type="search"
@@ -170,7 +170,7 @@ export default function ManualOrderClient({
             onChange={(e) =>
               setForm({ ...form, distance: e.target.value.replace(/[^0-9.]/g, "") })
             }
-            placeholder="Distance in km (optional â€” auto fee)"
+            placeholder="Distance in km (optional — auto fee)"
             autoComplete="off"
           />
           <div className="grid grid-cols-2 gap-2">
@@ -214,7 +214,7 @@ export default function ManualOrderClient({
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-bold text-[#221809] shadow-lg shadow-gold/25 transition hover:brightness-110 disabled:opacity-50"
         >
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-          {pending ? "Savingâ€¦" : "Save + open bill"}
+          {pending ? "Saving…" : "Save + open bill"}
         </button>
       </div>
     </div>

@@ -152,7 +152,7 @@ export default function ComboClient({
 
   return (
     <div>
-      {/* â”€â”€ Toolbar â”€â”€ */}
+      {/* ── Toolbar ── */}
       <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={openAdd}
@@ -175,12 +175,12 @@ export default function ComboClient({
         </p>
       )}
 
-      {/* â”€â”€ List â”€â”€ */}
+      {/* ── List ── */}
       <ul className="mt-5 space-y-2.5">
         {combos.length === 0 ? (
           <li className="rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/85">
-            No combos yet. Add your first one â€” e.g. â€œBowl + Drink Comboâ€ with a
-            â‚¹20 discount.
+            No combos yet. Add your first one — e.g. “Bowl + Drink Combo” with a
+            ₹20 discount.
           </li>
         ) : (
           combos.map((c) => {
@@ -193,7 +193,7 @@ export default function ComboClient({
                     ? 0
                     : 0),
                 0,
-              ) + 0; // placeholder â€” prices resolved on frontend
+              ) + 0; // placeholder — prices resolved on frontend
             return (
               <li
                 key={c.id}
@@ -202,9 +202,9 @@ export default function ComboClient({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold">{c.name}</p>
                   <p className="text-xs text-sand/90">
-                    {cItems.length} item{cItems.length === 1 ? "" : "s"} Â·{" "}
-                    {c.discount_inr > 0 ? `â‚¹${c.discount_inr} off` : "No discount"} Â·
-                    {cItems.map((i) => i.qty + "Ã— " + i.menu_item_name).join(", ")}
+                    {cItems.length} item{cItems.length === 1 ? "" : "s"} ·{" "}
+                    {c.discount_inr > 0 ? `₹${c.discount_inr} off` : "No discount"} ·
+                    {cItems.map((i) => i.qty + "× " + i.menu_item_name).join(", ")}
                   </p>
                 </div>
 
@@ -230,7 +230,7 @@ export default function ComboClient({
         )}
       </ul>
 
-      {/* â”€â”€ Editor â”€â”€ */}
+      {/* ── Editor ── */}
       {formOpen && (
         <form
           onSubmit={submit}
@@ -264,7 +264,7 @@ export default function ComboClient({
             </label>
 
             <label className={labelCls}>
-              Discount (â‚¹)
+              Discount (₹)
               <input
                 type="number"
                 value={f.discount_inr}
@@ -275,7 +275,7 @@ export default function ComboClient({
                 className={`${inputCls} mt-1.5`}
               />
               <p className="mt-1 text-[11px] font-medium text-sand/85">
-                Subtracted from the sum of the itemsâ€™ individual prices.
+                Subtracted from the sum of the items’ individual prices.
               </p>
             </label>
 
@@ -293,7 +293,7 @@ export default function ComboClient({
                         setItemField(i, "menu_item_id", e.target.value)
                       }
                       list="combo-dish-list"
-                      placeholder="Choose a dishâ€¦"
+                      placeholder="Choose a dish…"
                       className="flex-1 rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none focus:border-gold/70"
                     />
                     <datalist id="combo-dish-list">

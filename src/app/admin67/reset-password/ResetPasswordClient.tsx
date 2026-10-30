@@ -10,7 +10,7 @@ type Phase = "checking" | "ready" | "invalid" | "done";
 
 export default function ResetPasswordClient() {
   const router = useRouter();
-  // Parse the recovery tokens once (lazy init â€” no effect needed).
+  // Parse the recovery tokens once (lazy init — no effect needed).
   const [params] = useState(() => {
     if (typeof window === "undefined") return null;
     const hash = new URLSearchParams(window.location.hash.slice(1));
@@ -26,7 +26,7 @@ export default function ResetPasswordClient() {
   const [pending, startTransition] = useTransition();
 
   // The recovery email lands here with tokens in the URL hash (#...).
-  // The hash never leaves the browser â€” we exchange it for a session locally.
+  // The hash never leaves the browser — we exchange it for a session locally.
   useEffect(() => {
     if (!params) return;
     let live = true;
@@ -50,7 +50,7 @@ export default function ResetPasswordClient() {
     startTransition(async () => {
       const { error } = await createClient().auth.updateUser({ password: pw });
       if (error) {
-        setError("Reset failed â€” request a fresh link and try again.");
+        setError("Reset failed — request a fresh link and try again.");
         return;
       }
       // Clean the tokens out of the address bar, then enter.
@@ -71,7 +71,7 @@ export default function ResetPasswordClient() {
 
       {phase === "checking" && (
         <p className="mt-4 flex items-center justify-center gap-2 text-sm text-sand/85">
-          <Loader2 className="h-4 w-4 animate-spin" /> Verifying your linkâ€¦
+          <Loader2 className="h-4 w-4 animate-spin" /> Verifying your link…
         </p>
       )}
 
@@ -84,7 +84,7 @@ export default function ResetPasswordClient() {
 
       {phase === "done" && (
         <p className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-lime-500/50 bg-lime-500/10 px-4 py-3 text-sm text-lime-700">
-          <CheckCircle2 className="h-4 w-4" /> Password saved. Enteringâ€¦
+          <CheckCircle2 className="h-4 w-4" /> Password saved. Entering…
         </p>
       )}
 
@@ -99,7 +99,7 @@ export default function ResetPasswordClient() {
               value={pw}
               onChange={(e) => setPw(e.target.value)}
               autoComplete="new-password"
-              placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+              placeholder="••••••••"
               className="mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm outline-none transition placeholder:text-sand/65 focus:border-gold/70"
             />
           </label>
@@ -118,7 +118,7 @@ export default function ResetPasswordClient() {
             ) : (
               <Lock className="h-4 w-4" />
             )}
-            {pending ? "Savingâ€¦" : "Save password"}
+            {pending ? "Saving…" : "Save password"}
           </button>
         </form>
       )}

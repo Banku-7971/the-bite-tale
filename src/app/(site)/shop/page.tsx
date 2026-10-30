@@ -33,7 +33,7 @@ export default async function ShopPage({
         Shop the menu
       </h1>
       <p className="mt-3 max-w-xl text-sand/90">
-        Everything is cooked to order in Haritaki Bagan. Add to your thali and
+        Everything is cooked to order in Haritaki Bagan. Add to your cart and
         check out in a minute.
       </p>
       <div className="mt-8">

@@ -107,7 +107,7 @@ export default function CartDrawer({
       "Pujo morning = pet-pujo morning.",
     ],
     Noon: [
-      "Dupurer khide? Thali incoming.",
+      "Dupurer khide? Cart incoming.",
       "Lunch o'clock — beat the rush.",
       "Bhaat-ghum later. Food first.",
     ],
@@ -132,7 +132,7 @@ export default function CartDrawer({
   const subline = festival.dayName
     ? `${festival.dayName} · ${daypart}`
     : `${daypart} in Kolkata`;
-  const bubbles = ["ekhono khali?", "khali cart?", "oi! khali!", "khali thali?", "khide payni?"];
+  const bubbles = ["ekhono khali?", "khali cart?", "oi! khali!", "khali cart?", "khide payni?"];
   const mascots = ["😋", "🪔", "🤤", "🎉", "😍", "🐘", "🤩", "🌸", "😜", "🍽️", "🥳", "🎊"];
   const bubble = bubbles[(epoch + 1) % bubbles.length];
   const mascot = mascots[(epoch + 2) % mascots.length];
@@ -204,13 +204,13 @@ export default function CartDrawer({
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
             role="dialog"
             aria-modal="true"
-            aria-label="Your thali"
+            aria-label="Your cart"
             className="fixed right-0 top-0 z-[80] flex h-full w-full max-w-md flex-col border-l border-cream/10 bg-coal"
           >
             <div className="flex items-center justify-between border-b border-cream/10 bg-gradient-to-r from-gold/10 via-transparent to-chili/10 p-4">
               <div>
                 <h2 className="font-display text-xl font-black">
-                  Your Thali{" "}
+                  Your Cart{" "}
                   <span className="rounded-full bg-gold px-2.5 py-0.5 align-middle text-sm text-[#221809]">
                     {visibleCount}
                   </span>
@@ -369,7 +369,7 @@ export default function CartDrawer({
                             <button
                               onClick={() => remove(l.key)}
                               className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-sand/85 transition hover:bg-chili/20 hover:text-chili"
-                              aria-label={`Remove ${l.item.name} from your thali`}
+                              aria-label={`Remove ${l.item.name} from your cart`}
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>

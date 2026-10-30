@@ -204,7 +204,7 @@ export default function CheckoutClient({
   if (detailed.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-cream/15 p-12 text-center">
-        <p className="font-display text-2xl">Your thali is empty</p>
+        <p className="font-display text-2xl">Your cart is empty</p>
         <p className="mt-2 text-sm text-sand/85">
           Add something delicious from the shop first.
         </p>
@@ -407,7 +407,7 @@ export default function CheckoutClient({
           <div className="mt-4 rounded-2xl border border-gold/40 bg-gold/5 p-4 text-center">
             <p className="text-sm font-bold">Log in to place your order</p>
             <p className="mt-1 text-xs text-sand/85">
-              One account per thali — keeps spam and fake orders out. Your cart
+              One account per person — keeps spam and fake orders out. Your cart
               is saved.
             </p>
             <Link

@@ -141,7 +141,7 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
             // silently — one cart line per bespoke combination.
             <button
               onClick={() => setSheetOpen(true)}
-              aria-label={`Add ${item.name} to your thali`}
+              aria-label={`Add ${item.name} to your cart`}
               className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
                 justAdded
                   ? "scale-105 bg-leaf text-white shadow-md shadow-leaf/30"
@@ -165,7 +165,7 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
                 add(item.id);
                 popAdded();
               }}
-              aria-label={`Add ${item.name} to your thali`}
+              aria-label={`Add ${item.name} to your cart`}
               className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
                 justAdded
                   ? "scale-105 bg-leaf text-white shadow-md shadow-leaf/30"
@@ -292,7 +292,7 @@ export function AddOnSheet({
   }
 
   const total = unitPrice(item, chosen) * qty;
-  const inThali = lines
+  const inCart = lines
     .filter((l) => l.id === item.id && l.addons.length > 0)
     .slice(0, 3);
 
@@ -400,13 +400,13 @@ export function AddOnSheet({
                 </span>
               </label>
 
-              {inThali.length > 0 && (
+              {inCart.length > 0 && (
                 <div className="mt-4 rounded-2xl border border-cream/10 bg-night/40 px-4 py-3">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-sand/90">
-                    Already in your thali
+                    Already in your cart
                   </p>
                   <ul className="mt-1.5 space-y-1">
-                    {inThali.map((l) => (
+                    {inCart.map((l) => (
                       <li key={l.addons.join("+") || "plain"} className="text-xs text-sand/90">
                         <span className="font-bold text-cream">{l.qty}×</span>{" "}
                         {addOnNames(item, l.addons) || "Plain"}
@@ -422,7 +422,7 @@ export function AddOnSheet({
                 onClick={submit}
                 className="flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-black uppercase tracking-wider text-[#221809] shadow-xl shadow-gold/25 transition hover:brightness-110 active:scale-[0.98]"
               >
-                Add {qty > 1 ? `${qty} ` : ""}to thali · {formatINR(total)}
+                Add {qty > 1 ? `${qty} ` : ""}to cart · {formatINR(total)}
               </button>
               <p className="mt-2 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-sand/85">
                 Prices verified on our server at checkout

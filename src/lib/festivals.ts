@@ -59,7 +59,7 @@ const Q = {
   nabami: "Shubho Nabami — dhaak peaks, sandhya aarti glows.",
   dashami: "Shubho Dashami — sindoor khela. Asche bochor abar hobe.",
   bijoya: "Shubho Bijoya — mishti mukh, boro-der pronam.",
-  dhanteras: "Shubho Dhanteras — may your thali always overflow.",
+  dhanteras: "Shubho Dhanteras — may your plate always overflow.",
   chhoti: "Chhoti Diwali — diyas out, mithai out.",
   kali: "Shubho Kali Puja — light over darkness, spice over bland.",
   diwaliDay: "Deepavali week — eat mithai like it is your job.",
@@ -81,7 +81,7 @@ const MAA_ASCHE_POOL = [
   "Maa asche — alor malay shohor, khaabarer gondhe bhora.",
 ];
 const PUJA_POOL = [
-  "Pujo mane pet-pujo. Khali thali cholbe na.",
+  "Pujo mane pet-pujo. Khide cholbe na.",
   "Dhaak bajche, pet dakche — order kore fel.",
   "Pandal-hopping fuel: ekta sandwich, ekta hashi.",
   "Ebar Pujoy pet-pujo first, diet pore.",
@@ -98,12 +98,12 @@ const DIWALI_POOL = [
 ];
 const HOLI_POOL = [
   "Rong laguk, khabar o laguk.",
-  "Bura na mano — khali thali mano na.",
+  "Bura na mano — khali pet mano na.",
   "Rong khela sheshe khide — amra achhi.",
   "Abeer makho, bowl khao.",
 ];
 const POhela_POOL = [
-  "Notun bochore khali thali? Cholbe na.",
+  "Notun bochore khali pet? Cholbe na.",
   "Haalkhatar age pet-khata.",
   "Panta-ilish pore, age maggie.",
   "Boishakhi khide? Solved.",
@@ -116,7 +116,7 @@ const XMAS_POOL = [
 ];
 const NEWYEAR_POOL = [
   "New year, same khide.",
-  "Resolution #1: never an empty thali.",
+  "Resolution #1: never an empty plate.",
   "Notun bochorer prothom order?",
   "Calendar bodleche, khide bodlayni.",
 ];
@@ -128,14 +128,14 @@ const SARASWATI_POOL = [
 const NATIONAL_POOL = [
   "Swadhin pet-pujo — order like you mean it.",
   "Desh ka tyohaar, pet ka uphaar.",
-  "Tricolour in the sky, tadka in the thali.",
+  "Tricolour in the sky, tadka in the wok.",
 ];
 
 const DEFAULT_QUOTES = [
-  "Khali thali? The wok is already hot.",
+  "Khali pet? The wok is already hot.",
   "An empty cart is a story waiting for its bite.",
   "Hungry? That is the easy part.",
-  "Your thali is a blank page. Fill it deliciously.",
+  "Your plate is a blank page. Fill it deliciously.",
   "Good food takes minutes. Great decisions take seconds.",
   "Khali cart, bhora mon — cholbe na.",
   "Scroll kom, order beshi.",

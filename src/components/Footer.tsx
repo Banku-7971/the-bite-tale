@@ -1,29 +1,13 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Clock, MapPin, Phone } from "lucide-react";
-import { DEFAULT_SETTINGS } from "@/lib/settings-shared";
+import type { SiteSettings } from "@/lib/settings-shared";
 
-type FooterSettings = {
-  phone: string;
-  phones: { label: string; number: string }[];
-  address: string;
-  hours: string;
-  fssai: string;
-};
-
-export default function Footer() {
-  const [settings, setSettings] = useState<FooterSettings>(DEFAULT_SETTINGS);
-
-  useEffect(() => {
-    fetch("/api/settings")
-      .then((r) => r.json())
-      .then((s) => setSettings(s))
-      .catch(() => setSettings(DEFAULT_SETTINGS));
-  }, []);
-
+// Settings arrive as a prop from SiteShell, which gets them server-side in
+// the site layout. Rendering them directly means no client XHR to /api/
+// (which crawlers reading robots.txt would flag as a blocked resource) and
+// no flash of default values before hydration.
+export default function Footer({ settings }: { settings: SiteSettings }) {
   // Every row from the admin repeater. Row 1 keeps the old "Call us"
   // treatment, the rest join as labelled secondary numbers.
   const rows =

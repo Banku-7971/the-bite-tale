@@ -62,7 +62,7 @@ export default function SiteShell({
       <main id="main" className="min-h-[70vh] flex-1">
         <PageTransition>{children}</PageTransition>
       </main>
-      <Footer />
+      <Footer settings={s} />
       <CartDrawer
         menu={menu}
         festival={festival}

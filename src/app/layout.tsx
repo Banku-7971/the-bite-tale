@@ -64,13 +64,23 @@ export const viewport: Viewport = {
 // Sitewide WebSite schema — this is what Google reads for the "site name"
 // above the blue link in search results. Without it, Google falls back to
 // the domain's registered owner, which for *.vercel.app is literally
-// "Vercel". Declare the brand explicitly.
+// "Vercel". Declare the brand explicitly. The SearchAction registers our
+// site as search-capable, which lets Google show the sitelinks searchbox
+// under the brand result (an actual GSC "enhancement").
 export const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: SITE_NAME,
   alternateName: ["The Bite Tale", "Bite Tale Kolkata"],
   url: SITE_URL,
+  potentialAction: {
+    "@type": "SearchAction",
+    target: {
+      "@type": "EntryPoint",
+      urlTemplate: `${SITE_URL}/shop?q={search_term_string}`,
+    },
+    "query-input": "required name=search_term_string",
+  },
 } as const;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

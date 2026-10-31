@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Leaf, Search, Star, X } from "lucide-react";
 import DishCard from "./DishCard";
 import type { Category, MenuItem } from "@/lib/dishes";
@@ -26,6 +26,16 @@ export default function ShopClient({
   const [bestOnly, setBestOnly] = useState(initialBest);
   const [maxPrice, setMaxPrice] = useState<number | null>(initialMax);
   const [availableOnly, setAvailableOnly] = useState(false);
+
+  // Google's sitelinks searchbox sends users to /shop?q=<their words> —
+  // seed the search box from that param once on mount.
+  const [qSeeded, setQSeeded] = useState(false);
+  useEffect(() => {
+    if (qSeeded) return;
+    setQSeeded(true);
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q) setQuery(q);
+  }, [qSeeded]);
 
   // The price ceiling follows the live menu instead of a hardcoded number.
   const priceCap = useMemo(() => {

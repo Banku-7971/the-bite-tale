@@ -10,6 +10,7 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 import CartDrawer from "./CartDrawer";
 import MobileCartBar from "./MobileCartBar";
+import WhatsAppFab from "./WhatsAppFab";
 import PageTransition from "./PageTransition";
 import FestivalBanner from "./FestivalBanner";
 import FestivalEffects from "./FestivalEffects";
@@ -71,6 +72,7 @@ export default function SiteShell({
         closedNote={s.closedNote}
       />
       <MobileCartBar menu={menu} acceptingOrders={s.acceptingOrders} />
+      <WhatsAppFab phone={s.phone} />
     </CartProvider>
   );
 }

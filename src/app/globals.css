@@ -617,6 +617,28 @@ body::before {
   animation: mcart-in 0.35s ease forwards;
 }
 
+/* ── WhatsApp floating button (bottom-right) ──
+   .mcart-bar handles the entrance slide; this adds a soft attention ring. */
+.wa-fab {
+  will-change: transform;
+}
+.wa-fab::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  border: 2px solid rgba(37, 211, 102, 0.55);
+  animation: wa-ping 2.2s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes wa-ping {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  55%      { transform: scale(1.12); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wa-fab::after { animation: none !important; }
+}
+
 /* ── Add-on sheet (DishCard) enter/exit ── */
 @keyframes sheet-in {
   0%   { opacity: 0; transform: translateY(80px); }

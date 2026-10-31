@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next';
-import { createClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://the-bite-tale.vercel.app';
@@ -45,15 +45,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   let dishRoutes: MetadataRoute.Sitemap = [];
   try {
-    const supabase = await createClient();
-    const { data: dishes } = await supabase.from('dishes').select('slug, updated_at');
+    // Cookie-free client (works during prerender) reading the real table.
+    // This route historically queried a non-existent `dishes` table while
+    // swallowing the error — so every dish URL silently vanished from the
+    // sitemap and Google could only find dish pages by accident.
+    // (menu_items has no updated_at column, so lastmod is the fetch time.)
+    const supabase = createPublicClient();
+    const { data: dishRows, error } = await supabase
+      .from('menu_items')
+      .select('slug')
+      .order('slug');
 
-    if (dishes && Array.isArray(dishes)) {
-      dishRoutes = dishes
-        .filter((dish: { slug?: string }) => Boolean(dish?.slug))
-        .map((dish: { slug: string; updated_at?: string }) => ({
-          url: `${baseUrl}/dish/${dish.slug}`,
-          lastModified: dish.updated_at ? new Date(dish.updated_at) : new Date(),
+    if (error) throw error;
+
+    if (dishRows && Array.isArray(dishRows)) {
+      dishRoutes = dishRows
+        .filter((d: { slug?: string }) => Boolean(d?.slug))
+        .map((d: { slug: string }) => ({
+          url: `${baseUrl}/dish/${d.slug}`,
+          lastModified: new Date(),
           changeFrequency: 'weekly' as const,
           priority: 0.8,
         }));

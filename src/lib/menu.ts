@@ -4,6 +4,15 @@ import type { Category, MenuItem } from "./dishes";
 
 export type { Category, MenuItem };
 
+// Dishes of one category, for the keyword landing pages. Falls back to an
+// empty list (never throws) so a bad slug can't take a page down.
+export async function getDishesByCategory(
+  slug: string
+): Promise<MenuItem[]> {
+  const all = await getMenuItems().catch(() => []);
+  return all.filter((m) => m.categories?.slug === slug);
+}
+
 // Every menu read is tagged "dishes" so an admin edit can expire them all
 // immediately with updateTag("dishes") in the admin menu actions.
 const MENU_TAG = "dishes";

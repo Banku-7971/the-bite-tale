@@ -6,8 +6,9 @@ import { canonical } from "@/lib/site";
 export const instant = false;
 
 export const metadata = {
-  title: "Full Menu - Order Online",
-  description: "Full Kolkata cloud kitchen menu: bowls, sandwiches, pasta, maggie.",
+  title: "Order Food Online in Kolkata — Sandwiches, Maggie, Pasta & Bowls",
+  description:
+    "Order food online in Kolkata from The Bite Tale: grilled sandwiches, Korean maggie, creamy pasta and protein bowls, cooked fresh on Beadon Street and delivered hot.",
   alternates: { canonical: canonical("/shop") },
 };
 
@@ -32,11 +33,12 @@ export default async function ShopPage({
         The full spread
       </p>
       <h1 className="font-display mt-2 text-4xl font-black sm:text-5xl">
-        Shop the menu
+        Order food online in Kolkata
       </h1>
       <p className="mt-3 max-w-xl text-sand/90">
-        Everything is cooked to order in Haritaki Bagan. Add to your cart and
-        check out in a minute.
+        Sandwiches, Korean maggie, creamy pasta and protein bowls — everything
+        is cooked to order in Haritaki Bagan. Add to your cart and check out in
+        a minute.
       </p>
       <div className="mt-8">
         <ShopClient

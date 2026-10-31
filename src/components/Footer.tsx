@@ -117,6 +117,31 @@ export default function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/sandwich-kolkata" className="transition hover:text-gold">
+                Sandwich delivery Kolkata
+              </Link>
+            </li>
+            <li>
+              <Link href="/korean-maggie-kolkata" className="transition hover:text-gold">
+                Korean maggie Kolkata
+              </Link>
+            </li>
+            <li>
+              <Link href="/pasta-kolkata" className="transition hover:text-gold">
+                Pasta delivery Kolkata
+              </Link>
+            </li>
+            <li>
+              <Link href="/bowls-kolkata" className="transition hover:text-gold">
+                Protein bowls Kolkata
+              </Link>
+            </li>
+            <li>
+              <Link href="/late-night-food-kolkata" className="transition hover:text-gold">
+                Late night food Kolkata
+              </Link>
+            </li>
+            <li>
               <Link href="/checkout" className="transition hover:text-gold">
                 Checkout
               </Link>

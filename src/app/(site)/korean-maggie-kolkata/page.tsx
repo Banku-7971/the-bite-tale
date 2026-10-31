@@ -22,7 +22,7 @@ export default async function KoreanMaggiePage() {
     },
     {
       q: "Can I order maggie late at night in Kolkata?",
-      a: "Yes, we take orders till 11 PM every day, and delivery across central Kolkata usually lands within the hour.",
+      a: "Yes, we take orders till 11 PM every day, and we deliver across central and north Kolkata — every order leaves the kitchen hot and sealed.",
     },
     {
       q: "How much does maggie delivery cost?",

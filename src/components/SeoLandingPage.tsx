@@ -53,9 +53,10 @@ export default function SeoLandingPage({
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-sand/90">{intro}</p>
 
       <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-sand/85">
-        <span className="rounded-full border border-cream/15 bg-white/60 px-3 py-1">40–55 min delivery</span>
+        <span className="rounded-full border border-cream/15 bg-white/60 px-3 py-1">Cooked to order</span>
         <span className="rounded-full border border-cream/15 bg-white/60 px-3 py-1">Free over ₹499</span>
         <span className="rounded-full border border-cream/15 bg-white/60 px-3 py-1">COD · UPI</span>
+        <span className="rounded-full border border-cream/15 bg-white/60 px-3 py-1">Hot-box packed</span>
       </div>
 
       <h2 className="font-display mt-10 text-2xl font-bold">

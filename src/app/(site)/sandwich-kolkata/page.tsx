@@ -6,7 +6,7 @@ import { canonical, SITE_NAME } from "@/lib/site";
 export const metadata = {
   title: "Grilled Sandwich Delivery in Kolkata — Order Online",
   description:
-    "Order grilled sandwiches online in Kolkata. Chicken Ember, Egg Royale and Veg Loaded — pressed golden, packed hot, delivered from Beadon Street in 40 minutes.",
+    "Order grilled sandwiches online in Kolkata. Chicken Ember, Egg Royale and Veg Loaded — pressed golden and packed hot from our Beadon Street kitchen.",
   alternates: { canonical: canonical("/sandwich-kolkata") },
 };
 
@@ -18,8 +18,8 @@ export default async function SandwichKolkataPage() {
       a: "Every sandwich is pressed to order in our own kitchen on Haritaki Bagan Lane, near Beadon Street in north Kolkata — nothing is pre-made or reheated.",
     },
     {
-      q: "How long does sandwich delivery take in Kolkata?",
-      a: "Most addresses in central and north Kolkata get their order in 40–55 minutes. We only start cooking after you order, so the sandwich reaches you hot and crisp.",
+      q: "Which areas of Kolkata do you deliver sandwiches to?",
+      a: "Central and north Kolkata — Beadon Street, Shyambazar, College Street, BBD Bagh, Sealdah and the neighbouring localities. Delivery is free on orders of ₹499 and above.",
     },
     {
       q: "What are your best sandwiches?",

@@ -634,36 +634,41 @@ body::before {
   0%   { opacity: 1; }
   100% { opacity: 0; }
 }
-
-/* ── CartDrawer scrim/panel ── */
-@keyframes scrim-in {
-  0%   { opacity: 0; }
-  100% { opacity: 1; }
+/* `forwards` is essential: without it the element snaps back to its base
+   style the moment the animation ends (sheet reappears, scrim stays black). */
+.sheet-in {
+  animation: sheet-in 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
-@keyframes scrim-out {
-  0%   { opacity: 1; }
-  100% { opacity: 0; }
+.sheet-out {
+  animation: sheet-out 0.24s ease forwards;
+  pointer-events: none;
 }
-@keyframes panel-in {
-  0%   { transform: translateX(100%); }
-  100% { transform: translateX(0); }
+.scrim-in {
+  animation: scrim-in 0.22s ease forwards;
 }
-@keyframes panel-out {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(100%); }
-}
-.cart-scrim {
-  animation: scrim-in 0.25s ease forwards;
-}
-.cart-scrim.is-closed {
+.scrim-out {
   animation: scrim-out 0.2s ease forwards;
   pointer-events: none;
 }
-.cart-panel {
-  animation: panel-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+
+/* ── CartDrawer scrim/panel (always mounted, class-toggled) ──
+   Transitions, not keyframes: a keyframe exit starts at opacity 1, which
+   would flash a black sheet over the page on every mount. */
+.cart-scrim {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
 }
-.cart-panel.is-closed {
-  animation: panel-out 0.25s ease forwards;
+.cart-scrim:not(.is-closed) {
+  opacity: 1;
+  pointer-events: auto;
+}
+.cart-panel {
+  transform: translateX(100%);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cart-panel:not(.is-closed) {
+  transform: translateX(0);
 }
 
 /* ── Cart item mount animation (replaces layout + spring) ── */

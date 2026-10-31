@@ -246,8 +246,11 @@ export function AddOnSheet({
   }
 
   function finalizeClose() {
-    setClosing(false);
+    // Order matters: tell the parent first so `open` flips to false. If we
+    // cleared `closing` first, an un-batched render would flip the sheet
+    // back to its "open" class for one frame and re-animate it in.
     onClose();
+    setClosing(false);
   }
 
   useEffect(() => {
@@ -315,9 +318,17 @@ export function AddOnSheet({
     .filter((l) => l.id === item.id && l.addons.length > 0)
     .slice(0, 3);
 
-  // CSS classes for enter/exit (defined in globals.css)
-  const scrimClass = `pointer-events-auto absolute inset-0 bg-black/60 backdrop-blur-sm ${open ? "scrim-in" : "scrim-out"}`;
-  const sheetClass = `pointer-events-auto relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border border-cream/10 bg-coal shadow-2xl sm:max-w-md sm:rounded-3xl ${open ? "sheet-in" : "sheet-out"}`;
+  // CSS classes for enter/exit (defined in globals.css). The exit animation is
+  // keyed off `closing`, NOT `open`: the parent only flips `open` to false
+  // after the exit has finished, so keying off `open` would never play it.
+  const scrimClass = `pointer-events-auto absolute inset-0 bg-black/60 backdrop-blur-sm ${closing ? "scrim-out" : "scrim-in"}`;
+  const sheetClass = `pointer-events-auto relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border border-cream/10 bg-coal shadow-2xl sm:max-w-md sm:rounded-3xl ${closing ? "sheet-out" : "sheet-in"}`;
+
+  // Mount ONLY while the sheet is open or animating out. Rendering it always
+  // would stack one overlay per dish on the menu page (a black wall of
+  // scrims with the last dish's sheet on top).
+  if (!portalNode) return null;
+  if (!open && !closing) return null;
 
   const sheet = (
     <div className="pointer-events-none fixed inset-0 z-[95] flex items-end justify-center sm:items-center">
@@ -331,7 +342,11 @@ export function AddOnSheet({
         role="dialog"
         aria-modal="true"
         aria-label={`Add extras to ${item.name}`}
-        onAnimationEnd={!open ? finalizeClose : undefined}
+        onAnimationEnd={(e) => {
+          // Only the sheet's own exit animation counts — child animations
+          // bubble up here too.
+          if (closing && e.target === e.currentTarget) finalizeClose();
+        }}
       >
         {/* header */}
         <div className="flex items-center justify-between gap-3 border-b border-cream/10 bg-gradient-to-r from-gold/10 via-transparent to-chili/10 p-4">
@@ -450,6 +465,5 @@ export function AddOnSheet({
 
   // SSR-safe: the portal target only exists in the browser, and the sheet is
   // closed during hydration anyway (it opens on user click).
-  if (!portalNode) return null;
   return createPortal(sheet, portalNode);
 }

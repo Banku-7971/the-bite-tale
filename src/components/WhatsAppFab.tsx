@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS } from "@/lib/settings-shared";
+import { DEFAULT_SETTINGS, telDigits } from "@/lib/settings-shared";
 
 // WhatsApp glyph (lucide dropped brand icons) — official green bubble,
 // white logo, optional label that expands on desktop hover.
@@ -7,8 +7,7 @@ export default function WhatsAppFab({ phone }: { phone?: string }) {
   // admin Settings. Fallback mirrors DEFAULT_SETTINGS.phone.
   const raw = phone ?? DEFAULT_SETTINGS.phone;
   // wa.me needs full international digits, no "+" and no spaces.
-  let digits = raw.replace(/\D/g, "");
-  if (digits.length === 10) digits = `91${digits}`; // assume India
+  const digits = telDigits(raw) || telDigits(DEFAULT_SETTINGS.phone);
   const href = `https://wa.me/${digits}?text=${encodeURIComponent(
     "Hi Bite Tale! I want to order — what's fresh today? 😋"
   )}`;

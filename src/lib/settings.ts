@@ -1,6 +1,10 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
-import { DEFAULT_SETTINGS, type SiteSettings } from "./settings-shared";
+import {
+  DEFAULT_SETTINGS,
+  type PhoneRow,
+  type SiteSettings,
+} from "./settings-shared";
 
 export type { SiteSettings };
 
@@ -25,6 +29,35 @@ function coord(v: string | undefined, fallback: number): number {
   return Number.isFinite(n) && n >= -180 && n <= 180 ? n : fallback;
 }
 
+// The phone rows are stored as one JSON string under the "phones" key.
+// Anything missing/legacy falls back to the single old "phone" value so
+// the admin repeater always shows at least the current number.
+function parsePhones(
+  raw: unknown,
+  legacyPhone: string
+): PhoneRow[] {
+  let rows: PhoneRow[] = [];
+  if (typeof raw === "string" && raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        rows = parsed
+          .map((r) => ({
+            label: String(r?.label ?? "").trim().slice(0, 30),
+            number: String(r?.number ?? "").trim().slice(0, 30),
+          }))
+          .filter((r) => r.number.replace(/\D/g, "").length >= 7);
+      }
+    } catch {
+      rows = [];
+    }
+  }
+  if (rows.length === 0 && legacyPhone.trim()) {
+    rows = [{ label: "Orders / WhatsApp", number: legacyPhone.trim().slice(0, 30) }];
+  }
+  return rows.length ? rows : DEFAULT_SETTINGS.phones;
+}
+
 // Never throws — falls back to defaults if Supabase hiccups.
 export async function getSiteSettings(): Promise<SiteSettings> {
   "use cache";
@@ -43,8 +76,11 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     };
     const baseKmRaw = Number(m.get("delivery_base_km"));
     const fssai = m.get("fssai");
+    const phone = get("phone", DEFAULT_SETTINGS.phone).slice(0, 30);
+    const phones = parsePhones(m.get("phones"), phone);
     return {
-      phone: get("phone", DEFAULT_SETTINGS.phone).slice(0, 30),
+      phone,
+      phones,
       address: get("address", DEFAULT_SETTINGS.address).slice(0, 200),
       hours: get("hours", DEFAULT_SETTINGS.hours).slice(0, 80),
       fssai: isPlaceholder(fssai) ? "" : fssai!.slice(0, 30),

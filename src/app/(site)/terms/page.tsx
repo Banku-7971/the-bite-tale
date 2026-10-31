@@ -1,4 +1,5 @@
 import { getSiteSettings } from "@/lib/settings";
+import { primaryNumber } from "@/lib/settings-shared";
 import { canonical } from "@/lib/site";
 
 export const metadata = {
@@ -16,7 +17,7 @@ function P({ children }: { children: React.ReactNode }) {
 
 export default async function TermsPage() {
   const settings = await getSiteSettings().catch(() => null);
-  const phone = settings?.phone ?? "+91 8584090990";
+  const phone = primaryNumber(settings ?? {});
   const baseKm = settings?.baseKm ?? 2;
   const deliveryFee = settings?.deliveryFee ?? 39;
   const perKm = settings?.perKm ?? 8;

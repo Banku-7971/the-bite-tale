@@ -1,4 +1,5 @@
 import { getSiteSettings } from "@/lib/settings";
+import { primaryNumber } from "@/lib/settings-shared";
 import { canonical } from "@/lib/site";
 
 export const metadata = {
@@ -16,7 +17,7 @@ function P({ children }: { children: React.ReactNode }) {
 
 export default async function PrivacyPage() {
   const settings = await getSiteSettings().catch(() => null);
-  const phone = settings?.phone ?? "+91 8584090990";
+  const phone = primaryNumber(settings ?? {});
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">

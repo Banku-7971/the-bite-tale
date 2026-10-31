@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 // SiteSettings shape so every consumer (footer, cart drawer) gets one shape.
 const KEY_MAP: Record<string, string> = {
   phone: "phone",
+  phones: "phones",
   address: "address",
   hours: "hours",
   fssai: "fssai",
@@ -15,9 +16,9 @@ const KEY_MAP: Record<string, string> = {
   free_delivery_at: "freeDeliveryAt",
   kitchen_lat: "kitchenLat",
   kitchen_lng: "kitchenLng",
-  base_km: "baseKm",
-  per_km: "perKm",
-  max_km: "maxKm",
+  delivery_base_km: "baseKm",
+  delivery_per_km: "perKm",
+  delivery_max_km: "maxKm",
   accepting_orders: "acceptingOrders",
 };
 
@@ -38,13 +39,23 @@ export async function GET() {
     .select("key,value")
     .in("key", Object.keys(KEY_MAP));
 
-  const obj: Record<string, string | number | boolean> = { ...DEFAULT_SETTINGS };
+  const obj: Record<string, string | number | boolean | unknown[]> = {
+    ...DEFAULT_SETTINGS,
+  };
 
   for (const row of rows ?? []) {
     const target = KEY_MAP[row.key];
     if (!target) continue;
     if (target === "acceptingOrders") {
       obj[target] = row.value === "true";
+    } else if (target === "phones") {
+      // Stored as JSON; parse defensively, never crash the route.
+      try {
+        const parsed = JSON.parse(row.value);
+        if (Array.isArray(parsed)) obj[target] = parsed;
+      } catch {
+        /* keep the default */
+      }
     } else if (NUMERIC.has(target)) {
       obj[target] = Number(row.value);
     } else {

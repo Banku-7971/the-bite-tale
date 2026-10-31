@@ -4,8 +4,37 @@ import { revalidatePath, updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/admin";
 import { SETTINGS_TAG } from "@/lib/settings";
+import { DEFAULT_SETTINGS, type PhoneRow } from "@/lib/settings-shared";
 
 export type SaveResult = { ok: boolean; error?: string };
+
+// Parse the admin repeater's rows (submitted as JSON in "phones").
+// Falls back to the legacy single "phone" field for old submissions.
+function parsePhoneRows(formData: FormData, legacy: string): PhoneRow[] {
+  const raw = formData.get("phones");
+  if (typeof raw === "string" && raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        const rows = parsed
+          .map((r) => ({
+            label: String(r?.label ?? "").trim().slice(0, 30),
+            number: String(r?.number ?? "").trim().slice(0, 30),
+          }))
+          .filter((r) => r.number.replace(/\D/g, "").length >= 7);
+        if (rows.length) return rows;
+      }
+    } catch {
+      // fall through to the legacy field
+    }
+  }
+  if (legacy.trim()) {
+    return [
+      { label: "Orders / WhatsApp", number: legacy.trim().slice(0, 30) },
+    ];
+  }
+  return DEFAULT_SETTINGS.phones;
+}
 
 // Only known keys, strictly validated — unknown keys are ignored.
 export async function saveSettings(
@@ -15,7 +44,8 @@ export async function saveSettings(
 
   const str = (k: string, max: number) =>
     String(formData.get(k) ?? "").trim().slice(0, max);
-  const phone = str("phone", 30);
+  const phones = parsePhoneRows(formData, str("phone", 30));
+  const phone = phones[0]?.number ?? "";
   const address = str("address", 200);
   const hours = str("hours", 80);
   const fssai = str("fssai", 30);
@@ -28,7 +58,7 @@ export async function saveSettings(
   const perKm = Math.floor(Number(formData.get("delivery_per_km")));
   const maxKm = Math.floor(Number(formData.get("delivery_max_km")));
 
-  if (phone.length < 10) return { ok: false, error: "Phone looks too short." };
+  if (phone.length < 10) return { ok: false, error: "Add at least one phone number." };
   if (address.length < 5) return { ok: false, error: "Address too short." };
   if (!Number.isInteger(deliveryFee) || deliveryFee < 0 || deliveryFee > 500)
     return { ok: false, error: "Delivery fee must be ₹0–₹500." };
@@ -48,6 +78,9 @@ export async function saveSettings(
   const supabase = await createClient();
   const rows = [
     { key: "phone", value: phone },
+    // The repeater's source of truth. "phone" stays as row 1's value so
+    // older readers (cached pages, schema) keep working without changes.
+    { key: "phones", value: JSON.stringify(phones) },
     { key: "address", value: address },
     { key: "hours", value: hours },
     { key: "fssai", value: fssai },

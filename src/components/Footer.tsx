@@ -8,6 +8,7 @@ import { DEFAULT_SETTINGS } from "@/lib/settings-shared";
 
 type FooterSettings = {
   phone: string;
+  phones: { label: string; number: string }[];
   address: string;
   hours: string;
   fssai: string;
@@ -23,7 +24,16 @@ export default function Footer() {
       .catch(() => setSettings(DEFAULT_SETTINGS));
   }, []);
 
-  const tel = settings.phone.replace(/[^\d+]/g, "");
+  // Every row from the admin repeater. Row 1 keeps the old "Call us"
+  // treatment, the rest join as labelled secondary numbers.
+  const rows =
+    Array.isArray(settings.phones) && settings.phones.length
+      ? settings.phones
+      : settings.phone
+        ? [{ label: "", number: settings.phone }]
+        : [];
+  const [primaryRow, ...otherRows] = rows;
+  const tel = (primaryRow?.number ?? settings.phone).replace(/[^\d+]/g, "");
   const mapsQuery = encodeURIComponent(`${settings.address}, Kolkata`);
 
   return (
@@ -66,16 +76,34 @@ export default function Footer() {
               <Clock className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
               {settings.hours}
             </li>
-            <li className="flex gap-2.5">
-              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-              <a
-                href={`tel:${tel}`}
-                className="transition hover:text-gold"
-                aria-label={`Call ${settings.phone}`}
-              >
-                {settings.phone}
-              </a>
-            </li>
+            {primaryRow && (
+              <li className="flex gap-2.5">
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                <a
+                  href={`tel:${tel}`}
+                  className="transition hover:text-gold"
+                  aria-label={`Call our kitchen — ${primaryRow.number}`}
+                >
+                  {primaryRow.number}
+                </a>
+              </li>
+            )}
+            {otherRows.map((row, i) => {
+              const d = row.number.replace(/[^\d+]/g, "");
+              return (
+                <li key={`${row.number}-${i}`} className="flex gap-2.5 pl-6">
+                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-gold/50" />
+                  <a
+                    href={`tel:${d}`}
+                    className="transition hover:text-gold"
+                    aria-label={`Call ${row.label || row.number}`}
+                  >
+                    {row.label ? <span className="text-[#cfc2ad]/70">{row.label} · </span> : null}
+                    {row.number}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </div>
         <div className="text-sm">

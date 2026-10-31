@@ -1,4 +1,5 @@
 import { cacheLife } from "next/cache";
+import { primaryNumber } from "@/lib/settings-shared";
 import SiteShell from "@/components/SiteShell";
 import { getMenuItems } from "@/lib/menu";
 import { getFestivalState, type FestivalState } from "@/lib/festivals";
@@ -52,7 +53,7 @@ export default async function SiteLayout({
     slogan: "Every bite has a story",
     servesCuisine: ["North Indian", "Italian", "Fast Food", "Healthy"],
     priceRange,
-    telephone: settings?.phone ?? "+91 8584090990",
+    telephone: primaryNumber(settings ?? {}),
     address: {
       "@type": "PostalAddress",
       streetAddress: settings?.address ?? "23/A Haritaki Bagan Lane, Kolkata 700006",

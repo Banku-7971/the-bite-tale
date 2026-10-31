@@ -1,12 +1,14 @@
 import ShopClient from "@/components/ShopClient";
 import { getCategories, getMenuItems } from "@/lib/menu";
+import { canonical } from "@/lib/site";
 
 // URL filters are read on the server; this route renders per-request.
 export const instant = false;
 
 export const metadata = {
-  title: "Full Menu — Order Online",
+  title: "Full Menu - Order Online",
   description: "Full Kolkata cloud kitchen menu: bowls, sandwiches, pasta, maggie.",
+  alternates: { canonical: canonical("/shop") },
 };
 
 export default async function ShopPage({

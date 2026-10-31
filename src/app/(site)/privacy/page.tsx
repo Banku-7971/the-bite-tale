@@ -1,6 +1,10 @@
 import { getSiteSettings } from "@/lib/settings";
+import { canonical } from "@/lib/site";
 
-export const metadata = { title: "Privacy Policy — The Bite Tale" };
+export const metadata = {
+  title: "Privacy Policy — The Bite Tale",
+  alternates: { canonical: canonical("/privacy") },
+};
 
 function H({ children }: { children: React.ReactNode }) {
   return <h2 className="font-display mt-8 text-xl font-bold">{children}</h2>;

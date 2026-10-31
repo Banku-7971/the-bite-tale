@@ -9,6 +9,7 @@ import {
 import DishCard from "@/components/DishCard";
 import DishDetail from "./DishDetail";
 import ReviewsSection from "./ReviewsSection";
+import { SITE_URL, canonical } from "@/lib/site";
 
 export async function generateStaticParams() {
   const menu = await getMenuItems().catch(() => []);
@@ -21,11 +22,23 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const dish = await getDishBySlug((await params).slug);
+  if (!dish) {
+    return {
+      title: "Dish Not Found",
+      description: "Dish details.",
+    };
+  }
+  const og = dish.image_url ? (dish.image_url.startsWith("http") ? dish.image_url : `${SITE_URL}${dish.image_url}`) : `${SITE_URL}/logo.jpg`;
   return {
-    title: dish ? `${dish.name} — Order Online in Kolkata` : "Dish Not Found",
-    description: dish
-      ? `${dish.description} Order ${dish.name} online from The Bite Tale, Kolkata — ₹${dish.price_inr}.`
-      : "Dish details.",
+    title: `${dish.name} — Order Online in Kolkata`,
+    description: `${dish.description} Order ${dish.name} online from The Bite Tale, Kolkata — ₹${dish.price_inr}.`,
+    alternates: { canonical: canonical(`/dish/${dish.slug}`) },
+    openGraph: {
+      title: `${dish.name} — The Bite Tale`,
+      description: dish.description,
+      images: [{ url: og, alt: dish.name }],
+      type: "website" as const,
+    },
   };
 }
 

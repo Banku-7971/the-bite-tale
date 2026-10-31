@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { ArrowRight, Flame, HeartHandshake, Leaf } from "lucide-react";
+import { canonical } from "@/lib/site";
 
 export const metadata = {
   title: "Our story — The Bite Tale",
   description: "Why The Bite Tale exists: honest Kolkata food from a Haritaki Bagan cloud kitchen.",
+  alternates: { canonical: canonical("/about") },
 };
 
 export default function AboutPage() {

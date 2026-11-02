@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- Background -->
+  <rect width="1200" height="630" fill="#241a10"/>
+  
+  <!-- Subtle gradient overlay -->
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2b2118"/>
+      <stop offset="100%" stop-color="#1a130d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="70%" cy="30%" r="60%">
+      <stop offset="0%" stop-color="#d4a843" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#d4a843" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="20" stdDeviation="20" flood-color="#000000" flood-opacity="0.4"/>
+    </filter>
+    <filter id="innerGlow">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bgGrad)"/>
+  <ellipse cx="840" cy="180" rx="400" ry="250" fill="url(#glow)"/>
+
+  <!-- Brand text (left) -->
+  <text x="80" y="180" font-family="Georgia, serif" font-size="56" font-weight="900" fill="#faf3e6" letter-spacing="-1">The Bite Tale</text>
+  <text x="80" y="230" font-family="Georgia, serif" font-size="22" font-weight="500" fill="#d4a843" letter-spacing="0.5">Kolkata's Cloud Kitchen</text>
+
+  <!-- Decorative gold line -->
+  <line x1="80" y1="250" x2="280" y2="250" stroke="#d4a843" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Food grid (right) -->
+  <g transform="translate(620, 80)">
+    <!-- Sandwich -->
+    <g filter="url(#softShadow)">
+      <rect x="0" y="0" width="260" height="260" rx="20" fill="#3a2d1f"/>
+      <ellipse cx="130" cy="130" rx="100" ry="70" fill="#8B4513" opacity="0.9"/>
+      <ellipse cx="130" cy="130" rx="90" ry="62" fill="#D2691E"/>
+      <ellipse cx="130" cy="125" rx="75" ry="45" fill="#F5DEB3" opacity="0.9"/>
+      <ellipse cx="130" cy="130" rx="40" ry="15" fill="#FFD700" opacity="0.7"/>
+    </g>
+    
+    <!-- Korean Maggie -->
+    <g filter="url(#softShadow)" transform="translate(280, 0)">
+      <rect x="0" y="0" width="260" height="260" rx="20" fill="#2a1f14"/>
+      <ellipse cx="130" cy="140" rx="100" ry="55" fill="#FFD700" opacity="0.8"/>
+      <ellipse cx="130" cy="140" rx="90" ry="48" fill="#FFA500"/>
+      <ellipse cx="130" cy="130" rx="50" ry="30" fill="#FF6B35"/>
+      <ellipse cx="100" cy="100" rx="20" ry="10" fill="#228B22"/>
+      <ellipse cx="160" cy="95" rx="18" ry="9" fill="#228B22"/>
+    </g>
+
+    <!-- Pasta -->
+    <g filter="url(#softShadow)" transform="translate(0, 280)">
+      <rect x="0" y="0" width="260" height="260" rx="20" fill="#3a2d1f"/>
+      <ellipse cx="130" cy="135" rx="95" ry="50" fill="#F5E6C8"/>
+      <ellipse cx="130" cy="135" rx="85" ry="44" fill="#E8D5B7"/>
+      <circle cx="70" cy="115" r="10" fill="#C0392B"/>
+      <circle cx="190" cy="115" r="10" fill="#C0392B"/>
+      <circle cx="130" cy="100" r="10" fill="#C0392B"/>
+      <ellipse cx="130" cy="135" rx="70" ry="30" fill="#FFF8DC" opacity="0.4"/>
+    </g>
+
+    <!-- Protein Bowl -->
+    <g filter="url(#softShadow)" transform="translate(280, 280)">
+      <rect x="0" y="0" width="260" height="260" rx="20" fill="#2a1f14"/>
+      <ellipse cx="130" cy="140" rx="100" ry="55" fill="#3a2d1f"/>
+      <ellipse cx="130" cy="140" rx="90" ry="48" fill="#F5E6C8"/>
+      <ellipse cx="80" cy="125" rx="25" ry="20" fill="#F5DEB3"/>
+      <ellipse cx="180" cy="125" rx="25" ry="20" fill="#8B4513"/>
+      <path d="M80,155 Q100,130 130,130 Q160,130 180,155" fill="#228B22" opacity="0.8"/>
+    </g>
+  </g>
+
+  <!-- Bottom tagline -->
+  <rect x="0" y="530" width="1200" height="1" fill="#d4a843" opacity="0.2"/>
+  <text x="600" y="580" font-family="system-ui, sans-serif" font-size="18" font-weight="500" fill="#cfc2ad" text-anchor="middle" letter-spacing="1.5">ORDER ONLINE · DELIVERED HOT · <tspan fill="#d4a843">BEADON STREET, KOLKATA</tspan></text>
+
+  <!-- Steam decoration (top right) -->
+  <g opacity="0.12" transform="translate(1000, 100)">
+    <path d="M20,40 Q25,20 30,40 Q35,20 40,40" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round">
+      <animate attributeName="opacity" values="0;0.12;0" dur="3s" repeatCount="indefinite"/>
+      <animate attributeName="d" values="M20,40 Q25,20 30,40 Q35,20 40,40;M20,20 Q25,0 30,20 Q35,0 40,20;M20,0 Q25,-20 30,0 Q35,-20 40,0" dur="3s" repeatCount="indefinite"/>
+    </path>
+    <path d="M10,50 Q15,30 20,50 Q25,30 30,50" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.08">
+      <animate attributeName="opacity" values="0;0.08;0" dur="3s" begin="1.5s" repeatCount="indefinite"/>
+      <animate attributeName="d" values="M10,50 Q15,30 20,50 Q25,30 30,50;M10,30 Q15,10 20,30 Q25,10 30,30;M10,10 Q15,-10 20,10 Q25,-10 30,10" dur="3s" begin="1.5s" repeatCount="indefinite"/>
+    </path>
+  </g>
+</svg>

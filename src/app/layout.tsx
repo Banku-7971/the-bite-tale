@@ -38,14 +38,14 @@ export const metadata: Metadata = {
     title: `Kolkata's Best Food Shop — The Bite Tale`,
     description:
       "Kolkata's best food shop — healthy bowls, grilled sandwiches, creamy pasta & maggie, cooked fresh on Beadon Street and delivered hot across Kolkata.",
-    images: [{ url: "/logo.jpg", width: 1080, height: 1080, alt: "The Bite Tale logo" }],
+    images: [{ url: "/og-social.svg", width: 1200, height: 630, alt: "The Bite Tale — Kolkata Cloud Kitchen" }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: `${SITE_NAME} — Order Food Online in Kolkata`,
     description:
       "Healthy bowls, grilled sandwiches, creamy pasta & maggie — delivered hot across Kolkata.",
-    images: ["/logo.jpg"],
+    images: ["/og-social.svg"],
   },
   icons: {
     icon: [{ url: "/favicon-32.png", sizes: "32x32", type: "image/png" }],

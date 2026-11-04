@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useMemo, useRef, useState, useTransition } from "react";
 import {
   Check,
+  ClipboardPaste,
   Eye,
   EyeOff,
   Loader2,
@@ -55,6 +56,7 @@ export default function MenuClient({
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const fileRef = useRef<HTMLInputElement>(null);
+  const pasteRef = useRef<HTMLDivElement>(null);
   const [selectedModifierIds, setSelectedModifierIds] = useState<string[]>([]);
   const [addOnRows, setAddOnRows] = useState<AddOnRow[]>([]);
 
@@ -114,6 +116,79 @@ export default function MenuClient({
     if (!file) return;
     setPhotoFile(file);
     setPhotoPreview(URL.createObjectURL(file));
+  }
+
+  /** Dropped/pasted/selected image → sets the photo. Anything that is not an
+   * already-small JPEG goes through the canvas shrink step first so it always
+   * clears the 2MB storage cap (big AI PNGs and phone screenshots included). */
+  async function acceptFile(file: File) {
+    if (file.type === "image/jpeg" && file.size <= 1.8 * 1024 * 1024) {
+      onPhoto(file);
+      return;
+    }
+    if (!file.type.startsWith("image/")) return;
+    const bitmap = await createImageBitmap(file);
+    const max = 1200;
+    const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+    const w = Math.round(bitmap.width * scale);
+    const h = Math.round(bitmap.height * scale);
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    bitmap.close();
+    canvas.toBlob((out) => {
+      if (!out) return;
+      onPhoto(new File([out], "dish-photo.jpg", { type: "image/jpeg" }));
+    }, "image/jpeg", 0.85);
+  }
+
+  /** Pull the first image out of a paste event's clipboard data. */
+  function imageFrom(data: DataTransfer | null): File | null {
+    if (!data) return null;
+    for (const item of Array.from(data.items)) {
+      if (item.kind === "file" && item.type.startsWith("image/")) {
+        const f = item.getAsFile();
+        if (f) return f;
+      }
+    }
+    return Array.from(data.files).find((f) => f.type.startsWith("image/")) ?? null;
+  }
+
+  /** Ctrl+V inside the paste box. */
+  async function onPasteBox(e: React.ClipboardEvent) {
+    const file = imageFrom(e.clipboardData);
+    if (!file) return;
+    e.preventDefault();
+    await acceptFile(file);
+  }
+
+  function onDropFile(e: React.DragEvent) {
+    e.preventDefault();
+    const file = imageFrom(e.dataTransfer);
+    if (file) void acceptFile(file);
+  }
+
+  /** One-click: read the image straight from the clipboard. If the browser
+   * refuses, focus the paste box so Ctrl+V works instead. */
+  async function pasteFromClipboard() {
+    try {
+      if (!navigator.clipboard?.read) throw new Error("no api");
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const type = Array.from(item.types).find((t) => t.startsWith("image/"));
+        if (!type) continue;
+        const blob = await item.getType(type);
+        await acceptFile(new File([blob], "pasted-image", { type }));
+        return;
+      }
+      setMsg({ ok: false, text: "No image in the clipboard — copy one first." });
+    } catch {
+      setMsg({ ok: false, text: "Straight paste blocked — click the box and press Ctrl+V." });
+      pasteRef.current?.focus();
+    }
   }
 
   function submit(e: React.FormEvent) {
@@ -495,17 +570,43 @@ export default function MenuClient({
                 </button>
               ))}
             </div>
-            <label className="text-xs font-bold uppercase tracking-wider text-sand/85 sm:col-span-2">
-              Photo (JPG/PNG/WebP, under 2MB)
+            <div className="text-xs font-bold uppercase tracking-wider text-sand/85 sm:col-span-2">
+              Photo (JPG/PNG/WebP)
               {editingId ? " — leave empty to keep current" : ""}
               <input
                 ref={fileRef}
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => onPhoto(e.target.files?.[0])}
+                onChange={(e) => {
+                  const fl = e.target.files?.[0];
+                  if (fl) void acceptFile(fl);
+                }}
                 className="mt-1.5 block w-full text-sm text-sand/90 file:mr-3 file:rounded-full file:border-0 file:bg-gold file:px-4 file:py-2 file:text-xs file:font-bold file:text-[#221809]"
               />
-            </label>
+            </div>
+            <div
+              ref={pasteRef}
+              tabIndex={0}
+              role="button"
+              aria-label="Paste an image from the clipboard"
+              onClick={pasteFromClipboard}
+              onPaste={(e) => void onPasteBox(e)}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={onDropFile}
+              className="cursor-pointer rounded-xl border border-dashed border-gold/40 bg-gold/[0.04] px-4 py-3 text-xs font-medium text-sand/90 transition hover:border-gold/70 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/40 sm:col-span-2"
+            >
+              <span className="flex flex-wrap items-center gap-2 normal-case tracking-normal">
+                <ClipboardPaste className="h-4 w-4 shrink-0 text-gold" />
+                <span>
+                  Click here & press <kbd className="rounded border border-cream/20 bg-night px-1.5 py-0.5 font-mono text-[10px]">Ctrl</kbd>+<kbd className="rounded border border-cream/20 bg-night px-1.5 py-0.5 font-mono text-[10px]">V</kbd>{" "}
+                  to paste an image — or drag &amp; drop one here
+                </span>
+              </span>
+              <span className="mt-1 block pl-6 text-[11px] font-normal normal-case tracking-normal text-sand/85">
+                Copied from anywhere — WhatsApp, ChatGPT, screenshots. Big images
+                auto-shrink before upload.
+              </span>
+            </div>
             {photoPreview && (
               <div className="relative h-28 w-40 overflow-hidden rounded-xl border border-cream/15 sm:col-span-2">
                 <Image

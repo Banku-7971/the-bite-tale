@@ -190,7 +190,7 @@ export default function ShopClient({
       {/* search + filters */}
       <div className="flex flex-col gap-3 sm:flex-row">
         <div ref={boxRef} className="relative flex-1">
-          <label className="flex w-full items-center gap-2.5 rounded-full border border-cream/15 bg-card px-5 py-3 focus-within:border-gold/60">
+          <label className="flex w-full items-center gap-2.5 rounded-full border border-cream/15 bg-card px-5 py-3">
             <Search className="h-4 w-4 shrink-0 text-sand/90" />
             <span className="sr-only">Search the menu</span>
             <input
@@ -201,7 +201,7 @@ export default function ShopClient({
                 if (e.key === "Escape" || e.key === "Enter") setSuggestOpen(false);
               }}
               placeholder="Search bowls, sandwiches, pasta, maggie…"
-              className="w-full bg-transparent text-sm outline-none placeholder:text-sand/65"
+              className="w-full bg-transparent text-sm outline-none focus:outline-none focus-visible:outline-none"
               maxLength={60}
               type="search"
               aria-label="Search the menu"

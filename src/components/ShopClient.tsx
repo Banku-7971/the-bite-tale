@@ -201,7 +201,7 @@ export default function ShopClient({
                 if (e.key === "Escape" || e.key === "Enter") setSuggestOpen(false);
               }}
               placeholder="Search bowls, sandwiches, pasta, maggie…"
-              className="w-full bg-transparent text-sm outline-none focus:outline-none focus-visible:outline-none"
+              className="no-focus-ring w-full bg-transparent text-sm outline-none placeholder:text-sand/65"
               maxLength={60}
               type="search"
               aria-label="Search the menu"

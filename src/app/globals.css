@@ -59,6 +59,16 @@ body::before {
   border-radius: 6px;
 }
 
+/* The shop search field is the one control without a gold focus ring — the
+   blinking caret is its focus cue. This rule is unlayered and important so it
+   beats the global :focus-visible rule above (Tailwind utilities live in
+   @layer utilities and lose to unlayered CSS regardless of specificity). */
+.no-focus-ring:focus,
+.no-focus-ring:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
 /* premium surface: white card, hairline border, deep warm shadow */
 .premium-card {
   background: #ffffff;

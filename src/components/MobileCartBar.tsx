@@ -53,7 +53,7 @@ export default function MobileCartBar({
   if (hide) return null;
 
   return (
-    <div className="mcart-bar fixed inset-x-0 bottom-0 z-40 border-t border-gold/30 bg-white/95 px-4 py-3 shadow-[0_-14px_40px_-18px_rgba(122,90,40,0.55)] backdrop-blur-xl sm:hidden">
+    <div className="mcart-bar fixed inset-x-0 bottom-0 z-40 border-t border-gold/30 bg-white/95 px-4 py-3 shadow-[0_-14px_40px_-18px_rgba(122,90,40,0.55)] backdrop-blur-md sm:hidden">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sand/85">

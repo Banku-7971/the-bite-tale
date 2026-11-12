@@ -34,23 +34,54 @@ function CountUp({ to }: { to: number }) {
 }
 
 export function Hero({ dishCount, catCount }: { dishCount: number; catCount: number }) {
+  const glowRef = useRef<HTMLDivElement>(null);
+  const glowFrame = useRef(0);
 
-  function follow(e: React.MouseEvent<HTMLElement>) {
-    const el = document.getElementById("hero-glow");
-    if (!el) return;
+  // The mouse-follow glow is a 500px soft circle - writing its transform on
+  // every pointer event repainted a huge blurred layer per event. Queue the
+  // write on the next frame instead, so it moves at most once per paint.
+  const follow = (e: React.MouseEvent<HTMLElement>) => {
+    const el = glowRef.current;
+    if (!el || glowFrame.current) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    el.style.transform = `translate(${e.clientX - rect.left - 250}px, ${e.clientY - rect.top - 250}px)`;
-  }
+    const x = e.clientX - rect.left - 250;
+    const y = e.clientY - rect.top - 250;
+    glowFrame.current = requestAnimationFrame(() => {
+      glowFrame.current = 0;
+      el.style.transform = `translate(${x}px, ${y}px)`;
+    });
+  };
+
+  useEffect(() => () => { if (glowFrame.current) cancelAnimationFrame(glowFrame.current); }, []);
 
   return (
     <section className="relative overflow-hidden" onMouseMove={follow}>
-      <div className="animate-drift pointer-events-none absolute -left-32 top-10 h-96 w-96 rounded-full bg-gold/20 blur-[120px]" />
-      <div className="pointer-events-none absolute -right-32 top-64 h-96 w-96 rounded-full bg-chili/20 blur-[120px]" />
+      {/* soft glow orbs - painted as gradients instead of blurred boxes:
+          a 120px CSS blur on a 384px circle is one of the most expensive
+          things a browser can repaint, and these sit behind the hero. */}
+      <div
+        className="animate-drift pointer-events-none absolute -left-40 top-2 h-[26rem] w-[26rem] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(233,163,25,0.20) 0%, rgba(233,163,25,0.09) 34%, rgba(233,163,25,0.03) 58%, transparent 72%)",
+        }}
+      />
+      <div
+        className="pointer-events-none absolute -right-40 top-64 h-[26rem] w-[26rem] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(196,74,32,0.20) 0%, rgba(196,74,32,0.09) 34%, rgba(196,74,32,0.03) 58%, transparent 72%)",
+        }}
+      />
       <div
         id="hero-glow"
+        ref={glowRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 h-[500px] w-[500px] rounded-full opacity-60 blur-[130px]"
-        style={{ background: "radial-gradient(circle, rgba(233,163,25,0.22), transparent 65%)" }}
+        className="pointer-events-none absolute left-0 top-0 h-[500px] w-[500px] rounded-full opacity-60 will-change-transform"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(233,163,25,0.22) 0%, rgba(233,163,25,0.10) 32%, rgba(233,163,25,0.03) 55%, transparent 70%)",
+        }}
       />
 
       <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-6 sm:pt-24">

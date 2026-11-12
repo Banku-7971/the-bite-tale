@@ -55,7 +55,7 @@ export default function Navbar() {
   const { count, openCart } = useCart();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-cream/10 bg-[#faf3e6]/85 shadow-[0_12px_35px_-20px_rgba(122,90,40,0.5)] backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-cream/10 bg-[#faf3e6]/92 shadow-[0_12px_35px_-20px_rgba(122,90,40,0.5)] backdrop-blur-md">
       {/* Keyboard users can jump straight past the nav. */}
       <a
         href="#main"

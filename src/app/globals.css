@@ -125,9 +125,11 @@ body::before {
    different rhythms so the pair feels like it's drifting in air */
 .animate-float {
   animation: float 5s ease-in-out -1s infinite alternate;
+  will-change: transform;
 }
 .animate-float-late {
   animation: float 6.5s ease-in-out -3s infinite alternate;
+  will-change: transform;
 }
 @keyframes float {
   from {

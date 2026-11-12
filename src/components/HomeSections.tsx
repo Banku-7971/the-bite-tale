@@ -103,14 +103,30 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
       </div>
 
       <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-6 sm:pt-24">
-        {/* watermark logo — drifts up + tilts as you scroll */}
+        {/* food photos — drift up + tilt as you scroll (same motion as the old logo watermark) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-10 top-1/2 hidden -translate-y-1/2 opacity-[0.07] lg:block"
+          className="pointer-events-none absolute -right-8 top-1/2 hidden -translate-y-1/2 lg:block"
         >
-          <div ref={wmRef} className="will-change-transform">
+          <div ref={wmRef} className="will-change-transform flex flex-col gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.jpg" alt="" className="h-[26rem] w-[26rem] rounded-full object-cover" />
+            <img
+              src="/hero-food-1.png"
+              alt=""
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+              className="h-44 w-44 object-cover drop-shadow-lg drop-shadow-black/40"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/hero-food-2.png"
+              alt=""
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+              className="h-40 w-40 object-cover drop-shadow-lg drop-shadow-black/40 ml-8"
+            />
           </div>
         </div>
         <div className="rise max-w-3xl">

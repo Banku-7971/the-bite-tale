@@ -34,31 +34,6 @@ function CountUp({ to }: { to: number }) {
 }
 
 export function Hero({ dishCount, catCount }: { dishCount: number; catCount: number }) {
-  const wmRef = useRef<HTMLDivElement>(null);
-
-  // Scroll-linked depth: the food stack drifts up + tilts as you scroll —
-  // transform-only, rAF-throttled, no layout reads.
-  useEffect(() => {
-    const wm = wmRef.current;
-    if (!wm) return;
-    let raf = 0;
-    const apply = () => {
-      raf = 0;
-      const y = Math.min(800, window.scrollY);
-      const p = y / 800;
-      wm.style.transform = `translateY(${(-120 * p).toFixed(1)}px) rotate(${(14 * p).toFixed(2)}deg)`;
-    };
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(apply);
-    };
-    apply();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, []);
 
   function follow(e: React.MouseEvent<HTMLElement>) {
     const el = document.getElementById("hero-glow");
@@ -79,12 +54,13 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
       />
 
       <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-6 sm:pt-24">
-        {/* composed food stack — big sandwich behind, maggi bowl overlapping in front */}
+        {/* composed food stack — big sandwich behind, maggi bowl overlapping in front,
+            both gently levitating (scroll-independent float) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-4 top-[56%] hidden -translate-y-1/2 xl:block"
+          className="pointer-events-none absolute -right-4 top-[56%] hidden -translate-y-1/2 xl:block"
         >
-          <div ref={wmRef} className="relative h-[30rem] w-[30rem] 2xl:h-[34rem] 2xl:w-[34rem] min-[1800px]:h-[40rem] min-[1800px]:w-[40rem] will-change-transform">
+          <div className="relative h-[26rem] w-[26rem] 2xl:h-[28rem] 2xl:w-[28rem] min-[1800px]:h-[32rem] min-[1800px]:w-[32rem]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/hero-food-1.png"
@@ -92,7 +68,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}
-              className="absolute right-0 top-0 h-[22rem] w-[22rem] 2xl:h-[26rem] 2xl:w-[26rem] min-[1800px]:h-[30rem] min-[1800px]:w-[30rem] drop-shadow-2xl drop-shadow-black/45"
+              className="animate-float absolute right-0 top-0 h-[20rem] w-[20rem] 2xl:h-[22rem] 2xl:w-[22rem] min-[1800px]:h-96 min-[1800px]:w-96 drop-shadow-2xl drop-shadow-black/45"
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -101,7 +77,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}
-              className="absolute bottom-0 left-0 h-[18rem] w-[18rem] 2xl:h-[21rem] 2xl:w-[21rem] min-[1800px]:h-96 min-[1800px]:w-96 drop-shadow-2xl drop-shadow-black/45"
+              className="animate-float-late absolute bottom-0 left-0 h-64 w-64 2xl:h-[18rem] 2xl:w-[18rem] min-[1800px]:h-80 min-[1800px]:w-80 drop-shadow-2xl drop-shadow-black/45"
             />
           </div>
         </div>

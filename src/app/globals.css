@@ -121,6 +121,29 @@ body::before {
   animation: drift 9s ease-in-out infinite;
 }
 
+/* gentle levitation for the hero food stack — two photos bob on
+   different rhythms so the pair feels like it's drifting in air */
+.animate-float {
+  animation: float 5s ease-in-out -1s infinite alternate;
+}
+.animate-float-late {
+  animation: float 6.5s ease-in-out -3s infinite alternate;
+}
+@keyframes float {
+  from {
+    transform: translateY(2px);
+  }
+  to {
+    transform: translateY(-16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-float-late {
+    animation: none;
+  }
+}
+
 /* card art patterns per category */
 .dish-art {
   position: relative;

@@ -61,6 +61,11 @@ alter table public.combo_groups enable row level security;
 alter table public.combo_items enable row level security;
 
 -- Public can read everything menu-related (needed by shop/dish pages)
+drop policy if exists "public read modifier groups" on public.modifier_groups;
+drop policy if exists "public read modifier options" on public.modifier_options;
+drop policy if exists "public read menu item modifier groups" on public.menu_item_modifier_groups;
+drop policy if exists "public read combo groups" on public.combo_groups;
+drop policy if exists "public read combo items" on public.combo_items;
 create policy "public read modifier groups" on public.modifier_groups for select to anon, authenticated using (true);
 create policy "public read modifier options" on public.modifier_options for select to anon, authenticated using (true);
 create policy "public read menu item modifier groups" on public.menu_item_modifier_groups for select to anon, authenticated using (true);
@@ -107,6 +112,7 @@ begin
 end;
 $$;
 
+-- The helper only reads menu tables that the public can already read, so it
+-- stays open to visitors: a guest browsing a dish page must see its options.
 revoke all on function public.dish_modifiers(uuid) from public;
-revoke all on function public.dish_modifiers(uuid) from anon;
-grant execute on function public.dish_modifiers(uuid) to authenticated;
+grant execute on function public.dish_modifiers(uuid) to anon, authenticated;

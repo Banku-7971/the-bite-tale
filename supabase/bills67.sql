@@ -532,56 +532,11 @@ revoke all on function public.place_manual_order(text, text, text, text, int, nu
 revoke all on function public.place_manual_order(text, text, text, text, int, numeric, jsonb, text, int, int, text, text, int) from anon;
 grant execute on function public.place_manual_order(text, text, text, text, int, numeric, jsonb, text, int, int, text, text, int) to authenticated;
 
--- ── 9. track_orders — customer live tracking (guest checkout friendly) ───────
--- Customers don't log in; they look up by phone. This SECURITY DEFINER RPC
--- returns their bills (never addresses) so /orders can show live status that
--- updates the moment the kitchen taps Preparing / Out for delivery / Delivered.
+-- ── 9. track_orders — customer live tracking ──────────────────────────────────
+-- Order tracking is session based: /orders resolves the caller from their
+-- logged-in account through track_orders_my(). The old phone number lookup
+-- is gone for good — anyone could type a number and read someone else's
+-- bills, so the function is dropped rather than re-created.
 drop function if exists public.track_orders(text);
-
-create or replace function public.track_orders(p_phone text)
-returns jsonb
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  with digits as (
-    select regexp_replace(coalesce(p_phone, ''), '\D', '', 'g') as phone
-  )
-  select coalesce(jsonb_agg(to_jsonb(t) order by t.created_at desc), '[]'::jsonb)
-  from (
-    select
-      o.id::text as id,
-      o.created_at,
-      o.status,
-      o.order_type,
-      o.table_label,
-      o.token_no,
-      o.customer_name,
-      o.total_inr,
-      o.charges_inr,
-      o.delivery_fee,
-      o.payment_method,
-      o.payment_status,
-      o.distance_km,
-      o.cancel_reason,
-      (
-        select coalesce(jsonb_agg(jsonb_build_object(
-                 'name', i.item_name, 'qty', i.qty, 'price', i.unit_price_inr
-               ) order by i.created_at), '[]'::jsonb)
-        from public.order_items i
-        where i.order_id = o.id
-      ) as items
-    from public.orders o
-    cross join digits d
-    where o.customer_phone = d.phone
-      and d.phone ~ '^[6-9][0-9]{9}$'
-    limit 30
-  ) t;
-$$;
-
-revoke all on function public.track_orders(text) from public;
-grant execute on function public.track_orders(text) to anon;
-grant execute on function public.track_orders(text) to authenticated;
 
 -- ═══ DONE. POS features are live — just start using /bills67. ════════════════

@@ -84,7 +84,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
           aria-hidden="true"
           className="pointer-events-none absolute right-4 top-[56%] hidden -translate-y-1/2 xl:block"
         >
-          <div ref={wmRef} className="relative h-[28rem] w-[28rem] will-change-transform">
+          <div ref={wmRef} className="relative h-[30rem] w-[30rem] 2xl:h-[34rem] 2xl:w-[34rem] min-[1800px]:h-[40rem] min-[1800px]:w-[40rem] will-change-transform">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/hero-food-1.png"
@@ -92,7 +92,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}
-              className="absolute right-0 top-0 h-80 w-80 drop-shadow-2xl drop-shadow-black/45"
+              className="absolute right-0 top-0 h-[22rem] w-[22rem] 2xl:h-[26rem] 2xl:w-[26rem] min-[1800px]:h-[30rem] min-[1800px]:w-[30rem] drop-shadow-2xl drop-shadow-black/45"
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -101,7 +101,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}
-              className="absolute bottom-0 left-0 h-64 w-64 drop-shadow-2xl drop-shadow-black/45"
+              className="absolute bottom-0 left-0 h-[18rem] w-[18rem] 2xl:h-[21rem] 2xl:w-[21rem] min-[1800px]:h-96 min-[1800px]:w-96 drop-shadow-2xl drop-shadow-black/45"
             />
           </div>
         </div>

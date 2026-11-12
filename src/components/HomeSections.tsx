@@ -35,21 +35,18 @@ function CountUp({ to }: { to: number }) {
 
 export function Hero({ dishCount, catCount }: { dishCount: number; catCount: number }) {
   const wmRef = useRef<HTMLDivElement>(null);
-  const orbRef = useRef<HTMLDivElement>(null);
 
-  // Scroll-linked depth: the watermark drifts up + tilts, the orbit badge lags
-  // behind the content — transform-only, rAF-throttled, no layout reads.
+  // Scroll-linked depth: the food stack drifts up + tilts as you scroll —
+  // transform-only, rAF-throttled, no layout reads.
   useEffect(() => {
     const wm = wmRef.current;
-    const orb = orbRef.current;
-    if (!wm && !orb) return;
+    if (!wm) return;
     let raf = 0;
     const apply = () => {
       raf = 0;
       const y = Math.min(800, window.scrollY);
       const p = y / 800;
-      if (wm) wm.style.transform = `translateY(${(-120 * p).toFixed(1)}px) rotate(${(14 * p).toFixed(2)}deg)`;
-      if (orb) orb.style.transform = `translateY(${(60 * p).toFixed(1)}px)`;
+      wm.style.transform = `translateY(${(-120 * p).toFixed(1)}px) rotate(${(14 * p).toFixed(2)}deg)`;
     };
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const onScroll = () => {
@@ -80,27 +77,6 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
         className="pointer-events-none absolute left-0 top-0 h-[500px] w-[500px] rounded-full opacity-60 blur-[130px]"
         style={{ background: "radial-gradient(circle, rgba(233,163,25,0.22), transparent 65%)" }}
       />
-
-      {/* orbiting badge — lags the scroll for depth */}
-      <div
-        ref={orbRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute right-10 top-16 hidden xl:block will-change-transform"
-      >
-        <div className="animate-orbit relative grid h-44 w-44 place-items-center">
-          <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full">
-            <defs>
-              <path id="bite-circle" d="M 50,50 m -38,0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0" />
-            </defs>
-            <text className="fill-gold text-[8.2px] font-bold uppercase" style={{ letterSpacing: "0.24em" }}>
-              <textPath href="#bite-circle">fresh · hot · kolkata · the bite tale ·</textPath>
-            </text>
-          </svg>
-          <span className="grid h-16 w-16 place-items-center rounded-full bg-gold shadow-xl shadow-gold/30">
-            <Flame className="h-7 w-7 text-[#221809]" strokeWidth={2.5} />
-          </span>
-        </div>
-      </div>
 
       <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-6 sm:pt-24">
         {/* composed food stack — big sandwich behind, maggi bowl overlapping in front */}

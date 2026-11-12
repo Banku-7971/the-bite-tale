@@ -335,6 +335,15 @@ export function Bestsellers({ items }: { items: MenuItem[] }) {
           </div>
         ))}
       </div>
+      <div className="rise mt-10 flex justify-center">
+        <Link
+          href="/shop"
+          className="group inline-flex items-center gap-2 rounded-full bg-gold px-8 py-3.5 font-bold text-[#221809] shadow-lg shadow-gold/25 transition hover:-translate-y-0.5 hover:brightness-110"
+        >
+          View more items
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+        </Link>
+      </div>
     </section>
   );
 }

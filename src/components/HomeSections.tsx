@@ -103,12 +103,12 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
       </div>
 
       <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-6 sm:pt-24">
-        {/* food photos — drift up + tilt as you scroll (same motion as the old logo watermark) */}
+        {/* composed food stack — big sandwich behind, maggi bowl overlapping in front */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-8 top-1/2 hidden -translate-y-1/2 lg:block"
+          className="pointer-events-none absolute right-4 top-[56%] hidden -translate-y-1/2 xl:block"
         >
-          <div ref={wmRef} className="will-change-transform flex flex-col gap-4">
+          <div ref={wmRef} className="relative h-[28rem] w-[28rem] will-change-transform">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/hero-food-1.png"
@@ -116,7 +116,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}
-              className="h-44 w-44 object-cover drop-shadow-lg drop-shadow-black/40"
+              className="absolute right-0 top-0 h-80 w-80 drop-shadow-2xl drop-shadow-black/45"
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -125,7 +125,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}
-              className="h-40 w-40 object-cover drop-shadow-lg drop-shadow-black/40 ml-8"
+              className="absolute bottom-0 left-0 h-64 w-64 drop-shadow-2xl drop-shadow-black/45"
             />
           </div>
         </div>

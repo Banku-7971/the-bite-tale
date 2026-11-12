@@ -68,7 +68,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}
-              className="animate-float absolute right-0 top-0 h-[22rem] w-[22rem] 2xl:h-[27rem] 2xl:w-[27rem] min-[1800px]:h-[30rem] min-[1800px]:w-[30rem] drop-shadow-2xl drop-shadow-black/45"
+              className="animate-float absolute right-0 top-0 h-[24rem] w-[24rem] 2xl:h-[28rem] 2xl:w-[28rem] min-[1800px]:h-[32rem] min-[1800px]:w-[32rem] drop-shadow-2xl drop-shadow-black/45"
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -77,7 +77,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}
-              className="animate-float-late absolute bottom-0 left-0 h-[18rem] w-[18rem] 2xl:h-[22rem] 2xl:w-[22rem] min-[1800px]:h-96 min-[1800px]:w-96 drop-shadow-2xl drop-shadow-black/45"
+              className="animate-float-late absolute bottom-0 left-0 h-[20rem] w-[20rem] 2xl:h-[22rem] 2xl:w-[22rem] min-[1800px]:h-96 min-[1800px]:w-96 drop-shadow-2xl drop-shadow-black/45"
             />
           </div>
         </div>
@@ -148,7 +148,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
           {/* food photos — same layered composition as the desktop stack, sized for
               small screens (the big absolute stack takes over at xl) */}
           <div aria-hidden="true" className="mt-6 flex justify-center lg:justify-end xl:hidden">
-            <div className="relative h-[17rem] w-[15rem] sm:h-[19rem] sm:w-[17rem] lg:h-[21rem] lg:w-[19rem]">
+            <div className="relative h-[22rem] w-[20rem] sm:h-[24rem] sm:w-[22rem] lg:h-[26rem] lg:w-[24rem]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/hero-food-1.webp"
@@ -156,7 +156,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
                 onError={(e) => {
                   e.currentTarget.style.display = "none";
                 }}
-                className="animate-float absolute right-0 top-0 h-[13rem] w-[13rem] drop-shadow-[0_20px_30px_rgba(52,34,14,0.28)] sm:h-[15rem] sm:w-[15rem] lg:h-[17rem] lg:w-[17rem]"
+                className="animate-float absolute right-0 top-0 h-[16rem] w-[16rem] drop-shadow-[0_20px_30px_rgba(52,34,14,0.28)] sm:h-[18rem] sm:w-[18rem] lg:h-[20rem] lg:w-[20rem]"
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -165,7 +165,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
                 onError={(e) => {
                   e.currentTarget.style.display = "none";
                 }}
-                className="animate-float-late absolute bottom-0 left-0 h-[11rem] w-[11rem] drop-shadow-[0_20px_30px_rgba(52,34,14,0.28)] sm:h-[12rem] sm:w-[12rem] lg:h-[13rem] lg:w-[13rem]"
+                className="animate-float-late absolute bottom-0 left-0 h-[13rem] w-[13rem] drop-shadow-[0_20px_30px_rgba(52,34,14,0.28)] sm:h-[14rem] sm:w-[14rem] lg:h-[16rem] lg:w-[16rem]"
               />
             </div>
           </div>

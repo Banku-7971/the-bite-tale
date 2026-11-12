@@ -60,7 +60,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
           aria-hidden="true"
           className="pointer-events-none absolute -right-4 top-[56%] hidden -translate-y-1/2 xl:block"
         >
-          <div className="relative h-[30rem] w-[30rem] 2xl:h-[34rem] 2xl:w-[34rem] min-[1800px]:h-[40rem] min-[1800px]:w-[40rem]">
+          <div className="relative h-[30rem] w-[30rem] 2xl:h-[36rem] 2xl:w-[36rem] min-[1800px]:h-[40rem] min-[1800px]:w-[40rem]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/hero-food-1.webp"
@@ -68,7 +68,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}
-              className="animate-float absolute right-0 top-0 h-[22rem] w-[22rem] 2xl:h-[26rem] 2xl:w-[26rem] min-[1800px]:h-[30rem] min-[1800px]:w-[30rem] drop-shadow-2xl drop-shadow-black/45"
+              className="animate-float absolute right-0 top-0 h-[22rem] w-[22rem] 2xl:h-[27rem] 2xl:w-[27rem] min-[1800px]:h-[30rem] min-[1800px]:w-[30rem] drop-shadow-2xl drop-shadow-black/45"
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -77,7 +77,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}
-              className="animate-float-late absolute bottom-0 left-0 h-[18rem] w-[18rem] 2xl:h-[21rem] 2xl:w-[21rem] min-[1800px]:h-96 min-[1800px]:w-96 drop-shadow-2xl drop-shadow-black/45"
+              className="animate-float-late absolute bottom-0 left-0 h-[18rem] w-[18rem] 2xl:h-[22rem] 2xl:w-[22rem] min-[1800px]:h-96 min-[1800px]:w-96 drop-shadow-2xl drop-shadow-black/45"
             />
           </div>
         </div>
@@ -145,26 +145,29 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
             ))}
           </div>
 
-          {/* food photos — compact floating pair on small screens (desktop stack takes over at xl) */}
-          <div aria-hidden="true" className="-mb-2 mt-7 flex items-end justify-end xl:hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/hero-food-1.webp"
-              alt=""
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-              className="animate-float h-44 w-44 drop-shadow-[0_20px_30px_rgba(52,34,14,0.28)] sm:h-56 sm:w-56 lg:h-64 lg:w-64"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/hero-food-2.webp"
-              alt=""
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-              className="animate-float-late -ml-12 -mt-6 h-36 w-36 drop-shadow-[0_20px_30px_rgba(52,34,14,0.28)] sm:-ml-14 sm:-mt-8 sm:h-44 sm:w-44 lg:-ml-16 lg:-mt-10 lg:h-52 lg:w-52"
-            />
+          {/* food photos — same layered composition as the desktop stack, sized for
+              small screens (the big absolute stack takes over at xl) */}
+          <div aria-hidden="true" className="mt-6 flex justify-center lg:justify-end xl:hidden">
+            <div className="relative h-[17rem] w-[15rem] sm:h-[19rem] sm:w-[17rem] lg:h-[21rem] lg:w-[19rem]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/hero-food-1.webp"
+                alt=""
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+                className="animate-float absolute right-0 top-0 h-[13rem] w-[13rem] drop-shadow-[0_20px_30px_rgba(52,34,14,0.28)] sm:h-[15rem] sm:w-[15rem] lg:h-[17rem] lg:w-[17rem]"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/hero-food-2.webp"
+                alt=""
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+                className="animate-float-late absolute bottom-0 left-0 h-[11rem] w-[11rem] drop-shadow-[0_20px_30px_rgba(52,34,14,0.28)] sm:h-[12rem] sm:w-[12rem] lg:h-[13rem] lg:w-[13rem]"
+              />
+            </div>
           </div>
 
           <dl className="mt-12 grid max-w-lg grid-cols-3 divide-x divide-[#2b2118]/10">

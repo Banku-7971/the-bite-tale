@@ -102,12 +102,6 @@ export default function Navbar() {
               </span>
             )}
           </button>
-          <Link
-            href="/shop"
-            className="hidden rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-[#221809] shadow-lg shadow-gold/25 transition hover:brightness-110 sm:block"
-          >
-            Order Now
-          </Link>
         </div>
       </div>
 

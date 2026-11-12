@@ -145,6 +145,28 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
             ))}
           </div>
 
+          {/* food photos — compact floating pair on small screens (desktop stack takes over at xl) */}
+          <div aria-hidden="true" className="mt-10 flex items-end justify-end pr-2 xl:hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/hero-food-1.webp"
+              alt=""
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+              className="animate-float h-36 w-36 drop-shadow-xl drop-shadow-black/35 sm:h-44 sm:w-44 lg:h-56 lg:w-56"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/hero-food-2.webp"
+              alt=""
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+              className="animate-float-late -ml-8 h-28 w-28 drop-shadow-xl drop-shadow-black/35 sm:-ml-10 sm:h-36 sm:w-36 lg:h-44 lg:w-44"
+            />
+          </div>
+
           <dl className="mt-12 grid max-w-lg grid-cols-3 divide-x divide-[#2b2118]/10">
             <Stat value={<><CountUp to={dishCount} />+</>} label="dishes on the menu" />
             <Stat value={<CountUp to={catCount} />} label="counters & cuisines" />

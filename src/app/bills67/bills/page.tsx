@@ -19,8 +19,6 @@ export default async function BillsPage({
   const sp = await searchParams;
   const supabase = await createClient();
 
-  // Default view = all dates (newest first). Passing ?date=YYYY-MM-DD or
-  // picking a day in the UI narrows to that day; ?all=1 forces all dates.
   const TODAY = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata",
   }).format(new Date());
@@ -50,8 +48,6 @@ export default async function BillsPage({
 
   const { data: orders, error } = await query.limit(300);
 
-  // Guard: if the POS SQL hasn't run yet the new columns just come back missing —
-  // build rows defensively so the page never crashes.
   const byOrder = new Map<string, { name: string; qty: number }[]>();
   for (const o of orders ?? []) {
     byOrder.set(

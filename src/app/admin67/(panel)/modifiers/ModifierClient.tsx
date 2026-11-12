@@ -156,7 +156,7 @@ export default function ModifierGroupClient({
 
   return (
     <div>
-      {/* ── Toolbar ── */}
+
       <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={openAdd}
@@ -179,7 +179,7 @@ export default function ModifierGroupClient({
         </p>
       )}
 
-      {/* ── List ── */}
+
       <ul className="mt-5 space-y-2.5">
         {groups.length === 0 ? (
           <li className="rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/85">
@@ -226,7 +226,7 @@ export default function ModifierGroupClient({
         )}
       </ul>
 
-      {/* ── Editor ── */}
+
       {formOpen && (
         <form
           onSubmit={submit}

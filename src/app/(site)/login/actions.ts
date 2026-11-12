@@ -20,7 +20,6 @@ function cleanEmail(email: string) {
   return email.trim().toLowerCase().slice(0, 120);
 }
 
-// Plain password sign-in (account must already exist + be confirmed).
 export async function signInCustomer(
   email: string,
   password: string,
@@ -33,7 +32,6 @@ export async function signInCustomer(
 
   const ip = await clientIp();
 
-  // Credential-stuffing guards (per instance; Supabase Auth also limits).
   if (!rateLimit(`signin-ip:${ip}`, 30, 15 * 60 * 1000))
     return { ok: false, error: "Too many attempts. Try again in a few minutes." };
   if (!rateLimit(`signin-email:${clean}`, 10, 15 * 60 * 1000))
@@ -53,7 +51,6 @@ export async function signInCustomer(
         ok: false,
         error: "Please verify your email first — request a fresh code below.",
       };
-    // Generic message — never reveal whether the email exists.
     return { ok: false, error: "Invalid email or password." };
   }
 
@@ -61,9 +58,6 @@ export async function signInCustomer(
   redirect(safeNextPath(next));
 }
 
-// Step 1 (signup & reset): email a 6-digit code.
-// Signup: refuses + flags `exists` when the email already has an account.
-// Reset: never confirms or denies whether the address exists.
 export async function requestOtp(
   email: string,
   mode: "up" | "reset",
@@ -88,14 +82,10 @@ export async function requestOtp(
     });
 
   if (mode === "up") {
-    // Probe without creating: success means the account already exists.
-    // (For a known address this sends exactly one code — the "exists" hint
-    // below is a deliberate UX affordance; it is captcha + rate limited.)
     const probe = await send(false);
     if (!probe.error) return { ok: false, exists: true };
     if (/rate limit|too many/i.test(probe.error.message))
       return { ok: false, error: "Too many codes sent. Wait a minute and retry." };
-    // New address — send for real.
     const { error } = await send(true);
     if (error) {
       if (/rate limit|too many/i.test(error.message))
@@ -105,22 +95,16 @@ export async function requestOtp(
     return { ok: true };
   }
 
-  // Reset: only existing accounts may receive a code (never create here).
   const { error } = await send(false);
   if (!error) return { ok: true };
   if (/rate limit|too many/i.test(error.message))
     return { ok: false, error: "Too many codes sent. Wait a minute and retry." };
   if (/signups not allowed/i.test(error.message)) {
-    // No account for this address. Answer exactly like the happy path so the
-    // form cannot be used to discover which emails are registered.
     return { ok: true };
   }
   return { ok: false, error: "Could not send code. Try again." };
 }
 
-// Step 2 (signup & reset): verify the code, then set the password.
-// Proving the OTP proves email ownership, so this safely creates the
-// password (signup) or replaces a forgotten one (reset).
 export async function verifyOtpAndSetPassword(
   email: string,
   password: string,
@@ -135,7 +119,6 @@ export async function verifyOtpAndSetPassword(
   if (token.length !== 6) return { ok: false, error: "Enter the 6-digit code." };
 
   const ip = await clientIp();
-  // 6 digits = 1,000,000 guesses — cap the attempts per address.
   if (!rateLimit(`verify-ip:${ip}`, 40, 15 * 60 * 1000))
     return { ok: false, error: "Too many attempts. Request a fresh code." };
   if (!rateLimit(`verify-email:${clean}`, 10, 15 * 60 * 1000))

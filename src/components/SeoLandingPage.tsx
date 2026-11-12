@@ -5,9 +5,6 @@ import type { MenuItem } from "@/lib/dishes";
 
 export type Faq = { q: string; a: string };
 
-// Shared shell for the keyword landing pages. Every page supplies its own
-// keyword-tuned headline, copy and FAQ set; this handles layout, dish grid,
-// FAQ markup (with FAQPage schema injected by each page) and internal links.
 export default function SeoLandingPage({
   eyebrow,
   h1,
@@ -78,7 +75,7 @@ export default function SeoLandingPage({
         </div>
       )}
 
-      {/* Answer-style FAQ — targets "what/how" searches, eligible for rich results */}
+
       <h2 className="font-display mt-14 text-2xl font-bold">
         Frequently asked questions
       </h2>

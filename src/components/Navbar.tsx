@@ -14,7 +14,6 @@ const LINKS = [
   { href: "/about", label: "About" },
 ];
 
-// A link is "current" for its own path and for anything nested under it.
 function isCurrent(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -56,7 +55,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-cream/10 bg-[#faf3e6]/92 shadow-[0_12px_35px_-20px_rgba(122,90,40,0.5)] backdrop-blur-md">
-      {/* Keyboard users can jump straight past the nav. */}
+
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-gold focus:px-5 focus:py-2 focus:text-sm focus:font-bold focus:text-[#221809]"

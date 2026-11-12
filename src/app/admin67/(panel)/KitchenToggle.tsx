@@ -4,10 +4,6 @@ import { useState, useTransition } from "react";
 import { Loader2, PauseCircle, PlayCircle } from "lucide-react";
 import { setAcceptingOrders } from "./status-actions";
 
-/**
- * The kitchen kill switch — one tap to pause every incoming order or
- * resume them. Lives in the admin sidebar so it is always one click away.
- */
 export default function KitchenToggle({
   accepting,
   compact = false,
@@ -20,11 +16,11 @@ export default function KitchenToggle({
 
   function toggle() {
     const next = !state;
-    setState(next); // optimistic — the action revalidates on success
+    setState(next);
     startTransition(async () => {
       const res = await setAcceptingOrders(next);
       if (!res.ok) {
-        setState(!next); // roll back
+        setState(!next);
         return;
       }
       setState(res.accepting ?? next);

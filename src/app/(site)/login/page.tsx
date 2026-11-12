@@ -3,7 +3,6 @@ import { safeNextPath } from "@/lib/safe-redirect";
 
 export const metadata = { title: "Log in — The Bite Tale" };
 
-// Rendered per-request so ?next= redirects always land correctly.
 export const instant = false;
 
 export default async function LoginPage({

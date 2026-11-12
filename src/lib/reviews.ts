@@ -14,7 +14,7 @@ export type Review = {
 export type RatingSummary = {
   avg: number;
   count: number;
-  dist: [number, number, number, number, number]; // 5★..1★
+  dist: [number, number, number, number, number];
 };
 
 export async function getDishBySlug(slug: string): Promise<MenuItem | null> {
@@ -27,7 +27,6 @@ export async function getDishBySlug(slug: string): Promise<MenuItem | null> {
     .select("*, categories(name,slug)")
     .eq("slug", slug)
     .maybeSingle();
-  // Unavailable dishes still have a page — they are shown as "Not available".
   if (error || !data) return null;
   return data as MenuItem;
 }

@@ -1,31 +1,12 @@
 import type { MenuItem } from "@/lib/dishes";
 
-// Smart, Zomato-style menu search.
-//
-// Three layers:
-//   1. Direct   — the words actually appear in the dish name, category,
-//                 tags or description (with veg handled sensibly so "veg"
-//                 never matches "Non-Veg").
-//   2. Related  — the words belong to a known food concept ("burger" →
-//                 sandwich, "noodles" → maggie, "healthy" → bowls) so we
-//                 can show the closest dishes instead of nothing.
-//   3. Fuzzy    — small typos ("sandwitch", "chiken") still land on the
-//                 right dish, like a search box should.
-//
-// Pure functions, no React imports — safe on server and client.
-
 export type SearchIntent = { term: string; label: string };
 
 export type SearchResult = {
-  /** Dishes that matched every query word. */
   direct: MenuItem[];
-  /** What to display: direct matches, or the closest dishes when none. */
   shown: MenuItem[];
-  /** True when `shown` are real matches (not a best-guess fallback). */
   hasDirect: boolean;
-  /** Closest food concept when nothing matched exactly. */
   intent: SearchIntent | null;
-  /** A corrected word for an obvious typo, e.g. "sandwich". */
   correction: string | null;
 };
 
@@ -87,7 +68,6 @@ const GROUPS: Group[] = [
   },
 ];
 
-// Filler words people type but that carry no menu meaning.
 const STOP = new Set([
   "a",
   "an",
@@ -141,9 +121,7 @@ const STOP = new Set([
   "non",
 ]);
 
-// "veg" is special: it must never substring-match "Non-Veg".
 const VEG_WORDS = new Set(["veg", "veggie", "veggies", "vegetarian", "vegan"]);
-// "non veg" / "non-veg" / "nonveg" all mean the opposite.
 const NONVEG_WORD = "nonveg";
 
 function norm(s: string): string {
@@ -154,7 +132,6 @@ function norm(s: string): string {
     .trim();
 }
 
-/** Levenshtein distance with an early exit once `max` is exceeded. */
 function lev(a: string, b: string, max: number): number {
   const al = a.length;
   const bl = b.length;
@@ -178,7 +155,6 @@ function lev(a: string, b: string, max: number): number {
   return prev[bl];
 }
 
-/** Find the food concept a word belongs to: exact, prefix, then typo. */
 function groupFor(
   tok: string
 ): { group: Group; matched: string } | null {
@@ -230,7 +206,6 @@ function rankItem(it: MenuItem, toks: string[]): Ranked {
   for (const tok of toks) {
     let hit = 0;
     if (VEG_WORDS.has(tok)) {
-      // Only genuine vegetarian dishes match "veg".
       if (it.is_veg) hit = 34;
     } else if (tok === NONVEG_WORD) {
       if (!it.is_veg) hit = 34;
@@ -252,7 +227,6 @@ function rankItem(it: MenuItem, toks: string[]): Ranked {
       continue;
     }
 
-    // No direct hit — look for a related concept or a near-miss spelling.
     if (VEG_WORDS.has(tok) || tok === NONVEG_WORD) continue;
 
     let relatedHit = 0;
@@ -299,7 +273,6 @@ export function searchMenu(pool: MenuItem[], rawQuery: string): SearchResult {
     .split(" ")
     .filter((t) => t && !STOP.has(t) && !/^\d+$/.test(t));
 
-  // Blank (or only filler) query — nothing filtered.
   if (!toks.length) {
     return {
       direct: pool,
@@ -325,7 +298,6 @@ export function searchMenu(pool: MenuItem[], rawQuery: string): SearchResult {
     };
   }
 
-  // Nothing matched every word — guess the closest concept and correction.
   let intent: SearchIntent | null = null;
   let correction: string | null = null;
   for (const tok of toks) {
@@ -353,7 +325,6 @@ export function searchMenu(pool: MenuItem[], rawQuery: string): SearchResult {
   };
 }
 
-/** Popular picks for the "nothing matched" state. */
 export function popularPicks(pool: MenuItem[], limit = 6): MenuItem[] {
   const best = pool.filter((i) => i.is_bestseller);
   return (best.length ? best : pool).slice(0, limit);

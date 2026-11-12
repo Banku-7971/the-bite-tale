@@ -17,9 +17,6 @@ import { VegMark } from "./DishCard";
 
 const CART_EMOJIS = ["🍗", "🍕", "🍔", "🌮", "🍜", "🍛", "🥘", "🍰", "🍩", "🍪", "🥟", "🍚", "🍲", "🍟", "🌯", "🧁", "🥞", "🥐", "🍞", "🍦", "🧋", "🍵", "🍯", "🍤", "🥠", "🍢", "🍡", "🍨"];
 
-// Tons of floating food emojis — positions derive from index + seed, starting
-// at seed 0 so the server render and hydration match exactly. The seed ticks
-// client-side to reshuffle the storm.
 function CartEmojiField({ seed }: { seed: number }) {
   const dots = Array.from({ length: 26 }, (_, i) => ({
     i,
@@ -69,9 +66,6 @@ export default function CartDrawer({
   acceptingOrders?: boolean;
   closedNote?: string;
 }) {
-  // Real-time tracking: seeded from the server (always right, even on
-  // first paint), then re-synced from the server — device clocks are never
-  // trusted, so a wrong phone clock can't show the wrong daypart.
   const [epoch, setEpoch] = useState(festival.bucket);
   const [daypart, setDaypart] = useState(festival.daypart);
   useEffect(() => {
@@ -93,12 +87,9 @@ export default function CartDrawer({
     };
   }, []);
 
-  // Everything rotates together on the clock — headline, bubble, mascot,
-  // quote, emoji storm. Same bucket = same face for everyone.
   const pool = festival.pool.length > 0 ? festival.pool : [festival.quote];
   const liveQuote = pool[epoch % pool.length];
   const seed = epoch;
-  // Order-nudge headlines that know the time of day.
   const NUDGES: Record<string, string[]> = {
     Morning: [
       "Good morning! Breakfast sorted?",
@@ -138,8 +129,6 @@ export default function CartDrawer({
   const { lines, isOpen, closeCart, setQty, remove, add } = useCart();
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  // Escape closes the drawer and focus returns to the close button — a
-  // keyboard user must never be trapped in the cart.
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -160,8 +149,6 @@ export default function CartDrawer({
   }, [isOpen, closeCart]);
 
   const byId = new Map(menu.map((m) => [m.id, m]));
-  // Each line resolves its add-ons against the live menu: IDs the kitchen
-  // has meanwhile dropped fall off quietly, names/prices read from the dish.
   const detailed = lines
     .map((l) => {
       const item = byId.get(l.id);
@@ -176,16 +163,13 @@ export default function CartDrawer({
       };
     })
     .filter((l): l is NonNullable<typeof l> => l !== null);
-  // Count only dishes that still exist (stale saved IDs are ignored).
   const visibleCount = detailed.reduce((n, l) => n + l.qty, 0);
-  // Anything the kitchen has switched off since it was added to the cart.
   const unavailable = detailed.filter((l) => l.item.is_available === false);
   const total = detailed.reduce(
     (n, l) => n + (l.item.is_available === false ? 0 : l.unit * l.qty),
     0
   );
 
-  // Mount animation: simple class toggle — always in DOM, inert when closed.
   return (
     <>
       <div

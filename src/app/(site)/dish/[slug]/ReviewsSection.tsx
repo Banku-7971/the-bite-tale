@@ -49,7 +49,6 @@ export default function ReviewsSection({
     };
   }, []);
 
-  // Prefill if the logged-in user already reviewed this dish.
   useEffect(() => {
     if (email) refreshOwn();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -106,7 +105,7 @@ export default function ReviewsSection({
 
   return (
     <section className="mt-14 grid gap-6 lg:grid-cols-[340px_1fr]">
-      {/* summary */}
+
       <div className="h-fit premium-card p-6">
         <h2 className="font-display text-xl font-bold">Reviews</h2>
         {summary.count > 0 ? (

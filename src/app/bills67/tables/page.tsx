@@ -35,7 +35,6 @@ export default async function TablesPage() {
         Number(o.total_inr) + Number(o.charges_inr ?? 0) + Number(o.delivery_fee ?? 0),
     });
   }
-  // A held (parked) bill keeps its table too — until resumed or discarded.
   for (const p of parkedRes.data ?? []) {
     if (typeof p.table_label !== "string" || byTable.has(p.table_label)) continue;
     byTable.set(p.table_label, { id: null, customer: "Held bill", grand: null });

@@ -10,7 +10,6 @@ type Phase = "checking" | "ready" | "invalid" | "done";
 
 export default function ResetPasswordClient() {
   const router = useRouter();
-  // Parse the recovery tokens once (lazy init — no effect needed).
   const [params] = useState(() => {
     if (typeof window === "undefined") return null;
     const hash = new URLSearchParams(window.location.hash.slice(1));
@@ -25,8 +24,6 @@ export default function ResetPasswordClient() {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  // The recovery email lands here with tokens in the URL hash (#...).
-  // The hash never leaves the browser — we exchange it for a session locally.
   useEffect(() => {
     if (!params) return;
     let live = true;
@@ -53,7 +50,6 @@ export default function ResetPasswordClient() {
         setError("Reset failed — request a fresh link and try again.");
         return;
       }
-      // Clean the tokens out of the address bar, then enter.
       window.location.hash = "";
       setPhase("done");
       setTimeout(() => router.push("/admin67"), 1200);

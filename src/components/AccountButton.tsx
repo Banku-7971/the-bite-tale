@@ -28,7 +28,6 @@ export default function AccountButton() {
     };
   }, []);
 
-  // Escape closes the menu and returns focus to the trigger.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {

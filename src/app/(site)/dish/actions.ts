@@ -37,9 +37,6 @@ export async function upsertReview(input: {
     .maybeSingle();
   if (!dish) return { ok: false, error: "Dish not found." };
 
-  // Update own review if it exists (never touches is_approved — the
-  // database trigger pins it for non-admins anyway),
-  // otherwise insert a fresh one.
   const { data: existing } = await supabase
     .from("reviews")
     .select("id")

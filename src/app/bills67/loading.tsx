@@ -1,5 +1,3 @@
-// POS pages are session-dependent and block on the server (instant = false).
-// This skeleton paints the moment a navigation starts, so taps never feel dead.
 export default function Loading() {
   return (
     <div aria-busy="true" aria-label="Loading…">

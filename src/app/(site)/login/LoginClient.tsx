@@ -14,7 +14,6 @@ type Mode = "in" | "up" | "reset";
 
 export default function LoginClient({ next }: { next: string }) {
   const [mode, setMode] = useState<Mode>("in");
-  // otpStep: null = collecting email/password, set = code screen.
   const [otpFor, setOtpFor] = useState<null | { email: string; password: string; purpose: "up" | "reset" }>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -78,7 +77,6 @@ export default function LoginClient({ next }: { next: string }) {
       const res = await requestOtp(email, purpose as "up" | "reset", captchaToken);
       if (!res.ok) {
         if (res.exists) {
-          // Already registered — drop them on the Log in tab with email kept.
           switchMode("in");
           setError("This email already has an account — log in below.");
           resetCaptcha();

@@ -10,8 +10,6 @@ export type { SiteSettings };
 
 export const SETTINGS_TAG = "site-settings";
 
-// Placeholder values that must never reach the UI (the seeded FSSAI
-// number is literally "[ADD YOUR NUMBER]").
 function isPlaceholder(v: string | undefined): boolean {
   if (!v) return true;
   const t = v.trim();
@@ -29,9 +27,6 @@ function coord(v: string | undefined, fallback: number): number {
   return Number.isFinite(n) && n >= -180 && n <= 180 ? n : fallback;
 }
 
-// The phone rows are stored as one JSON string under the "phones" key.
-// Anything missing/legacy falls back to the single old "phone" value so
-// the admin repeater always shows at least the current number.
 function parsePhones(
   raw: unknown,
   legacyPhone: string
@@ -58,7 +53,6 @@ function parsePhones(
   return rows.length ? rows : DEFAULT_SETTINGS.phones;
 }
 
-// Never throws — falls back to defaults if Supabase hiccups.
 export async function getSiteSettings(): Promise<SiteSettings> {
   "use cache";
   cacheLife("minutes");
@@ -98,7 +92,6 @@ export async function getSiteSettings(): Promise<SiteSettings> {
           : DEFAULT_SETTINGS.baseKm,
       perKm: num(m.get("delivery_per_km"), DEFAULT_SETTINGS.perKm),
       maxKm: num(m.get("delivery_max_km"), DEFAULT_SETTINGS.maxKm),
-      // Anything other than an explicit "false" means the kitchen is open.
       acceptingOrders: (m.get("accepting_orders") ?? "true").trim() !== "false",
       closedNote: (m.get("closed_note") ?? "").slice(0, 120),
     };

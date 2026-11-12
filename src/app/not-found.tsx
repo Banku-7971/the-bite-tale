@@ -7,8 +7,6 @@ export const metadata: Metadata = {
   description: "This page went cold — it never made it to the table.",
 };
 
-// Little worried plate mascot, drawn inline so this page stays self-contained.
-// (Root not-found renders outside the (site) layout — no cart, no navbar.)
 function LostPlate({ className = "" }: { className?: string }) {
   return (
     <svg

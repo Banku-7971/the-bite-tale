@@ -52,12 +52,12 @@ export default function LoginForm() {
         />
       </label>
 
-      {/* Turnstile token travels with the form submit. */}
+
       <input type="hidden" name="captcha" value={captcha ?? ""} />
 
       <div className="mt-4">
-        {/* Remounting on every failed attempt gives a fresh (single-use)
-            Turnstile token. */}
+        {
+}
         <Captcha
           key={state.attempt}
           onToken={setCaptcha}

@@ -3,25 +3,18 @@
 import { getFontEmbedCSS, toBlob } from "html-to-image";
 
 export type ShareBillResult =
-  | "shared" // native share sheet completed
-  | "cancelled" // user backed out of the share sheet
-  | "downloaded" // not shareable here — saved the PNG instead
-  | "missing" // no #bill node on screen
-  | "error"; // rendering failed
+  | "shared"
+  | "cancelled"
+  | "downloaded"
+  | "missing"
+  | "error";
 
-// Embedding web fonts scans every stylesheet (the Tailwind build is huge) and
-// is the slowest part of the render — do it once per page load, then reuse.
 let fontCss: Promise<string> | null = null;
 function cachedFontCss(node: HTMLElement): Promise<string> {
   if (!fontCss) fontCss = getFontEmbedCSS(node).catch(() => "");
   return fontCss;
 }
 
-/**
- * Renders the on-screen bill card (#bill) to a PNG and hands the actual image
- * file to the OS share sheet (WhatsApp, Telegram, SMS…). If the browser can't
- * share files, the PNG is downloaded so it can be sent manually.
- */
 export async function shareBillImage(nodeId = "bill"): Promise<ShareBillResult> {
   const node = document.getElementById(nodeId);
   if (!node) return "missing";
@@ -33,7 +26,6 @@ export async function shareBillImage(nodeId = "bill"): Promise<ShareBillResult> 
   try {
     blob = await toBlob(node, fonts ? { ...opts, fontEmbedCSS: fonts } : opts);
   } catch {
-    // Font-embedding CORS hiccups etc. — retry without web fonts.
     try {
       blob = await toBlob(node, { ...opts, skipFonts: true });
     } catch {
@@ -53,7 +45,6 @@ export async function shareBillImage(nodeId = "bill"): Promise<ShareBillResult> 
       return "shared";
     } catch (err) {
       if ((err as Error)?.name === "AbortError") return "cancelled";
-      // fall through to download
     }
   }
 
@@ -66,7 +57,6 @@ export async function shareBillImage(nodeId = "bill"): Promise<ShareBillResult> 
   return "downloaded";
 }
 
-/** Small gold pill toast, bottom-centre. Auto-removes. */
 export function toast(msg: string) {
   const t = document.createElement("div");
   t.textContent = msg;

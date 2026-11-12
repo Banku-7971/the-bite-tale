@@ -44,7 +44,6 @@ export default function ComboClient({
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
-  // All dishes available to pick for combo components.
   const allDishes = [
     ...new Set(items.map((i) => ({ id: i.menu_item_id, name: i.menu_item_name }))),
   ];
@@ -152,7 +151,7 @@ export default function ComboClient({
 
   return (
     <div>
-      {/* ── Toolbar ── */}
+
       <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={openAdd}
@@ -175,7 +174,7 @@ export default function ComboClient({
         </p>
       )}
 
-      {/* ── List ── */}
+
       <ul className="mt-5 space-y-2.5">
         {combos.length === 0 ? (
           <li className="rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/85">
@@ -193,7 +192,7 @@ export default function ComboClient({
                     ? 0
                     : 0),
                 0,
-              ) + 0; // placeholder — prices resolved on frontend
+              ) + 0;
             return (
               <li
                 key={c.id}

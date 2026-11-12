@@ -6,8 +6,6 @@ export type Category = {
   sort_order: number;
 };
 
-/** One purchasable extra (e.g. Extra Egg ₹10) — priced by the server, always
- * matched against the dish's DB add_ons. The browser may only choose ids. */
 export type AddOn = {
   id: string;
   name: string;
@@ -35,13 +33,10 @@ export function formatINR(n: number) {
   return `₹${n.toLocaleString("en-IN")}`;
 }
 
-/** The dish's add-ons, in a stable display order (as saved in admin). */
 export function addOnsOf(item: MenuItem | null | undefined): AddOn[] {
   return item?.add_ons ?? [];
 }
 
-/** Filter + de-duplicate a cart line's add-on ids against the dish's real
- * add-ons. Anything the kitchen removed falls off the line quietly. */
 export function validAddOnIds(item: MenuItem | null | undefined, ids: string[] | undefined | null): string[] {
   if (!ids || !item) return [];
   const known = new Map(addOnsOf(item).map((a) => [a.id, a]));
@@ -56,15 +51,12 @@ export function validAddOnIds(item: MenuItem | null | undefined, ids: string[] |
   return out;
 }
 
-/** Unit price = base + every kept add-on (server mirrors this exactly). */
 export function unitPrice(item: MenuItem | null | undefined, ids: string[] | undefined | null): number {
   if (!item) return 0;
   const kept = validAddOnIds(item, ids);
   return item.price_inr + kept.reduce((n, id) => n + (addOnsOf(item).find((a) => a.id === id)?.price ?? 0), 0);
 }
 
-/** "Extra Egg, Extra Chicken" — comma-joined names, the same way the order
- * ticket composes them into the stored item name. */
 export function addOnNames(item: MenuItem | null | undefined, ids: string[] | undefined | null): string {
   const kept = validAddOnIds(item, ids);
   const names = kept
@@ -73,7 +65,6 @@ export function addOnNames(item: MenuItem | null | undefined, ids: string[] | un
   return names.join(", ");
 }
 
-/** Stable line key — the same add-on selection always maps to one cart line. */
 export function lineKey(id: string, addOnIds: string[] | undefined | null): string {
   const cleaned = (addOnIds ?? []).filter(Boolean).sort();
   return cleaned.length ? `${id}|${cleaned.join("+")}` : id;

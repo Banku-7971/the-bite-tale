@@ -31,8 +31,6 @@ export default async function PosBillPage({
 
   const supabase = await createClient();
 
-  // One parallel round: every query runs at once — items ride along as a
-  // foreign-key embed on the order row (cuts a full DB round-trip).
   const [orderRes, tblRes, openRes, settingsRes] = await Promise.all([
     supabase.from("orders").select("*, order_items(*)").eq("id", id).maybeSingle(),
     supabase.from("dine_tables").select("label,seats").order("sort_order").order("label"),
@@ -70,7 +68,6 @@ export default async function PosBillPage({
   const token =
     typeof order.token_no === "number" && order.token_no > 0 ? order.token_no : null;
 
-  // ── split bill: ?split=N (2-10) + ?part=i renders share i of N ──
   const splitN = toInt(sp.split, 2, 10);
   const part = splitN ? toInt(sp.part, 1, splitN) : null;
   let partTotal: number | null = null;
@@ -79,7 +76,6 @@ export default async function PosBillPage({
     partTotal = part === splitN ? grand - base * (splitN - 1) : base;
   }
 
-  // Free dine-in tables for "Move table".
   const busyLabels = new Set(
     (openRes.data ?? [])
       .filter((o) => o.id !== id && typeof o.table_label === "string")
@@ -195,7 +191,7 @@ export default async function PosBillPage({
           <span>{order.payment_method === "upi" ? "UPI" : "CASH"}</span>
         </div>
 
-        {/* customer */}
+
         <div className="border-b border-dashed border-[#2b2118]/20 px-6 py-3 text-sm">
           <p className="font-bold">{order.customer_name}</p>
           <p className="text-sand">{order.customer_phone}</p>
@@ -229,7 +225,7 @@ export default async function PosBillPage({
           ))}
         </ul>
 
-        {/* totals */}
+
         <div className="space-y-1 border-t border-dashed border-[#2b2118]/20 px-6 py-3 text-sm">
           <div className="flex justify-between text-sand">
             <span>Subtotal</span>
@@ -277,7 +273,7 @@ export default async function PosBillPage({
           </div>
         )}
 
-        {/* footer */}
+
         <div className="bg-[#faf3e6] px-6 py-4 text-center">
           <p className="font-display text-lg font-black">
             {orderType === "dine_in" ? "Dhonnobad for dining in!" : "Dhonnobad for ordering!"}

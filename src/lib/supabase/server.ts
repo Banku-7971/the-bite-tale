@@ -19,9 +19,6 @@ export async function createClient() {
               cookieStore.set(name, value, options)
             );
           } catch {
-            // Called from a Server Component — cookies are read-only there.
-            // The proxy (src/proxy.ts) owns the response headers, including
-            // the no-store headers Supabase requires for auth-cookie writes.
           }
         },
       },

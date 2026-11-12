@@ -68,8 +68,6 @@ export default async function PosPage({
     loadZone(),
   ]);
 
-  // A table is occupied while it has a dine-in bill that isn't settled —
-  // or while a held (parked) bill is sitting on it.
   const { data: open } = await supabase
     .from("orders")
     .select("table_label")

@@ -41,8 +41,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'yearly',
       priority: 0.3,
     },
-    // Keyword landing pages — commercial-intent queries with no local
-    // competition ("korean maggie kolkata", "pasta delivery kolkata").
     {
       url: `${baseUrl}/sandwich-kolkata`,
       lastModified: new Date(),
@@ -77,11 +75,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   let dishRoutes: MetadataRoute.Sitemap = [];
   try {
-    // Cookie-free client (works during prerender) reading the real table.
-    // This route historically queried a non-existent `dishes` table while
-    // swallowing the error — so every dish URL silently vanished from the
-    // sitemap and Google could only find dish pages by accident.
-    // (menu_items has no updated_at column, so lastmod is the fetch time.)
     const supabase = createPublicClient();
     const { data: dishRows, error } = await supabase
       .from('menu_items')

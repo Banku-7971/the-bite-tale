@@ -11,13 +11,8 @@ import {
 } from "react";
 import { lineKey as computeKey } from "./dishes";
 
-/** One cart row. The same dish with different add-ons is a different row —
- * `addons` holds add-on IDs resolved against the dish's real add-ons at
- * render time (the DB, never the browser, decides prices). */
 export type CartLine = { id: string; qty: number; addons: string[] };
 
-/** Stable key: plain lines keep the bare item id (backward compatible with
- * the old cart); add-on lines append a sorted id list. */
 export function keyOf(l: Pick<CartLine, "id" | "addons">): string {
   return computeKey(l.id, l.addons);
 }
@@ -26,7 +21,6 @@ type CartCtx = {
   lines: CartLine[];
   count: number;
   isOpen: boolean;
-  /** Increments on every open — lets UI vary per visit. */
   opens: number;
   openCart: () => void;
   closeCart: () => void;
@@ -40,9 +34,6 @@ const Ctx = createContext<CartCtx | null>(null);
 const KEY = "tbt-cart-v1";
 const OPENS_KEY = "tbt-opens-v1";
 
-/** Old carts stored bare {id, qty}; new ones add `addons`. Normalising here
- * keeps ids identical (`keyOf` of a plain line is the bare id), so every
- * saved cart survives this upgrade untouched. */
 function normalize(raw: unknown): CartLine[] {
   if (!Array.isArray(raw)) return [];
   return raw
@@ -70,8 +61,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   });
   const [isOpen, setIsOpen] = useState(false);
-  // Persists across visits (localStorage) so every open — today, tomorrow,
-  // next week — deals a fresh quote/layout instead of resetting to zero.
   const [opens, setOpens] = useState(() => {
     if (typeof window === "undefined") return 0;
     try {
@@ -85,7 +74,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(KEY, JSON.stringify(lines));
     } catch {
-      /* ignore */
     }
   }, [lines]);
 
@@ -127,7 +115,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       try {
         localStorage.setItem(OPENS_KEY, String(n));
       } catch {
-        /* ignore */
       }
       return n;
     });

@@ -118,9 +118,6 @@ export default function MenuClient({
     setPhotoPreview(URL.createObjectURL(file));
   }
 
-  /** Dropped/pasted/selected image → sets the photo. Anything that is not an
-   * already-small JPEG goes through the canvas shrink step first so it always
-   * clears the 2MB storage cap (big AI PNGs and phone screenshots included). */
   async function acceptFile(file: File) {
     if (file.type === "image/jpeg" && file.size <= 1.8 * 1024 * 1024) {
       onPhoto(file);
@@ -145,7 +142,6 @@ export default function MenuClient({
     }, "image/jpeg", 0.85);
   }
 
-  /** Pull the first image out of a paste event's clipboard data. */
   function imageFrom(data: DataTransfer | null): File | null {
     if (!data) return null;
     for (const item of Array.from(data.items)) {
@@ -157,7 +153,6 @@ export default function MenuClient({
     return Array.from(data.files).find((f) => f.type.startsWith("image/")) ?? null;
   }
 
-  /** Ctrl+V inside the paste box. */
   async function onPasteBox(e: React.ClipboardEvent) {
     const file = imageFrom(e.clipboardData);
     if (!file) return;
@@ -171,8 +166,6 @@ export default function MenuClient({
     if (file) void acceptFile(file);
   }
 
-  /** One-click: read the image straight from the clipboard. If the browser
-   * refuses, focus the paste box so Ctrl+V works instead. */
   async function pasteFromClipboard() {
     try {
       if (!navigator.clipboard?.read) throw new Error("no api");
@@ -280,8 +273,6 @@ export default function MenuClient({
 
   const inputCls =
     "w-full rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/65 focus:border-gold/70";
-  // Same look, but without w-full — inside a flex row the width must come
-  // from flex-1 / fixed sizes or the browser collapses the name box.
   const addOnInputCls =
     "rounded-xl border border-cream/15 bg-night px-3 py-2.5 text-sm outline-none transition placeholder:text-sand/65 focus:border-gold/70";
 
@@ -677,7 +668,7 @@ export default function MenuClient({
               </p>
             </div>
 
-            {/* availability switch */}
+
             <button
               type="button"
               role="switch"

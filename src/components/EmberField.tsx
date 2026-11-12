@@ -1,5 +1,3 @@
-// Ambient ember fireflies — always on, deterministic positions so the
-// server render and hydration match exactly (no Math.random, no dates).
 export default function EmberField() {
   const dots = Array.from({ length: 16 }, (_, i) => ({
     i,

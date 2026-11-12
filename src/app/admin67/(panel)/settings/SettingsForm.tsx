@@ -11,7 +11,6 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
     { ok: false as boolean, error: undefined as string | undefined }
   );
 
-  // Rows are seeded from the server's current values — row 1 is primary.
   const [phones, setPhones] = useState<PhoneRow[]>(
     initial.phones.length ? initial.phones : [{ label: "", number: "" }]
   );
@@ -20,7 +19,7 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
     setPhones((rows) => rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
   }
   function addRow() {
-    if (phones.length >= 6) return; // 6 is plenty; avoids footer clutter
+    if (phones.length >= 6) return;
     setPhones((rows) => [...rows, { label: "", number: "" }]);
   }
   function removeRow(i: number) {
@@ -37,7 +36,7 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
       action={action}
       className="mt-6 max-w-2xl rounded-2xl border border-cream/10 bg-white p-6"
     >
-      {/* Repeater payload — plain fields get replaced by the rich UI below. */}
+
       <input type="hidden" name="phones" value={JSON.stringify(phones)} />
 
       <h2 className="font-display text-lg font-bold text-[#2b2118]">

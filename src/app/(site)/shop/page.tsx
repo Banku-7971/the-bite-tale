@@ -2,7 +2,6 @@ import ShopClient from "@/components/ShopClient";
 import { getCategories, getMenuItems } from "@/lib/menu";
 import { canonical } from "@/lib/site";
 
-// URL filters are read on the server; this route renders per-request.
 export const instant = false;
 
 export const metadata = {

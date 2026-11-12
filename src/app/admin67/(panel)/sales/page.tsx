@@ -16,8 +16,6 @@ type DailySale = {
 
 export default async function DailySalesPage() {
   const supabase = await createClient();
-  // ISO "YYYY-MM-DD" in IST — matches daily_sales.sale_date exactly.
-  // (en-IN formatting is day-first, which cannot build a timestamp.)
   const TODAY = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata",
   }).format(new Date());
@@ -41,8 +39,6 @@ export default async function DailySalesPage() {
       supabase.from("order_items").select("*").limit(3000),
     ]);
 
-  // Today's numbers. Aggregates (numeric/int8) arrive as strings from REST,
-  // so coerce before doing arithmetic or formatting.
   const todaySale = (sales ?? []).find((s) => s.sale_date === TODAY);
   const t = todaySale
     ? {
@@ -64,7 +60,6 @@ export default async function DailySalesPage() {
         pending_count: 0,
       };
 
-  // Top dishes today
   const dishQty = new Map<string, { name: string; qty: number; revenue: number }>();
   for (const it of items ?? []) {
     const order = (orders ?? []).find((o) => o.id === it.order_id);
@@ -92,7 +87,7 @@ export default async function DailySalesPage() {
         </div>
       </div>
 
-      {/* KPI cards */}
+
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="premium-card p-5">
           <p className="text-[11px] font-bold uppercase tracking-wider text-sand/90">
@@ -163,7 +158,7 @@ export default async function DailySalesPage() {
         </div>
       </div>
 
-      {/* Top dishes */}
+
       <div className="mt-8">
         <h2 className="font-display text-lg font-bold">Top dishes today</h2>
         <div className="mt-4">
@@ -185,7 +180,7 @@ export default async function DailySalesPage() {
         </div>
       </div>
 
-      {/* Recent orders */}
+
       <div className="mt-8">
         <h2 className="font-display text-lg font-bold">Orders today</h2>
         <div className="mt-4 space-y-2">
@@ -219,7 +214,7 @@ export default async function DailySalesPage() {
         </div>
       </div>
 
-      {/* Last 30 days trend */}
+
       <div className="mt-8">
         <h2 className="font-display text-lg font-bold">Last 30 days</h2>
         <div className="mt-4 overflow-x-auto">

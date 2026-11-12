@@ -6,13 +6,10 @@ import { clientIp } from "@/lib/ip";
 import { verifyCaptcha } from "@/lib/captcha";
 import { rateLimit } from "@/lib/rate-limit";
 
-// `attempt` ticks on every failed submit so the client can remount the
-// Turnstile widget (a captcha token is single-use).
 export type LoginState = { error: string | null; attempt: number };
 
 const CAPTCHA_ACTION = "admin_login";
 
-// Generic error on purpose — never reveal whether the email exists.
 export async function signIn(
   prev: LoginState,
   formData: FormData
@@ -31,7 +28,6 @@ export async function signIn(
 
   const ip = await clientIp();
 
-  // Brute-force guards on the staff door.
   if (!rateLimit(`admin-signin-ip:${ip}`, 15, 15 * 60 * 1000))
     return { error: "Too many attempts. Wait a few minutes and retry.", attempt };
   if (!rateLimit(`admin-signin-email:${email}`, 8, 15 * 60 * 1000))

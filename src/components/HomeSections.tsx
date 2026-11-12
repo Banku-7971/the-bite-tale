@@ -37,9 +37,6 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
   const glowRef = useRef<HTMLDivElement>(null);
   const glowFrame = useRef(0);
 
-  // The mouse-follow glow is a 500px soft circle - writing its transform on
-  // every pointer event repainted a huge blurred layer per event. Queue the
-  // write on the next frame instead, so it moves at most once per paint.
   const follow = (e: React.MouseEvent<HTMLElement>) => {
     const el = glowRef.current;
     if (!el || glowFrame.current) return;
@@ -56,9 +53,8 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
 
   return (
     <section className="relative overflow-hidden" onMouseMove={follow}>
-      {/* soft glow orbs - painted as gradients instead of blurred boxes:
-          a 120px CSS blur on a 384px circle is one of the most expensive
-          things a browser can repaint, and these sit behind the hero. */}
+      {
+}
       <div
         className="animate-drift pointer-events-none absolute -left-40 top-2 h-[26rem] w-[26rem] rounded-full"
         style={{
@@ -85,8 +81,8 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
       />
 
       <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-6 sm:pt-24">
-        {/* composed food stack — big sandwich behind, maggi bowl overlapping in front,
-            both gently levitating (scroll-independent float) */}
+        {
+}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-4 top-[56%] hidden -translate-y-1/2 xl:block"
@@ -176,8 +172,8 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
             ))}
           </div>
 
-          {/* food photos — same layered composition as the desktop stack, sized for
-              small screens (the big absolute stack takes over at xl) */}
+          {
+}
           <div aria-hidden="true" className="mt-6 flex justify-center lg:justify-end xl:hidden">
             <div className="relative h-[22rem] w-[20rem] sm:h-[24rem] sm:w-[22rem] lg:h-[26rem] lg:w-[24rem]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -226,9 +222,6 @@ export function Marquee({ items }: { items: string[] }) {
   const prefersReduced = usePrefersReducedMotion();
   const trackRef = useRef<HTMLDivElement>(null);
 
-  // Scroll-velocity inertia: the strip drifts on its own, but scroll fast and
-  // it surges forward and leans (skew) like a reel, then settles back.
-  // rAF-throttled and layout-read-free (width measured via ResizeObserver).
   useEffect(() => {
     if (prefersReduced) return;
     const el = trackRef.current;

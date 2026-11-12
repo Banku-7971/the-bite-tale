@@ -61,7 +61,7 @@ export default function TablesClient({
         </div>
       )}
 
-      {/* add */}
+
       <div className="premium-card mt-5 flex flex-wrap items-center gap-2 p-4">
         <input
           value={label}
@@ -92,7 +92,7 @@ export default function TablesClient({
         {error && <p className="w-full text-xs font-bold text-chili">{error}</p>}
       </div>
 
-      {/* list */}
+
       {rows.length === 0 ? (
         <p className="mt-8 rounded-2xl border border-dashed border-cream/15 p-10 text-center text-sm text-sand/85">
           No tables yet — add your first one above.

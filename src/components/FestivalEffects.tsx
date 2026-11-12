@@ -8,8 +8,6 @@ const FX_VARS: Record<string, Record<string, string>> = {
   snow: { "--fx-a": "#ffffff", "--fx-b": "#cfe8ff" },
 };
 
-// Deterministic particle field — positions derive from the index, so the
-// server render and the client hydrate byte-identical (no Math.random).
 export default function FestivalEffects({
   festival,
 }: {

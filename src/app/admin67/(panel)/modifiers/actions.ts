@@ -21,7 +21,6 @@ export type ModifierOptionRow = {
   sort_order: number;
 };
 
-/** Save a modifier group + its options in one shot. id = null means create. */
 export async function saveModifierGroup(formData: FormData): Promise<Result> {
   if (!(await getAdminUser())) return { ok: false, error: "Not allowed." };
 
@@ -65,7 +64,6 @@ export async function saveModifierGroup(formData: FormData): Promise<Result> {
       if (error) return { ok: false, error: "Update failed." };
       groupId = id;
 
-      // Replace all options for this group.
       await supabase.from("modifier_options").delete().eq("group_id", id);
     } else {
       const { data: inserted, error } = await supabase
@@ -77,7 +75,6 @@ export async function saveModifierGroup(formData: FormData): Promise<Result> {
       groupId = inserted.id;
     }
 
-    // Insert options.
     const optionRows = options.map((o, i) => ({
       group_id: groupId,
       name: o.name,
@@ -107,7 +104,6 @@ export async function deleteModifierGroup(id: string): Promise<Result> {
   return { ok: true };
 }
 
-/** Fetch all modifier groups with their options (admin view). */
 export async function listModifierGroups(): Promise<{
   groups: ModifierGroupRow[];
   options: ModifierOptionRow[];
@@ -130,7 +126,6 @@ export async function listModifierGroups(): Promise<{
   };
 }
 
-/** Link / unlink modifier groups to/from a dish. */
 export async function setDishModifiers(formData: FormData): Promise<Result> {
   if (!(await getAdminUser())) return { ok: false, error: "Not allowed." };
 
@@ -170,7 +165,6 @@ export async function setDishModifiers(formData: FormData): Promise<Result> {
   return { ok: true };
 }
 
-/** Fetch modifier group ids linked to a dish. */
 export async function getDishModifierGroupIds(dishId: string): Promise<string[]> {
   const supabase = await createClient();
   const { data } = await supabase

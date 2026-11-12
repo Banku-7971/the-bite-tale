@@ -60,7 +60,6 @@ export default function ManualOrderClient({
         setError(res.error ?? "Save failed.");
         return;
       }
-      // Bill is created automatically — land straight on it.
       router.push(`/admin67/orders/${res.orderId}/bill`);
     });
   }
@@ -70,7 +69,7 @@ export default function ManualOrderClient({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-      {/* dish picker */}
+
       <div className="rounded-2xl border border-cream/10 bg-white p-5">
         <label className="flex items-center gap-2.5 rounded-full border border-cream/20 bg-[#faf3e6] px-5 py-2.5 focus-within:border-gold/60">
           <Search className="h-4 w-4 shrink-0 text-sand/90" />
@@ -134,7 +133,7 @@ export default function ManualOrderClient({
         </ul>
       </div>
 
-      {/* customer + submit */}
+
       <div className="h-fit rounded-2xl border border-cream/10 bg-white p-5">
         <h2 className="font-display text-lg font-bold text-[#2b2118]">Customer</h2>
         <div className="mt-4 space-y-3">

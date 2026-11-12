@@ -6,8 +6,6 @@ import { getAdminUser } from "@/lib/admin";
 import { quoteDelivery } from "@/lib/distance";
 import { loadZone } from "@/lib/zone";
 
-// ── helpers ──────────────────────────────────────────────────────────────────
-
 function toInt(v: unknown): number | null {
   const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
   return Number.isFinite(n) ? Math.round(n) : null;
@@ -37,23 +35,21 @@ function istDayRange(dateISO: string): { startISO: string; endISO: string } {
   };
 }
 
-// ── Save & print bill (the POS "charge" button) ─────────────────────────────
-
 export type PosLine = { id: string; qty: number; addons: string[]; note: string };
 
 export type PosBillInput = {
   name: string;
   phone: string;
   address: string;
-  payment: string; // cod | upi
-  orderType: string; // dine_in | delivery | pickup
+  payment: string;
+  orderType: string;
   tableLabel: string;
   distanceKm: string;
-  feeOverride: string; // "" = auto-quote
-  discountMode: string; // flat | pct
+  feeOverride: string;
+  discountMode: string;
   discountValue: string;
   charges: string;
-  redeemPoints: string; // loyalty: 1 pt = ₹1
+  redeemPoints: string;
   isPaid: boolean;
   lines: PosLine[];
 };
@@ -94,7 +90,6 @@ export async function posSaveBill(
   if (orderType === "delivery" && address.length < 10)
     return { ok: false, error: "Enter the full delivery address (min 10 characters)." };
 
-  // Cart lines: ids + notes only — the DB re-prices everything.
   const lines = (input.lines ?? [])
     .filter((l) => typeof l?.id === "string")
     .map((l) => ({
@@ -117,7 +112,6 @@ export async function posSaveBill(
 
   const supabase = await createClient();
 
-  // Authoritative prices — same as customer checkout.
   const uniqueIds = [...new Set(lines.map((l) => l.id))];
   const { data: menu, error: menuError } = await supabase
     .from("menu_items")
@@ -146,7 +140,6 @@ export async function posSaveBill(
   if (subtotal <= 0 || subtotal > 50000)
     return { ok: false, error: "Bill total looks wrong." };
 
-  // Discount — flat or percent, clamped by the server (never covers the bill).
   let discount = 0;
   const dv = toInt(input.discountValue) ?? 0;
   if (input.discountMode === "pct") {
@@ -156,8 +149,6 @@ export async function posSaveBill(
     discount = clampInt(dv, 0, 10000);
   }
 
-  // Loyalty redemption: 1 pt = ₹1. The RPC re-validates the balance; we
-  // pre-check so the staff sees a friendly message.
   let redeem = 0;
   const rv = toInt(input.redeemPoints) ?? 0;
   if (rv > 0) {
@@ -178,7 +169,6 @@ export async function posSaveBill(
 
   const charges = clampInt(toInt(input.charges) ?? 0, 0, 500);
 
-  // Delivery fee: staff override (clamped) or the live zone quote.
   let deliveryFee = 0;
   let distKm: number | null = null;
   if (orderType === "delivery") {
@@ -203,7 +193,6 @@ export async function posSaveBill(
     }
   }
 
-  // Dine-in: table must exist and be free.
   let tableLabel: string | null = null;
   if (orderType === "dine_in") {
     tableLabel = clean(input.tableLabel, 20);
@@ -262,8 +251,6 @@ export async function posSaveBill(
   return { ok: true, orderId: orderId as string };
 }
 
-// ── Loyalty balance lookup (fired when staff tabs out of the phone box) ──────
-
 export async function getWalletPoints(
   phone: string
 ): Promise<{ ok: boolean; points?: number; error?: string }> {
@@ -279,8 +266,6 @@ export async function getWalletPoints(
     .maybeSingle();
   return { ok: true, points: typeof data?.points === "number" ? data.points : 0 };
 }
-
-// ── Hold / park a bill (save the cart, settle later) ────────────────────────
 
 export type ParkLine = {
   id: string;
@@ -366,8 +351,6 @@ export async function deleteHeld(id: string): Promise<{ ok: boolean; error?: str
   return { ok: true };
 }
 
-// ── Move a dine-in bill to another table ─────────────────────────────────────
-
 export async function transferTable(
   orderId: string,
   newLabel: string
@@ -423,8 +406,6 @@ export async function transferTable(
   return { ok: true };
 }
 
-// ── Quick availability toggle (86'd an item straight from the POS) ──────────
-
 export async function setItemAvailability(
   itemId: string,
   available: boolean
@@ -445,8 +426,6 @@ export async function setItemAvailability(
   revalidatePath("/admin67/menu");
   return { ok: true };
 }
-
-// ── Void (cancel) a bill, with a reason ──────────────────────────────────────
 
 export async function cancelBill(
   orderId: string,
@@ -478,8 +457,6 @@ export async function cancelBill(
   revalidatePath("/bills67/tables");
   return { ok: true };
 }
-
-// ── Dine-in table management ─────────────────────────────────────────────────
 
 export async function createTable(
   label: string,
@@ -542,8 +519,6 @@ export async function deleteTable(id: string): Promise<{ ok: boolean; error?: st
   revalidatePath("/bills67");
   return { ok: true };
 }
-
-// ── Day close (Z-report) ─────────────────────────────────────────────────────
 
 export async function saveDayClose(
   saleDate: string,

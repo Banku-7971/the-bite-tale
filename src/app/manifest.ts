@@ -1,7 +1,5 @@
 import type { MetadataRoute } from "next";
 
-// PWA manifest. Google also reads `name` here when resolving the site name
-// shown in search results — another signal for "The Bite Tale" (not Vercel).
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "The Bite Tale — Kolkata Cloud Kitchen",

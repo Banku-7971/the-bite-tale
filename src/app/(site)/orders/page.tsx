@@ -6,7 +6,6 @@ import LiveRefresh from "./LiveRefresh";
 
 export const metadata = { title: "My orders — The Bite Tale" };
 
-// Depends on the logged-in session — never static.
 export const instant = false;
 
 type TrackedItem = { name: string; qty: number; price: number };
@@ -29,7 +28,6 @@ type Tracked = {
   items: TrackedItem[];
 };
 
-// Status → step index on the progress track.
 const STEP_INDEX: Record<string, number> = {
   placed: 0,
   preparing: 1,
@@ -93,8 +91,6 @@ function Stepper({ status, orderType }: { status: string; orderType: string }) {
 export default async function MyOrdersPage() {
   const supabase = await createClient();
 
-  // Orders are private: they live on the logged-in account, not on a phone
-  // number anyone could type in. No session → no orders, no exceptions.
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -178,7 +174,7 @@ export default async function MyOrdersPage() {
             Live — updates automatically
           </p>
 
-          {/* live now */}
+
           {live.length > 0 && (
             <section className="mt-3 space-y-4">
               {live.map((o) => (
@@ -187,7 +183,7 @@ export default async function MyOrdersPage() {
             </section>
           )}
 
-          {/* history */}
+
           {past.length > 0 && (
             <section className="mt-8">
               <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-sand/90">

@@ -18,13 +18,9 @@ export type PlaceOrderInput = {
   payment: "cod" | "upi";
   lines: OrderLine[];
   agreed: boolean;
-  /** Honeypot — real users never fill this. Bots do. */
   website?: string;
-  /** ms timestamp (client) when the form first rendered. */
   renderedAt?: number;
-  /** Turnstile captcha token. */
   captcha?: string | null;
-  /** Customer coordinates (GPS pin). Display hint only — never priced. */
   lat?: number;
   lng?: number;
 };
@@ -53,14 +49,6 @@ function clean(s: string, max: number) {
   return s.trim().replace(/\s+/g, " ").slice(0, max);
 }
 
-/**
- * Authoritative delivery distance + fee.
- *
- * The distance is derived from the ADDRESS on the server (Nominatim), not
- * from anything the browser sends — a client could otherwise lie about its
- * location to dodge the zone check or the per-km fee. The GPS pin is only
- * used to reject addresses that are obviously out of range.
- */
 async function resolveDelivery(
   address: string,
   cfg: ZoneCfg,
@@ -72,9 +60,6 @@ async function resolveDelivery(
   const geo = await geocodeAddress(address);
 
   if (!geo) {
-    // Could not resolve the address. Fall back to the flat base fee (never
-    // free) and sanity-check the GPS hint so an out-of-area order is still
-    // caught. The hint can only cause a refusal, never a discount.
     if (
       hint &&
       typeof hint.lat === "number" &&
@@ -93,7 +78,6 @@ async function resolveDelivery(
     return { ok: true, fee: cfg.baseFee, distanceKm: null };
   }
 
-  // Resolved, but clearly not our service area.
   if (!inKolkata(geo.lat, geo.lng)) {
     return {
       ok: false,
@@ -112,10 +96,6 @@ async function resolveDelivery(
   return { ok: true, fee: q.fee, distanceKm };
 }
 
-/**
- * Live delivery quote for the checkout preview. The client shows exactly
- * what the server will charge — no surprise fees at submit time.
- */
 export async function previewDelivery(
   address: string,
   subtotal: number
@@ -124,7 +104,6 @@ export async function previewDelivery(
   if (addr.length < 10) {
     return { ok: false, distanceKm: null, fee: 0, outsideZone: false };
   }
-  // Guard the geocoder: this action is browser-callable.
   const ip = await clientIp();
   if (!rateLimit(`preview-ip:${ip}`, 120, 60 * 60 * 1000)) {
     return { ok: false, distanceKm: null, fee: 0, outsideZone: false };
@@ -169,8 +148,6 @@ function rpcErrorMessage(message: string): string {
 export async function placeOrder(
   input: PlaceOrderInput
 ): Promise<PlaceOrderResult> {
-  // ── Bot traps ──
-  // Honeypot: silent fake success (humans never trigger it; bots move on).
   if (input.website && input.website.trim().length > 0) {
     return {
       ok: true,
@@ -181,7 +158,6 @@ export async function placeOrder(
       distanceKm: null,
     };
   }
-  // Time trap: honest retry error (a fast human just tries again).
   if (
     typeof input.renderedAt === "number" &&
     Number.isFinite(input.renderedAt) &&
@@ -204,7 +180,6 @@ export async function placeOrder(
     .map((l) => ({
       id: l.id,
       qty: Math.floor(l.qty),
-      // Add-ons travel as IDs only — the DB re-prices them at the RPC.
       addons: [
         ...new Set(
           (Array.isArray(l.addons) ? l.addons : [])
@@ -228,7 +203,6 @@ export async function placeOrder(
 
   const supabase = await createClient();
 
-  // Login is mandatory for ordering — checked here, never trusted from UI.
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -239,8 +213,6 @@ export async function placeOrder(
 
   const cfg = await loadZone();
 
-  // Global kill switch — the kitchen can pause orders at any moment.
-  // Checked here on the server so it cannot be bypassed from the browser.
   const site = await getSiteSettings().catch(() => null);
   if (site && !site.acceptingOrders) {
     return {
@@ -251,8 +223,6 @@ export async function placeOrder(
     };
   }
 
-  // Authoritative prices — never trust client totals. One row per DISTINCT
-  // dish (two lines of the same dish may differ only by their add-ons).
   const uniqueIds = [...new Set(lines.map((l) => l.id))];
   const { data: menu, error: menuError } = await supabase
     .from("menu_items")
@@ -273,8 +243,6 @@ export async function placeOrder(
   const priced = (l: { id: string; addons: string[] }) => {
     const m = menu.find((x) => x.id === l.id)!;
     const known = (m.add_ons ?? []) as { id: string; name: string; price: number }[];
-    // Unknown add-on ids (the kitchen removed one) → refuse the order here
-    // with the same message the RPC would raise.
     if (!l.addons.every((a) => known.some((k) => k.id === a)))
       return null;
     return m.price_inr + l.addons.reduce((n, a) => n + (known.find((k) => k.id === a)?.price ?? 0), 0);
@@ -297,7 +265,6 @@ export async function placeOrder(
   if (total <= 0 || total > 20000)
     return { ok: false, error: "Order total looks wrong. Try again." };
 
-  // Distance + fee (server-authoritative, from the address itself).
   const delivery = await resolveDelivery(address, cfg, {
     lat: input.lat,
     lng: input.lng,
@@ -307,8 +274,6 @@ export async function placeOrder(
   const deliveryFee = total >= cfg.freeAt ? 0 : delivery.fee;
   const grandTotal = total + deliveryFee;
 
-  // The order + its line items are written by one SECURITY DEFINER
-  // function: atomic, and impossible to forge from outside the app.
   const { data: orderId, error: orderError } = await supabase.rpc("place_order", {
     p_name: name,
     p_phone: phone,

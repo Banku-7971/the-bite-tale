@@ -4,10 +4,6 @@ import { useState, useTransition } from "react";
 import { CheckCircle2, Loader2, PauseCircle, PlayCircle } from "lucide-react";
 import { setAcceptingOrders, setClosedNote } from "../status-actions";
 
-/**
- * The big one: are we taking orders right now?
- * Flipping this pauses every incoming order across the whole site.
- */
 export default function KitchenStatusCard({
   accepting,
   closedNote,

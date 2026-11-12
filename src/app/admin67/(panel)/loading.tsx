@@ -1,5 +1,3 @@
-// Admin panel pages are dynamic — this skeleton paints immediately on
-// navigation instead of leaving the previous screen frozen.
 export default function Loading() {
   return (
     <div aria-busy="true" aria-label="Loading…">

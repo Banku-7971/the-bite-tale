@@ -107,7 +107,6 @@ function Stat({
   );
 }
 
-/** Visitors + orders, one group per day. */
 function TrafficChart({ series }: { series: Series[] }) {
   if (!series.length) return <ChartEmpty />;
   const W = 760;
@@ -182,7 +181,6 @@ function TrafficChart({ series }: { series: Series[] }) {
   );
 }
 
-/** Revenue as a filled area. */
 function RevenueChart({ series }: { series: Series[] }) {
   if (!series.length) return <ChartEmpty />;
   const W = 760;
@@ -244,7 +242,6 @@ function ChartEmpty() {
   );
 }
 
-/** 24 slim bars — when the kitchen gets busy. */
 function HourChart({ hours }: { hours: { hour: number; orders: number }[] }) {
   const map = new Map(hours.map((h) => [h.hour, h.orders]));
   const max = Math.max(1, ...hours.map((h) => h.orders));
@@ -341,7 +338,6 @@ export default async function AdminDashboard() {
     getSiteSettings().catch(() => null),
   ]);
 
-  // Merge over the empty shape so a partial payload can never crash a card.
   const raw = (analytics ?? {}) as Partial<Analytics>;
   const a: Analytics = {
     ...EMPTY,
@@ -408,7 +404,7 @@ export default async function AdminDashboard() {
         </p>
       )}
 
-      {/* ── KPI row ── */}
+
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <Stat
           icon={Users}
@@ -450,7 +446,7 @@ export default async function AdminDashboard() {
         />
       </div>
 
-      {/* ── Charts ── */}
+
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.45fr_1fr]">
         <div className="premium-card p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -482,7 +478,7 @@ export default async function AdminDashboard() {
         </div>
       </div>
 
-      {/* ── Mid row ── */}
+
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <div className="premium-card p-5">
           <h2 className="font-display flex items-center gap-2 text-lg font-bold">
@@ -536,7 +532,7 @@ export default async function AdminDashboard() {
         </div>
       </div>
 
-      {/* ── Bottom row ── */}
+
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <div className="premium-card p-5">
           <h2 className="font-display text-lg font-bold">Most visited pages</h2>

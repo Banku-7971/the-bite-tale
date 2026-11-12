@@ -1,12 +1,5 @@
 import { toSVG } from "bwip-js/node";
 
-/**
- * A real, scannable Code-128 barcode rendered as inline SVG on the server.
- * Encodes the bill's short ID (e.g. "2370EEB2") so any barcode-scanner app
- * or scanner gun can read the bill number straight off the printed receipt.
- * Inline SVG (no images/fonts) so it survives html-to-image photo capture
- * and printing. No UPI / payment behaviour — just the bill number.
- */
 export default function BillBarcode({ code }: { code: string }) {
   try {
     const svg = toSVG({
@@ -25,7 +18,6 @@ export default function BillBarcode({ code }: { code: string }) {
       />
     );
   } catch {
-    // Barcode generation should never fail for hex IDs, but never break a bill.
     return null;
   }
 }

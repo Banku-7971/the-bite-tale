@@ -16,11 +16,6 @@ const STATUSES = [
 
 type Status = (typeof STATUSES)[number];
 
-/**
- * Allowed status moves. Forward progress, cancelling a live order,
- * re-opening a cancelled order and correcting a mistake (delivering late)
- * are all allowed. Jumping a cancelled order straight to "delivered" is not.
- */
 const TRANSITIONS: Record<Status, Status[]> = {
   placed: ["preparing", "cancelled"],
   preparing: ["out_for_delivery", "placed", "cancelled"],
@@ -46,7 +41,6 @@ export async function updateOrderStatus(
 
   const supabase = await createClient();
 
-  // Read the current status so we can enforce the transition rules.
   const { data: current } = await supabase
     .from("orders")
     .select("status")
@@ -82,7 +76,6 @@ function isPaymentStatus(v: string): v is PaymentStatus {
   return PAYMENT_STATUSES.includes(v as PaymentStatus);
 }
 
-/** Mark an order as paid / unpaid / pending (cash collected, UPI verified…). */
 export async function updateOrderPaymentStatus(
   orderId: string,
   paymentStatus: string
@@ -124,8 +117,6 @@ export type ManualOrderInput = {
   distanceKm?: number;
 };
 
-// Staff-entered order (phone counter, walk-in…): same server-side price
-// truth as checkout, then the caller opens the auto-created bill.
 export async function createManualOrder(
   input: ManualOrderInput
 ): Promise<{ ok: boolean; orderId?: string; error?: string }> {
@@ -184,7 +175,6 @@ export async function createManualOrder(
   if (total <= 0 || total > 50000)
     return { ok: false, error: "Order total looks wrong." };
 
-  // Fee from live zone pricing (flat base fee when distance unknown).
   const cfg = await loadZone();
   let deliveryFee = cfg.baseFee;
   if (distKm !== null) {
@@ -192,7 +182,6 @@ export async function createManualOrder(
     if (q.ok) deliveryFee = q.fee;
   }
 
-  // Atomic insert (order + line items) through the admin-only RPC.
   const { data: orderId, error: orderError } = await supabase.rpc(
     "place_manual_order",
     {

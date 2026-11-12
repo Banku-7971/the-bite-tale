@@ -31,13 +31,10 @@ export default function DishDetail({
 }) {
   const { add, openCart } = useCart();
   const [qty, setQty] = useState(1);
-  // Chosen add-on ids — only ids travel to the server, which re-prices them
-  // from the DB. The number in the Add button is the promise it charges.
   const [chosen, setChosen] = useState<string[]>([]);
   const addOns = dish.add_ons ?? [];
   const hasAddOns = addOns.length > 0;
   const lineTotal = unitPrice(dish, chosen) * qty;
-  // Switched off in the kitchen — still visible, but not orderable.
   const available = dish.is_available !== false;
 
   function toggleAddOn(id: string) {

@@ -4,7 +4,6 @@ export const metadata = {
   title: "Order confirmed — The Bite Tale",
 };
 
-// Rendered per-request so the fresh order id/total always show.
 export const instant = false;
 
 function num(v: string | string[] | undefined): number {

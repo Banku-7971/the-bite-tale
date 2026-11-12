@@ -23,8 +23,6 @@ export default async function TermsPage() {
   const perKm = settings?.perKm ?? 8;
   const maxKm = settings?.maxKm ?? 12;
   const freeDeliveryAt = settings?.freeDeliveryAt ?? 499;
-  // Placeholder values the admin panel may still hold ("[ADD YOUR NUMBER]")
-  // are treated as unset so they can never render on the page.
   const rawFssai = settings?.fssai ?? "";
   const fssai = rawFssai && !rawFssai.includes("[") ? rawFssai : "";
 

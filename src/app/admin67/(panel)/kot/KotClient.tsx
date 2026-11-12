@@ -43,8 +43,6 @@ export default function KotClient({
   );
 
   useEffect(() => {
-    // Auto-refresh every 20 seconds so new orders pop onto the kitchen screen.
-    // router.refresh() re-runs the server page and streams fresh tickets.
     const t = setInterval(() => router.refresh(), 20000);
     return () => clearInterval(t);
   }, [router]);
@@ -99,7 +97,7 @@ export default function KotClient({
                 key={o.id}
                 className="rounded-3xl border-2 border-cream/20 bg-white p-5 shadow-xl relative overflow-hidden"
               >
-                {/* priority stripe */}
+
                 <div
                   className={`absolute top-0 left-0 right-0 h-2 ${
                     o.status === "placed"
@@ -159,7 +157,7 @@ export default function KotClient({
                     </p>
                   )}
 
-                  {/* items - big and clear for the kitchen */}
+
                   <ul className="mt-2 space-y-1.5">
                     {o.items.map((it) => (
                       <li key={it.item_name + it.qty} className="border-b border-[#2b2118]/10 pb-1 last:border-0">

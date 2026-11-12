@@ -37,8 +37,6 @@ export default async function BillPage({
 
   const lines = items ?? [];
   const subtotal = lines.reduce((n, l) => n + l.qty * l.unit_price_inr, 0);
-  // Stored at order time (source of truth). Legacy rows predate the columns:
-  // fall back to the live zone rule with the flat fee.
   const distKm =
     typeof order.distance_km === "number" ? order.distance_km : null;
   const delivery =
@@ -48,7 +46,6 @@ export default async function BillPage({
       : subtotal >= settings.freeDeliveryAt || subtotal === 0
         ? 0
         : settings.deliveryFee;
-  // POS bills: total_inr = subtotal − discount (stored at charge time).
   const discount = Math.max(0, Math.min(subtotal, subtotal - order.total_inr));
   const charges = typeof order.charges_inr === "number" ? order.charges_inr : 0;
   const grand = order.total_inr + charges + delivery;
@@ -77,7 +74,7 @@ export default async function BillPage({
           id="bill"
           className="overflow-hidden rounded-3xl border border-cream/20 bg-white text-[#2b2118] shadow-2xl"
         >
-          {/* header */}
+
           <div className="bg-[#241a10] px-6 py-6 text-center text-[#faf3e6]">
             <span className="relative mx-auto block h-16 w-16 overflow-hidden rounded-full ring-2 ring-gold/60">
               <Image src="/logo.jpg" alt="The Bite Tale logo" fill sizes="64px" className="object-cover" />
@@ -91,7 +88,7 @@ export default async function BillPage({
             </p>
           </div>
 
-          {/* meta */}
+
           <div className="flex items-center justify-between border-b border-dashed border-[#2b2118]/20 px-6 py-3 text-xs font-bold">
             <span className="flex items-center gap-2">
               #{order.id.slice(0, 8).toUpperCase()}
@@ -116,14 +113,14 @@ export default async function BillPage({
             </p>
           )}
 
-          {/* customer */}
+
           <div className="border-b border-dashed border-[#2b2118]/20 px-6 py-3 text-sm">
             <p className="font-bold">{order.customer_name}</p>
             <p className="text-sand">{order.customer_phone}</p>
             <p className="mt-1 text-[13px] leading-snug text-sand">{order.address}</p>
           </div>
 
-          {/* items */}
+
           <ul className="px-6 py-3">
             {lines.map((l) => (
               <li key={l.id} className="py-1 text-sm">
@@ -179,7 +176,7 @@ export default async function BillPage({
             </p>
           </div>
 
-          {/* footer */}
+
           <div className="bg-[#faf3e6] px-6 py-4 text-center">
             <p className="font-display text-lg font-black">Dhonnobad for ordering!</p>
             <p className="mt-1 text-xs text-sand">

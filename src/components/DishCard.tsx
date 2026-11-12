@@ -8,7 +8,6 @@ import { ArrowRight, Bike, Check, Minus, Plus, Star, X } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { addOnNames, formatINR, unitPrice, type MenuItem } from "@/lib/dishes";
 
-// Hydration-safe "are we in the browser yet?" (no setState-in-effect).
 const noSubscribe = () => () => {};
 
 export function VegMark({ veg }: { veg: boolean }) {
@@ -28,20 +27,14 @@ export function VegMark({ veg }: { veg: boolean }) {
 
 export default function DishCard({ item, index }: { item: MenuItem; index?: number }) {
   const { lines, add, setQty } = useCart();
-  // Stepper lines are the plain-quantity rows (no add-ons) — prices there are
-  // the bare dish price. Add-on dishes manage themselves via the sheet below.
   const plainLine = lines.find((l) => l.id === item.id && l.addons.length === 0);
   const [justAdded, setJustAdded] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const popTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (popTimer.current) clearTimeout(popTimer.current); }, []);
 
-  // Stable identity for the sheet: its Escape/scroll-lock effect subscribes
-  // on [open, onClose], so a fresh closure every render would thrash it.
   const closeSheet = useCallback(() => setSheetOpen(false), []);
 
-  // A dish the kitchen has switched off stays on the menu — it is just
-  // marked "Not available" and cannot be ordered.
   const available = item.is_available !== false;
   const hasAddOns = (item.add_ons?.length ?? 0) > 0;
 
@@ -136,8 +129,6 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
               Not available
             </span>
           ) : hasAddOns ? (
-            // Dishes with options open the chooser sheet instead of adding
-            // silently — one cart line per bespoke combination.
             <button
               onClick={() => setSheetOpen(true)}
               aria-label={`Add ${item.name} to your cart`}
@@ -215,11 +206,6 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
   );
 }
 
-/**
- * Add-on chooser: tick the extras, watch the total move, then
- * push one line into the cart. Only add-on IDs travel to the server — the
- * database re-prices everything, so the sheet can never lie about money.
- */
 export function AddOnSheet({
   item,
   open,
@@ -237,8 +223,6 @@ export function AddOnSheet({
 
   const [chosen, setChosen] = useState<string[]>([]);
   const [qty, setQtyLocal] = useState(1);
-  // Exit animation: the sheet stays mounted while it animates out, then
-  // unmounts and only then reports closed (mirrors AnimatePresence behaviour).
   const [closing, setClosing] = useState(false);
 
   function requestClose() {
@@ -246,35 +230,23 @@ export function AddOnSheet({
   }
 
   function finalizeClose() {
-    // Order matters: tell the parent first so `open` flips to false. If we
-    // cleared `closing` first, an un-batched render would flip the sheet
-    // back to its "open" class for one frame and re-animate it in.
     onClose();
     setClosing(false);
   }
 
   useEffect(() => {
     if (!closing) return;
-    const t = setTimeout(finalizeClose, 280); // failsafe if the event is missed
+    const t = setTimeout(finalizeClose, 280);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [closing]);
 
-  // The overlay mounts into <body> via a portal. Why: the card it lives in
-  // carries a hover transform and overflow clip — a transformed ancestor
-  // becomes the containing block for `position: fixed`, so without the
-  // portal the sheet squeezes into the card's box and snaps back and forth
-  // between card-box and viewport as the hover state toggles. Portalled to
-  // the body, the sheet always covers the screen, no matter what animates
-  // underneath. null on the server / before hydration.
   const portalNode = useSyncExternalStore(
     noSubscribe,
     () => document.body,
     () => null
   );
 
-  // Escape closes the sheet; focus lands on the close button so keyboard
-  // users are never trapped. Background scroll locks while it is open.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -303,8 +275,6 @@ export function AddOnSheet({
     add(item.id, qty, chosen);
     setChosen([]);
     setQtyLocal(1);
-    // Defer close/added to let the button press + exit animation start
-    // before the parent re-renders. Prevents flicker/glitch.
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         requestClose();
@@ -318,15 +288,9 @@ export function AddOnSheet({
     .filter((l) => l.id === item.id && l.addons.length > 0)
     .slice(0, 3);
 
-  // CSS classes for enter/exit (defined in globals.css). The exit animation is
-  // keyed off `closing`, NOT `open`: the parent only flips `open` to false
-  // after the exit has finished, so keying off `open` would never play it.
   const scrimClass = `pointer-events-auto absolute inset-0 bg-black/60 backdrop-blur-sm ${closing ? "scrim-out" : "scrim-in"}`;
   const sheetClass = `pointer-events-auto relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border border-cream/10 bg-coal shadow-2xl sm:max-w-md sm:rounded-3xl ${closing ? "sheet-out" : "sheet-in"}`;
 
-  // Mount ONLY while the sheet is open or animating out. Rendering it always
-  // would stack one overlay per dish on the menu page (a black wall of
-  // scrims with the last dish's sheet on top).
   if (!portalNode) return null;
   if (!open && !closing) return null;
 
@@ -343,8 +307,6 @@ export function AddOnSheet({
         aria-modal="true"
         aria-label={`Add extras to ${item.name}`}
         onAnimationEnd={(e) => {
-          // Only the sheet's own exit animation counts — child animations
-          // bubble up here too.
           if (closing && e.target === e.currentTarget) finalizeClose();
         }}
       >
@@ -463,7 +425,5 @@ export function AddOnSheet({
     </div>
   );
 
-  // SSR-safe: the portal target only exists in the browser, and the sheet is
-  // closed during hydration anyway (it opens on user click).
   return createPortal(sheet, portalNode);
 }

@@ -2,8 +2,6 @@ import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_SETTINGS } from "@/lib/settings-shared";
 import { NextResponse } from "next/server";
 
-// site_settings rows are snake_case DB keys; map them onto the camelCase
-// SiteSettings shape so every consumer (footer, cart drawer) gets one shape.
 const KEY_MAP: Record<string, string> = {
   phone: "phone",
   phones: "phones",
@@ -49,12 +47,10 @@ export async function GET() {
     if (target === "acceptingOrders") {
       obj[target] = row.value === "true";
     } else if (target === "phones") {
-      // Stored as JSON; parse defensively, never crash the route.
       try {
         const parsed = JSON.parse(row.value);
         if (Array.isArray(parsed)) obj[target] = parsed;
       } catch {
-        /* keep the default */
       }
     } else if (NUMERIC.has(target)) {
       obj[target] = Number(row.value);

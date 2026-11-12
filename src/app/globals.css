@@ -19,7 +19,6 @@
   color: #faf3e6;
 }
 
-/* giant footer wordmark */
 .footer-giant {
   font-family: var(--font-display);
   font-weight: 900;
@@ -41,7 +40,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* whisper-soft warm paper texture */
 body::before {
   content: "";
   position: fixed;
@@ -59,17 +57,12 @@ body::before {
   border-radius: 6px;
 }
 
-/* The shop search field is the one control without a gold focus ring — the
-   blinking caret is its focus cue. This rule is unlayered and important so it
-   beats the global :focus-visible rule above (Tailwind utilities live in
-   @layer utilities and lose to unlayered CSS regardless of specificity). */
 .no-focus-ring:focus,
 .no-focus-ring:focus-visible {
   outline: none !important;
   box-shadow: none !important;
 }
 
-/* premium surface: white card, hairline border, deep warm shadow */
 .premium-card {
   background: #ffffff;
   border: 1px solid rgba(43, 33, 24, 0.1);
@@ -83,7 +76,6 @@ body::before {
   font-family: var(--font-display);
 }
 
-/* film grain */
 .grain::after {
   content: "";
   position: fixed;
@@ -94,7 +86,6 @@ body::before {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* marquee */
 @keyframes marquee {
   from {
     transform: translateX(0);
@@ -107,7 +98,6 @@ body::before {
   animation: marquee 28s linear infinite;
 }
 
-/* slow float for hero glows */
 @keyframes drift {
   0%,
   100% {
@@ -121,8 +111,6 @@ body::before {
   animation: drift 9s ease-in-out infinite;
 }
 
-/* gentle levitation for the hero food stack — two photos bob on
-   different rhythms so the pair feels like it's drifting in air */
 .animate-float {
   animation: float 5s ease-in-out -1s infinite alternate;
   will-change: transform;
@@ -146,7 +134,6 @@ body::before {
   }
 }
 
-/* card art patterns per category */
 .dish-art {
   position: relative;
   overflow: hidden;
@@ -172,7 +159,6 @@ body::before {
   mask-image: radial-gradient(circle at 50% 40%, black 30%, transparent 78%);
 }
 
-/* ── Printable bills (admin): only the receipt prints ── */
 @media print {
   body * {
     visibility: hidden;
@@ -194,7 +180,6 @@ body::before {
   }
 }
 
-/* thin scrollbar for drawers */
 .nice-scroll::-webkit-scrollbar {
   width: 6px;
 }
@@ -203,12 +188,10 @@ body::before {
   border-radius: 99px;
 }
 
-/* ── Festival themes: banner + effects only (site stays light) ── */
 .festival-banner p {
   color: #faf3e6;
 }
 
-/* festival announcement strip */
 .festival-banner {
   position: relative;
   z-index: 50;
@@ -245,7 +228,6 @@ body::before {
   to { background-position: 200% 0; }
 }
 
-/* ── Festival particle effects (deterministic, SSR-safe) ── */
 .fx-field {
   position: fixed;
   inset: 0;
@@ -310,7 +292,6 @@ body::before {
   50% { transform: scale(1.15); opacity: 0.7; }
 }
 
-/* ── Boot loader (pure CSS — shows on full load/reload, then hides) ── */
 .boot-loader {
   position: fixed;
   inset: 0;
@@ -363,7 +344,6 @@ body::before {
   100% { transform: translateX(460%); }
 }
 
-/* ── Ambient ember fireflies (always on, deterministic) ── */
 .ember-field {
   position: fixed;
   inset: 0;
@@ -385,7 +365,6 @@ body::before {
   100% { transform: translate3d(-2vw, -108vh, 0) scale(0.5); opacity: 0; }
 }
 
-/* empty-cart speech bubble (stays dark for contrast) */
 .speech-bubble {
   position: relative;
   background: #2b2118;
@@ -401,7 +380,6 @@ body::before {
   background: #2b2118;
 }
 
-/* ── Route transition: gold progress + curtain wipe ── */
 .page-progress {
   position: fixed;
   top: 0;
@@ -459,7 +437,6 @@ body::before {
   85%, 100% { opacity: 0; transform: scale(1.05); }
 }
 
-/* empty-cart mascot + emoji storm */
 .mascot-bounce {
   animation: mascot-bounce 2.8s ease-in-out infinite;
 }
@@ -484,7 +461,6 @@ body::before {
   50% { transform: translateY(-5px) rotate(1.5deg); }
 }
 
-/* cart badge pop when the count changes */
 .badge-pop {
   animation: badge-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -494,7 +470,7 @@ body::before {
   100% { transform: scale(1); }
 }
 
-/* ── 404 cartoon: lazy bob for the lost-plate mascot ── */
+
 @keyframes plate-bob {
   0%,
   100% {
@@ -508,8 +484,7 @@ body::before {
   animation: plate-bob 3.4s ease-in-out infinite;
 }
 
-/* ── Reduced motion: respect the OS setting (accessibility) ──
-   Kills decorative animation & smooth scroll, keeps everything usable. */
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -535,11 +510,6 @@ body::before {
   }
 }
 
-/* ========================================================================
-   NEW: CSS-only animations (replacing framer-motion) — exact same look/timings
-   ======================================================================== */
-
-/* ── Section entrance: rise + blur fade-in (replaces fadeUp) ── */
 @keyframes rise-in {
   0% {
     opacity: 0;
@@ -568,7 +538,6 @@ body::before {
   }
 }
 
-/* ── Word reveal: each word slides up from below (hero h1) ── */
 .reveal-word {
   overflow: hidden;
 }
@@ -592,7 +561,6 @@ body::before {
   }
 }
 
-/* ── PageTransition cover panel (exact same 1.1s multi-stop timing) ── */
 @keyframes cover-panel {
   0%   { transform: translateY(100%); }
   36%  { transform: translateY(0); }
@@ -612,7 +580,6 @@ body::before {
   animation: cover-content 1.1s cubic-bezier(0.65, 0, 0.35, 1) forwards;
 }
 
-/* ── Page enter: slight rise + fade (content after cover lands) ── */
 @keyframes page-enter-in {
   0%   { opacity: 0; transform: translateY(18px); }
   100% { opacity: 1; transform: translateY(0); }
@@ -630,7 +597,6 @@ body::before {
   100% { transform: scaleX(1); opacity: 0; }
 }
 
-/* ── MobileCartBar slide-up ── */
 @keyframes mcart-in {
   0%   { opacity: 0; transform: translateY(100%); }
   100% { opacity: 1; transform: translateY(0); }
@@ -639,8 +605,6 @@ body::before {
   animation: mcart-in 0.35s ease forwards;
 }
 
-/* ── WhatsApp floating button (bottom-right) ──
-   .mcart-bar handles the entrance slide; this adds a soft attention ring. */
 .wa-fab {
   will-change: transform;
 }
@@ -661,7 +625,6 @@ body::before {
   .wa-fab::after { animation: none !important; }
 }
 
-/* ── Add-on sheet (DishCard) enter/exit ── */
 @keyframes sheet-in {
   0%   { opacity: 0; transform: translateY(80px); }
   100% { opacity: 1; transform: translateY(0); }
@@ -678,8 +641,7 @@ body::before {
   0%   { opacity: 1; }
   100% { opacity: 0; }
 }
-/* `forwards` is essential: without it the element snaps back to its base
-   style the moment the animation ends (sheet reappears, scrim stays black). */
+
 .sheet-in {
   animation: sheet-in 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
@@ -695,9 +657,6 @@ body::before {
   pointer-events: none;
 }
 
-/* ── CartDrawer scrim/panel (always mounted, class-toggled) ──
-   Transitions, not keyframes: a keyframe exit starts at opacity 1, which
-   would flash a black sheet over the page on every mount. */
 .cart-scrim {
   opacity: 0;
   pointer-events: none;
@@ -715,7 +674,6 @@ body::before {
   transform: translateX(0);
 }
 
-/* ── Cart item mount animation (replaces layout + spring) ── */
 @keyframes cart-item-in {
   0%   { opacity: 0; transform: translateX(60px) scale(0.96); }
   100% { opacity: 1; transform: translateX(0) scale(1); }
@@ -724,7 +682,6 @@ body::before {
   animation: cart-item-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
-/* ── Qty pop (Casio style) ── */
 @keyframes qty-pop {
   0%   { transform: scale(1.4); }
   100% { transform: scale(1); }
@@ -733,14 +690,10 @@ body::before {
   animation: qty-pop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* ── Free delivery progress bar (CSS transition, was framer spring) ── */
 .free-bar {
   transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* ── Boot loader: skip when already seen this session (data-boot="off") ──
-     Also shorten the visible time: was 1.6s delay + 0.5s fade = 2.1s total.
-     Now 0.9s delay + 0.35s fade = ~1.25s, and skipped entirely on revisit. */
 html[data-boot="off"] .boot-loader {
   display: none !important;
 }

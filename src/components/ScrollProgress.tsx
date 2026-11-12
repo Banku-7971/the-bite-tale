@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-// Thin gold reading-progress line pinned to the bottom of the sticky header.
-// Pure transform updates on scroll (no layout thrash), hidden at the very top.
 export default function ScrollProgress() {
   const [pct, setPct] = useState(0);
 

@@ -1,18 +1,9 @@
-// Server-side geocoding (OpenStreetMap Nominatim).
-//
-// Runs on the server only, so customer addresses never leave the browser
-// and the request carries a proper identifying User-Agent as the OSM usage
-// policy requires (the old browser-side call had neither and was easy to
-// bypass by simply not sending coordinates).
-//
-// The result is the AUTHORITATIVE distance used for delivery pricing —
-// client-supplied coordinates are only ever a display hint.
 
 import { SITE_URL } from "@/lib/site";
 
 export type GeoPoint = { lat: number; lng: number };
 
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const cache = new Map<string, { point: GeoPoint; at: number }>();
 
 function cacheGet(key: string): GeoPoint | null {
@@ -30,11 +21,6 @@ function cacheSet(key: string, point: GeoPoint): void {
   cache.set(key, { point, at: Date.now() });
 }
 
-/**
- * Best-effort lookup of an address to coordinates.
- * Returns null when the address cannot be resolved — callers must treat that
- * as "distance unknown", never as "distance zero".
- */
 export async function geocodeAddress(address: string): Promise<GeoPoint | null> {
   const query = address.trim().replace(/\s+/g, " ");
   if (query.length < 10) return null;
@@ -57,7 +43,6 @@ export async function geocodeAddress(address: string): Promise<GeoPoint | null> 
       signal: ctrl.signal,
       headers: {
         Accept: "application/json",
-        // OSM Nominatim usage policy: identify the application.
         "User-Agent": `TheBiteTale/1.0 (+${SITE_URL})`,
       },
     });

@@ -12,7 +12,6 @@ export type StatusResult = {
   closedNote?: string;
 };
 
-/** Global kill switch — pause or resume the whole kitchen. */
 export async function setAcceptingOrders(
   accepting: boolean
 ): Promise<StatusResult> {
@@ -32,7 +31,6 @@ export async function setAcceptingOrders(
   return { ok: true, accepting };
 }
 
-/** The message customers see while the kitchen is paused. */
 export async function setClosedNote(note: string): Promise<StatusResult> {
   if (!(await getAdminUser())) return { ok: false, error: "Not allowed." };
 
@@ -48,7 +46,6 @@ export async function setClosedNote(note: string): Promise<StatusResult> {
   return { ok: true, closedNote: clean };
 }
 
-/** Pause or resume a single dish without opening the editor. */
 export async function setDishAvailable(
   id: string,
   available: boolean
@@ -60,8 +57,6 @@ export async function setDishAvailable(
 
   const supabase = await createClient();
 
-  // Preferred path: the SECURITY DEFINER RPC, which checks is_admin()
-  // itself and is immune to the table's row policies.
   const { data, error } = await supabase.rpc("set_dish_availability", {
     p_id: id,
     p_available: available,
@@ -77,8 +72,6 @@ export async function setDishAvailable(
     return { ok: true, accepting: available };
   }
 
-  // The RPC is not installed yet (supabase/menu-availability-fix.sql has not
-  // been run). Fall back to a direct write so the panel still works.
   if (error.code === "PGRST202" || /does not exist/i.test(error.message)) {
     const { error: directError } = await supabase
       .from("menu_items")
@@ -101,7 +94,6 @@ export async function setDishAvailable(
   return { ok: false, error: "Could not update the dish." };
 }
 
-/** Bulk availability — used by the "hide all" / "show all" buttons. */
 export async function setAllDishesAvailable(
   available: boolean
 ): Promise<StatusResult> {
@@ -122,7 +114,6 @@ export async function setAllDishesAvailable(
     return { ok: true, accepting: available };
   }
 
-  // RPC not installed yet — fall back to a direct write.
   if (error.code === "PGRST202" || /does not exist/i.test(error.message)) {
     const { error: directError } = await supabase
       .from("menu_items")

@@ -71,8 +71,6 @@ export default function CheckoutClient({
   const [coords, setCoords] = useState<Coords | null>(null);
   const [locating, setLocating] = useState(false);
   const [locNote, setLocNote] = useState<string | null>(null);
-  // Bot traps: honeypot (humans never see/fill it) + timestamp of the
-  // visitor's first interaction with the form (event handler, not render).
   const [website, setWebsite] = useState("");
   const [renderedAt, setRenderedAt] = useState(0);
   function stamp() {
@@ -93,10 +91,6 @@ export default function CheckoutClient({
     0
   );
 
-  // Delivery quote comes from the SERVER (it prices from the address, not
-  // from anything the browser can lie about) — so the number shown here is
-  // exactly the number charged at submit time. The quote is tagged with the
-  // address it was computed for, so a stale quote can never be shown.
   const [quote, setQuote] = useState<{
     addr: string;
     fee: number;
@@ -171,8 +165,6 @@ export default function CheckoutClient({
       return;
     }
     startTransition(async () => {
-      // Only dishes that still exist (ignores stale saved IDs); add-ons go as
-      // IDs and get re-priced server-side.
       const valid = detailed.map((l) => ({
         id: l.id,
         qty: l.qty,
@@ -442,7 +434,7 @@ export default function CheckoutClient({
         )}
       </div>
 
-      {/* summary */}
+
       <div className="h-fit premium-card p-6">
         <h2 className="font-display text-xl font-semibold">Order summary</h2>
         <ul className="mt-4 space-y-3">

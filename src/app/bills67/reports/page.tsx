@@ -56,7 +56,6 @@ export default async function ReportsPage({
 
   const byType = (t: string) => live.filter((o) => (o.order_type ?? "delivery") === t);
 
-  // item-wise
   const dishAgg = new Map<string, { qty: number; revenue: number }>();
   for (const l of lines) {
     const cur = dishAgg.get(l.item_name) ?? { qty: 0, revenue: 0 };
@@ -87,7 +86,7 @@ export default async function ReportsPage({
             {from === to ? from : `${from} → ${to}`} · Kolkata days
           </p>
         </div>
-        {/* GET form — no JS needed */}
+
         <form className="flex flex-wrap items-center gap-2" action="/bills67/reports">
           <input
             type="date"
@@ -110,7 +109,7 @@ export default async function ReportsPage({
         </form>
       </div>
 
-      {/* KPIs */}
+
       <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <KPI label="Bills (live)" value={String(live.length)} />
         <KPI label="Gross collected" value={formatINR(gross)} />
@@ -126,7 +125,7 @@ export default async function ReportsPage({
         />
       </div>
 
-      {/* splits */}
+
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
         <div className="premium-card p-5">
           <h2 className="font-display text-base font-bold">By order type</h2>
@@ -193,7 +192,7 @@ export default async function ReportsPage({
         </div>
       </div>
 
-      {/* item-wise */}
+
       <div className="mt-8">
         <h2 className="font-display text-lg font-bold">Item-wise sales</h2>
         {dishRows.length === 0 ? (
@@ -224,7 +223,7 @@ export default async function ReportsPage({
         )}
       </div>
 
-      {/* discounted bills */}
+
       {discountedBills.length > 0 && (
         <div className="mt-8">
           <h2 className="font-display text-lg font-bold">Discounted bills</h2>
@@ -247,7 +246,7 @@ export default async function ReportsPage({
         </div>
       )}
 
-      {/* cancelled */}
+
       {cancelled.length > 0 && (
         <div className="mt-8">
           <h2 className="font-display flex items-center gap-2 text-lg font-bold">

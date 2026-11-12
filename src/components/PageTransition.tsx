@@ -3,10 +3,6 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-// Full-screen lift transition, replayed on every navigation: a night panel
-// rises with a gold leading edge and giant outlined type, holds, lifts away,
-// and the new page springs in only after the cover lands. Pure CSS — the
-// timings mirror the original JS animation exactly.
 export default function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 

@@ -8,8 +8,6 @@ import { DEFAULT_SETTINGS, type PhoneRow } from "@/lib/settings-shared";
 
 export type SaveResult = { ok: boolean; error?: string };
 
-// Parse the admin repeater's rows (submitted as JSON in "phones").
-// Falls back to the legacy single "phone" field for old submissions.
 function parsePhoneRows(formData: FormData, legacy: string): PhoneRow[] {
   const raw = formData.get("phones");
   if (typeof raw === "string" && raw.trim()) {
@@ -25,7 +23,6 @@ function parsePhoneRows(formData: FormData, legacy: string): PhoneRow[] {
         if (rows.length) return rows;
       }
     } catch {
-      // fall through to the legacy field
     }
   }
   if (legacy.trim()) {
@@ -36,7 +33,6 @@ function parsePhoneRows(formData: FormData, legacy: string): PhoneRow[] {
   return DEFAULT_SETTINGS.phones;
 }
 
-// Only known keys, strictly validated — unknown keys are ignored.
 export async function saveSettings(
   formData: FormData
 ): Promise<SaveResult> {
@@ -78,8 +74,6 @@ export async function saveSettings(
   const supabase = await createClient();
   const rows = [
     { key: "phone", value: phone },
-    // The repeater's source of truth. "phone" stays as row 1's value so
-    // older readers (cached pages, schema) keep working without changes.
     { key: "phones", value: JSON.stringify(phones) },
     { key: "address", value: address },
     { key: "hours", value: hours },
@@ -98,7 +92,6 @@ export async function saveSettings(
     .upsert(rows, { onConflict: "key" });
   if (error) return { ok: false, error: "Save failed. Try again." };
 
-  // Expire the cached settings immediately so the change is live at once.
   updateTag(SETTINGS_TAG);
   revalidatePath("/", "layout");
   return { ok: true };

@@ -2,11 +2,6 @@
 
 import { Turnstile } from "react-turnstile";
 
-// Checkbox CAPTCHA. `resetKey` remounts (resets) the widget — bump it
-// whenever the server rejects the token.
-//
-// `action` binds the token to one purpose (login / checkout / admin_login)
-// so a token solved on one form cannot be replayed on another.
 export default function Captcha({
   onToken,
   resetKey,

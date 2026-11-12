@@ -11,7 +11,6 @@ import type { Metadata } from "next";
 import { canonical } from "@/lib/site";
 
 export const metadata: Metadata = {
-  // `absolute` so the root title template doesn't duplicate the brand.
   title: {
     absolute: "Kolkata's Best Food Shop — The Bite Tale | Order Food Online",
   },

@@ -33,9 +33,6 @@ function parseTags(raw: string): string[] {
     .slice(0, 6);
 }
 
-/** Admin add-on syntax: one per line — "Extra Egg | 10". Parsed on the
- * server into JSON; ids derive from the name so re-saves keep stable ids
- * (existing carts/map keys stay valid across edits). */
 type AddOnRow = { id: string; name: string; price: number };
 type AddOnParse =
   | { ok: true; addons: AddOnRow[] | null }
@@ -87,17 +84,9 @@ function pathFromPublicUrl(url: string | null): string | null {
   return i === -1 ? null : url.slice(i + BUCKET.length + 1);
 }
 
-/**
- * Detect the real image type from its magic bytes.
- * The browser-supplied MIME type is attacker-controlled, so the bytes are
- * the only trustworthy signal — and they decide the Content-Type the file
- * is served with.
- */
 function sniffImageType(bytes: Uint8Array): "jpg" | "png" | "webp" | null {
   if (bytes.length < 12) return null;
-  // JPEG: FF D8 FF
   if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "jpg";
-  // PNG: 89 50 4E 47 0D 0A 1A 0A
   if (
     bytes[0] === 0x89 &&
     bytes[1] === 0x50 &&
@@ -109,7 +98,6 @@ function sniffImageType(bytes: Uint8Array): "jpg" | "png" | "webp" | null {
     bytes[7] === 0x0a
   )
     return "png";
-  // WEBP: "RIFF" ???? "WEBP"
   if (
     bytes[0] === 0x52 &&
     bytes[1] === 0x49 &&
@@ -181,7 +169,6 @@ export async function saveDish(formData: FormData): Promise<DishResult> {
 
   let dishIdForMods: string | null = null;
 
-  // Category must really exist.
   const { data: cat } = await supabase
     .from("categories")
     .select("id")
@@ -196,7 +183,6 @@ export async function saveDish(formData: FormData): Promise<DishResult> {
     }
 
     if (id) {
-      // UPDATE — keep existing slug + photo unless replaced.
       const { data: cur } = await supabase
         .from("menu_items")
         .select("id,image_url")
@@ -224,10 +210,8 @@ export async function saveDish(formData: FormData): Promise<DishResult> {
         if (old) await supabase.storage.from(BUCKET).remove([old]).catch(() => {});
       }
 
-      // Dish id is known for updates.
       dishIdForMods = id;
     } else {
-      // INSERT — unique slug.
       const base = slugify(name) || "dish";
       let slug = base;
       for (let i = 0; i < 5; i++) {
@@ -261,7 +245,6 @@ export async function saveDish(formData: FormData): Promise<DishResult> {
       dishIdForMods = inserted.id;
     }
 
-    // Link modifier groups to this dish (replace all).
     if (dishIdForMods) {
       await supabase
         .from("menu_item_modifier_groups")
@@ -283,7 +266,6 @@ export async function saveDish(formData: FormData): Promise<DishResult> {
     return { ok: false, error: e instanceof Error ? e.message : "Save failed." };
   }
 
-  // Expire every cached menu read immediately (shop, dish pages, sitemap).
   updateTag(MENU_TAG);
   revalidatePath("/admin67/menu");
   revalidatePath("/shop");

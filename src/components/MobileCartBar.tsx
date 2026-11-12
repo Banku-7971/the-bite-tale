@@ -6,13 +6,10 @@ import { ShoppingBag } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { formatINR, unitPrice, type MenuItem } from "@/lib/dishes";
 
-// Hydration-safe "is this a real browser yet?" check (no setState in effects).
 const emptySubscribe = () => () => {};
 const mounted = () => true;
 const notMounted = () => false;
 
-// Thumb-reachable cart summary on phones. Appears the moment the cart has
-// items, hides again when empty or on checkout/order pages (no duplicate CTAs).
 export default function MobileCartBar({
   menu,
   acceptingOrders = true,
@@ -36,8 +33,6 @@ export default function MobileCartBar({
     return m;
   }, [menu]);
 
-  // Add-on aware: each line prices base + its kept add-ons (unknown ids that
-  // the kitchen removed fall off quietly).
   const total = lines.reduce((s, l) => {
     const item = itemsOf.get(l.id);
     if (!item || availableOf.get(l.id) === false) return s;

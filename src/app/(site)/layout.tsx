@@ -12,15 +12,12 @@ async function getYear() {
   return new Date().getFullYear();
 }
 
-// Festival state refreshes every few minutes (dates flip at midnight IST).
 async function getFestival(): Promise<FestivalState> {
   "use cache";
   cacheLife("minutes");
   return getFestivalState(new Date());
 }
 
-// Public site shell: navbar + cart + footer around shop pages only.
-// Admin routes use their own layout and never load this.
 export default async function SiteLayout({
   children,
 }: {
@@ -38,7 +35,6 @@ export default async function SiteLayout({
     getSiteSettings().catch(() => null),
   ]);
 
-  // Price range follows the live menu instead of a hardcoded string.
   const prices = menu
     .map((m) => m.price_inr)
     .filter((p) => Number.isFinite(p) && p > 0);
@@ -63,7 +59,6 @@ export default async function SiteLayout({
       postalCode: "700006",
       addressCountry: "IN",
     },
-    // Local-pack signals: exact kitchen location + the areas actually served.
     geo: {
       "@type": "GeoCoordinates",
       latitude: kitLat,
@@ -115,8 +110,6 @@ export default async function SiteLayout({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          // Escape `<` so an address containing `</script>` can't break out
-          // of this element and execute sitewide.
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />

@@ -1,22 +1,3 @@
-// Festival engine — drives auto-themes, greetings, quotes & effects.
-//
-// COVERAGE: 2026–2030 ("5 seasons"). Lunar dates drift yearly, so tables are
-// per-year. SOURCES (verified Oct 2026):
-// - Durga Puja day tables: drikpanchang year calendars (tithi labels) blended
-//   with majority Bengal-press observance (Bodhon-eve = Panchami).
-//   2026 press consensus kept verbatim (Panchami 16 … Dashami 21 Oct).
-// - Mahalaya: 2026 Oct 10 (unanimous); 2027 Sep 29 (calendarlabs +
-//   publicholidays); 2028 Sep 18 (publicholidays); 2029 Oct 7 (hindusphere +
-//   prokerala + astrosage + drikpanchang); 2030 Sep 27 (drikpanchang).
-// - Diwali main day (Lakshmi/Kali Puja): 2026 Nov 8; 2027 Oct 29; 2028 Oct 17;
-//   2029 Nov 5 (prokerala + testbook over calendardate's Nov 12);
-//   2030 Oct 26 (testbook, single source). Dhanteras = main−2,
-//   Chhoti = main−1, Bhai Dooj = main+2 (structural, every year).
-// - Holi: 2026 Dahan Mar 3 / Dol Mar 4; 2027 Dahan Mar 21 / Dol Mar 22;
-//   2028 Dahan Mar 10 / Dol Mar 11; 2029 Dahan Feb 28 / Dol Mar 1 (majority;
-//   Purnima straddles Feb 28–Mar 1); 2030 Dahan Mar 19 / Dol Mar 20.
-// - Pohela Boishakh Apr 14–16, Christmas Dec 24–26, New Year Dec 31–Jan 2:
-//   fixed Gregorian dates, all years.
 
 export type FestivalId =
   | "puja"
@@ -30,25 +11,17 @@ export type FestivalId =
 
 export type FestivalState = {
   id: FestivalId | null;
-  /** e.g. "Shubho Ashtami" — null when no festival. */
   greeting: string | null;
-  /** e.g. "Maha Ashtami" — the exact day name, Puja season only. */
   dayName: string | null;
-  /** Quote of the moment (server-picked). */
   quote: string;
-  /** Full rotation pool (client cycles through these). */
   pool: string[];
-  /** 5-minute wall-clock bucket (server time — everyone agrees). */
   bucket: number;
-  /** IST time of day (server time). */
   daypart: "Morning" | "Noon" | "Afternoon" | "Evening" | "Night";
-  /** Visual effect set. */
   fx: "petals" | "sparks" | "gulal" | "glow" | "snow" | "none";
 };
 
 type DayInfo = { day: string; quote: string };
 
-// ── Shared quotes (same greeting every year is correct — these are wishes) ──
 const Q = {
   mahalaya: "Shubho Mahalaya — Birendra Krishna Bhadra on the radio, Maa wakes.",
   panchami: "Shubho Panchami — pandals unveil tonight.",
@@ -72,7 +45,6 @@ const Q = {
   newyear: "Happy New Year — notun bochor, notun khaabar.",
 };
 
-// Rotating pools (10-minute buckets — see getFestivalState).
 const MAA_ASCHE_POOL = [
   "Maa asche — shiuli falls, kaash sways, the countdown is on.",
   "Maa asche — pandal bamboo rises over Kolkata.",
@@ -143,12 +115,10 @@ const DEFAULT_QUOTES = [
   "Khide lagle lojja kiser?",
 ];
 
-// ── Per-year tables. Puja = exact days + range ends; anything inside the
-// range without a named day is Devi Paksha countdown (rotating pool). ──
 type PujaYear = {
-  mahalaya: string; // MM-DD
-  bijoya: string; // MM-DD
-  days: Record<string, DayInfo>; // MM-DD -> named day (Panchami..Dashami)
+  mahalaya: string;
+  bijoya: string;
+  days: Record<string, DayInfo>;
 };
 
 const PUJA_YEARS: Record<string, PujaYear> = {
@@ -304,8 +274,6 @@ const POHELA: Record<string, DayInfo> = {
   "04-16": { day: "Noboborsho", quote: Q.noboborshoWeek },
 };
 
-// Saraswati Puja (Vasant Panchami) — verified per year:
-// 2026 Jan 23; 2027 Feb 11; 2028 Jan 31; 2029 Jan 19; 2030 Feb 7.
 const SARASWATI_YEARS: Record<string, string> = {
   "2026": "01-23",
   "2027": "02-11",
@@ -314,7 +282,6 @@ const SARASWATI_YEARS: Record<string, string> = {
   "2030": "02-07",
 };
 
-/** YYYY-MM-DD + MM-DD + day-of-year + IST hour in Asia/Kolkata. */
 export function kolkataParts(now: Date): {
   key: string;
   year: string;
@@ -341,7 +308,7 @@ export function kolkataParts(now: Date): {
       hour12: false,
     }).format(now)
   );
-  if (hour === 24) hour = 0; // midnight quirk in some implementations
+  if (hour === 24) hour = 0;
   return {
     key,
     year,
@@ -363,8 +330,6 @@ type InnerState = Omit<FestivalState, "bucket" | "daypart">;
 
 function getFestivalStateInner(now: Date): InnerState {
   const { year, mmdd } = kolkataParts(now);
-  // 10-minute rotation bucket — quotes change ~every 10 mins as the
-  // cached state revalidates.
   const bucket = Math.floor(now.getTime() / 600000);
   const spin = <T,>(pool: T[]): T => pool[bucket % pool.length];
   const fallback: InnerState = {
@@ -376,7 +341,6 @@ function getFestivalStateInner(now: Date): InnerState {
     fx: "none",
   };
 
-  // Fixed Gregorian festivals (every year).
   if (mmdd >= "12-24" && mmdd <= "12-26")
     return {
       id: "christmas",
@@ -406,7 +370,6 @@ function getFestivalStateInner(now: Date): InnerState {
       fx: "glow",
     };
 
-  // Saraswati Puja (single day, per-year table).
   if (SARASWATI_YEARS[year] === mmdd)
     return {
       id: "saraswati",
@@ -417,7 +380,6 @@ function getFestivalStateInner(now: Date): InnerState {
       fx: "glow",
     };
 
-  // National days (fixed Gregorian dates, every year).
   if (mmdd === "08-15")
     return {
       id: "national",
@@ -437,7 +399,6 @@ function getFestivalStateInner(now: Date): InnerState {
       fx: "sparks",
     };
 
-  // Lunar tables (per-year).
   const puja = PUJA_YEARS[year];
   if (puja) {
     if (mmdd === puja.mahalaya)
@@ -501,8 +462,6 @@ function getFestivalStateInner(now: Date): InnerState {
   return fallback;
 }
 
-// Public entry: inner state + wall-clock bucket + IST daypart, so every
-// visitor (and every render) agrees on time without client clock reads.
 export function getFestivalState(now: Date): FestivalState {
   const { hour } = kolkataParts(now);
   return {

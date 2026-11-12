@@ -34,7 +34,6 @@ export default function BillTools({
   const [moveTo, setMoveTo] = useState("");
   const [sharing, setSharing] = useState(false);
 
-  // ?print=1 (POS "Save & print") opens the print dialog automatically.
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
     if (sp.get("print") !== "1") return;
@@ -42,8 +41,6 @@ export default function BillTools({
     return () => clearTimeout(t);
   }, []);
 
-  // ?share=1 (share button on the Bills list) auto-opens the share sheet
-  // with the bill photo once it has painted.
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("share") !== "1") return;
     const t = setTimeout(async () => {
@@ -144,7 +141,7 @@ export default function BillTools({
         <option value="unpaid">Mark unpaid</option>
       </select>
 
-      {/* split bill */}
+
       <span className="flex items-center gap-1 rounded-full border border-cream/15 bg-white/5 px-2 py-1">
         <Layers className="h-3.5 w-3.5 text-sand/90" />
         <input
@@ -163,7 +160,7 @@ export default function BillTools({
         </button>
       </span>
 
-      {/* move table (dine-in only) */}
+
       {canMove && tablesReady && freeTables.length > 0 && (
         <span className="flex items-center gap-1 rounded-full border border-cream/15 bg-white/5 px-2 py-1">
           <Shuffle className="h-3.5 w-3.5 text-sand/90" />

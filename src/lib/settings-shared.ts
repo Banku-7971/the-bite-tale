@@ -1,16 +1,10 @@
-// Shared settings shape + defaults — safe to import anywhere
-// (server components, client components). No cache directives here.
-/** One contact row from the admin repeater. Row 1 is the primary — it
- *  powers the WhatsApp button, the footer headline and Google's schema. */
 export type PhoneRow = {
   label: string;
   number: string;
 };
 
 export type SiteSettings = {
-  /** Primary number = phones[0] (kept in sync for old readers). */
   phone: string;
-  /** All numbers, in admin-defined order. Row 1 is the primary. */
   phones: PhoneRow[];
   address: string;
   hours: string;
@@ -23,19 +17,15 @@ export type SiteSettings = {
   baseKm: number;
   perKm: number;
   maxKm: number;
-  /** Global kill switch — false means the kitchen is not taking orders. */
   acceptingOrders: boolean;
-  /** Shown to customers while the kitchen is paused. */
   closedNote: string;
 };
 
-/** Digits for tel:/wa.me links — 10-digit numbers assume India (+91). */
 export function telDigits(raw: string): string {
   const d = raw.replace(/\D/g, "");
   return d.length === 10 ? `91${d}` : d;
 }
 
-/** Primary number everywhere on the site (WhatsApp, footer, schema). */
 export function primaryNumber(s: {
   phone?: string;
   phones?: PhoneRow[];

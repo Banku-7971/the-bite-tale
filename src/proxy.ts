@@ -14,9 +14,6 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const { response, signedIn } = await updateSession(request);
   const { pathname, search } = request.nextUrl;
 
-  // Logged-out visitors never reach admin routes: real HTTP 307
-  // before any rendering happens. (Membership for logged-in users
-  // is enforced by the admin layout guard + RLS on top of this.)
   const PUBLIC_ADMIN_PATHS = ["/admin67/login", "/admin67/reset-password"];
   if (
     !signedIn &&
@@ -44,9 +41,6 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     return redirect;
   }
 
-  // ── First-party traffic tracking ─────────────────────────────────────
-  // Only real top-level document navigations are counted — RSC payloads,
-  // prefetches and static assets are skipped.
   const isDocument = request.headers.get("sec-fetch-dest") === "document";
   if (isDocument && isTrackablePath(pathname)) {
     const existingVisitor = request.cookies.get(VISITOR_COOKIE)?.value;

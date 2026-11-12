@@ -21,7 +21,6 @@ export type ComboItemRow = {
   sort_order: number;
 };
 
-/** Save a combo meal + its component items. id = null means create. */
 export async function saveComboGroup(formData: FormData): Promise<Result> {
   if (!(await getAdminUser())) return { ok: false, error: "Not allowed." };
 
@@ -46,7 +45,6 @@ export async function saveComboGroup(formData: FormData): Promise<Result> {
   if (items.length > 15)
     return { ok: false, error: "Max 15 items per combo." };
 
-  // Validate all referenced dishes exist.
   const menuItemIds = items.map((i) => i.menu_item_id).filter(Boolean);
   const supabase = await createClient();
   if (menuItemIds.length > 0) {
@@ -111,7 +109,6 @@ export async function deleteComboGroup(id: string): Promise<Result> {
   return { ok: true };
 }
 
-/** Fetch all combos with their component items (admin view). */
 export async function listComboGroups(): Promise<{
   combos: ComboGroupRow[];
   items: ComboItemRow[];

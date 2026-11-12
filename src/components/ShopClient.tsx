@@ -42,8 +42,6 @@ export default function ShopClient({
   const [suggestOpen, setSuggestOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
 
-  // Google's sitelinks searchbox sends users to /shop?q=<their words> —
-  // seed the search box from that param once on mount.
   const [qSeeded, setQSeeded] = useState(false);
   useEffect(() => {
     if (qSeeded) return;
@@ -52,7 +50,6 @@ export default function ShopClient({
     if (q) setQuery(q);
   }, [qSeeded]);
 
-  // Close the suggestion list when tapping anywhere else.
   useEffect(() => {
     function onDown(e: PointerEvent) {
       if (boxRef.current && !boxRef.current.contains(e.target as Node)) {
@@ -63,16 +60,12 @@ export default function ShopClient({
     return () => document.removeEventListener("pointerdown", onDown);
   }, []);
 
-  // Typing a search means "search everything" — drop the category chip so a
-  // craving for pasta doesn't hide behind a Bowls filter. Veg / price chips
-  // stay on because those are real preferences.
   function changeQuery(next: string) {
     setQuery(next);
     setSuggestOpen(true);
     if (next.trim() && cat !== "all") setCat("all");
   }
 
-  // The price ceiling follows the live menu instead of a hardcoded number.
   const priceCap = useMemo(() => {
     const prices = items.map((i) => i.price_inr).filter((p) => p > 0);
     if (!prices.length) return 200;
@@ -85,8 +78,6 @@ export default function ShopClient({
     [items]
   );
 
-  // Chips only — the query is handled by the search engine below so it can
-  // rank, fuzzy-match and suggest instead of doing a plain substring check.
   const basePool = useMemo(() => {
     return items.filter((it) => {
       if (cat !== "all" && it.categories?.slug !== cat) return false;
@@ -100,7 +91,6 @@ export default function ShopClient({
 
   const searching = query.trim().length > 0;
   const res = useMemo(() => searchMenu(basePool, query), [basePool, query]);
-  // Used to tell "we don't serve that" apart from "your Veg/price filters hide it".
   const globalRes = useMemo(() => searchMenu(items, query), [items, query]);
 
   const shown = searching ? res.shown : basePool;
@@ -114,8 +104,6 @@ export default function ShopClient({
     [basePool, items]
   );
 
-  // Autocomplete: dish names + a "did you mean / closest match" row. Built
-  // from the full menu so suggestions keep working even when a chip is on.
   const suggestions: Suggestion[] = useMemo(() => {
     const q = query.trim();
     if (!q) return [];
@@ -187,7 +175,7 @@ export default function ShopClient({
 
   return (
     <div>
-      {/* search + filters */}
+
       <div className="flex flex-col gap-3 sm:flex-row">
         <div ref={boxRef} className="relative flex-1">
           <label className="flex w-full items-center gap-2.5 rounded-full border border-cream/15 bg-card px-5 py-3">

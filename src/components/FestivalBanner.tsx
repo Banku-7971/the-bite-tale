@@ -1,8 +1,6 @@
 import { Sparkles } from "lucide-react";
 import type { FestivalState } from "@/lib/festivals";
 
-// Thin announcement strip above the navbar. Rendered server-side from the
-// festival state, so crawlers and no-JS visitors see it too.
 export default function FestivalBanner({
   festival,
 }: {

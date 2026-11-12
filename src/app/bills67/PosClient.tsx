@@ -72,7 +72,7 @@ type Line = {
   key: string;
   id: string;
   name: string;
-  unit: number; // base + add-ons
+  unit: number;
   addons: AddOn[];
   qty: number;
   note: string;
@@ -211,7 +211,6 @@ export default function PosClient({
     });
   };
 
-  // ── loyalty ──
   async function lookupPoints() {
     const p = phone.replace(/[\s-]/g, "");
     if (!/^[6-9][0-9]{9}$/.test(p)) {
@@ -222,7 +221,6 @@ export default function PosClient({
     setPoints(res.ok ? res.points ?? 0 : null);
   }
 
-  // ── hold / resume ──
   async function hold() {
     if (lines.length === 0) return setError("Add at least one dish to hold.");
     if (orderType === "dine_in" && !table)
@@ -281,7 +279,6 @@ export default function PosClient({
     });
   }
 
-  // ── totals ──
   const subtotal = lines.reduce((n, l) => n + l.unit * l.qty, 0);
   const dv = discountValue.trim() === "" ? 0 : Number(discountValue);
   let discount = 0;
@@ -293,7 +290,6 @@ export default function PosClient({
   }
   discount = Math.min(discount, Math.max(0, subtotal - 1));
 
-  // Loyalty redemption — 1 pt = ₹1, never below a ₹1 bill.
   const rawRedeem = Math.round(Number(redeem) || 0);
   const redeemNum = Math.min(
     Math.max(0, rawRedeem),
@@ -327,7 +323,6 @@ export default function PosClient({
 
   const grand = subtotal - discount - redeemNum + chargesNum + fee;
 
-  // ── save ──
   async function save() {
     if (submitting) return;
     setError(null);
@@ -503,7 +498,7 @@ export default function PosClient({
                     {formatINR(it.price_inr)}
                   </span>
                   <span className="flex items-center gap-1.5">
-                    {/* quick availability toggle (86 the dish) */}
+
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -555,9 +550,9 @@ export default function PosClient({
         )}
       </div>
 
-      {/* ═══ RIGHT — cart ═══ */}
+
       <div className="min-w-0">
-        {/* held bills */}
+
         {held.length > 0 && (
           <div className="premium-card mb-3 p-3">
             <button
@@ -686,7 +681,7 @@ export default function PosClient({
             </div>
           )}
 
-          {/* lines */}
+
           <div className="nice-scroll mt-3 max-h-64 space-y-2 overflow-y-auto">
             {lines.length === 0 ? (
               <p className="rounded-xl border border-dashed border-cream/15 p-6 text-center text-xs text-sand/90">
@@ -765,7 +760,7 @@ export default function PosClient({
             )}
           </div>
 
-          {/* customer */}
+
           <div className="mt-3 grid grid-cols-2 gap-2">
             <input
               value={name}
@@ -783,7 +778,7 @@ export default function PosClient({
             />
           </div>
 
-          {/* loyalty */}
+
           {points !== null && (
             <div className="mt-2 flex items-center gap-2 rounded-xl border border-gold/25 bg-gold/5 px-3 py-2">
               <Wallet className="h-4 w-4 shrink-0 text-gold" />

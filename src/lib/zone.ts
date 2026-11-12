@@ -1,9 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_SETTINGS } from "@/lib/settings-shared";
 
-// Live delivery-zone configuration. Admin-editable in the DB and never
-// trusted from the client.
-
 export type ZoneCfg = {
   kitchenLat: number;
   kitchenLng: number;

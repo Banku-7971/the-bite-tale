@@ -34,21 +34,7 @@ const DISH_ART = new Set([
   "veg-loaded-maggie",
   "korean-spicy-chili-garlic-maggie-veg",
   "korean-spicy-chili-garlic-maggie-chicken",
-]);
-
-/**
- * Shots still on the generation list. They are NOT in the map above, so a dish
- * without one keeps the drawn `dish-art` placeholder instead of a broken image.
- * Delete a slug here and add it to DISH_ART once the .webp lands on disk.
- */
-const DISH_ART_PENDING = new Set([
-  "white-sauce-nonveg-pasta",
-  "red-sauce-veg-pasta",
-  "red-sauce-nonveg-pasta",
-  "veg-loaded-maggie",
-  "korean-spicy-chili-garlic-maggie-veg",
-  "korean-spicy-chili-garlic-maggie-chicken",
-]);
+ ]);
 
 /** Slug → has a bundled category photo in /public/categories. Empty for now. */
 const CATEGORY_ART = new Set<string>();
@@ -67,7 +53,6 @@ export function dishPhoto(
 ): string | null {
   if (!item) return null;
   if (item.image_url) return item.image_url;
-  if (DISH_ART_PENDING.has(item.slug)) return null;
   return DISH_ART.has(item.slug) ? dishArt(item.slug) : null;
 }
 

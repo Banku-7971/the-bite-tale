@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import Image from "next/image";
 import { KeyRound, Loader2, LogIn, Send, UserPlus } from "lucide-react";
 import Captcha from "@/components/Captcha";
+import { createBrowserSupabase } from "@/lib/supabase/browser";
 import {
   requestOtp,
   signInCustomer,
@@ -12,15 +13,53 @@ import {
 
 type Mode = "in" | "up" | "reset";
 
-export default function LoginClient({ next }: { next: string }) {
+const ERROR_TEXT: Record<string, string> = {
+  google_denied: "Google sign in was cancelled. You can still log in with email.",
+  google_failed: "Google sign in did not complete. Please try again.",
+  missing_code: "Google sign in did not complete. Please try again.",
+};
+
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.5 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.45a5.5 5.5 0 0 1-2.39 3.61v3h3.86c2.26-2.09 3.58-5.17 3.58-8.8Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.96-1.08 7.94-2.91l-3.87-3a7.2 7.2 0 0 1-10.71-3.78h-4v3.09A12 12 0 0 0 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.36 14.31a7.1 7.1 0 0 1 0-4.62V6.6h-4a12 12 0 0 0 0 10.8l4-3.09Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.36 6.6l4 3.09A7.15 7.15 0 0 1 12 4.75Z"
+      />
+    </svg>
+  );
+}
+
+export default function LoginClient({
+  next,
+  initialError,
+}: {
+  next: string;
+  initialError?: string;
+}) {
   const [mode, setMode] = useState<Mode>("in");
   const [otpFor, setOtpFor] = useState<null | { email: string; password: string; purpose: "up" | "reset" }>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    initialError ? (ERROR_TEXT[initialError] ?? "Something went wrong.") : null
+  );
   const [cooldown, setCooldown] = useState(0);
   const [pending, startTransition] = useTransition();
+  const [googlePending, setGooglePending] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaKey, setCaptchaKey] = useState(0);
   const resetCaptcha = () => {
@@ -42,6 +81,49 @@ export default function LoginClient({ next }: { next: string }) {
     setCaptchaToken(null);
     setCaptchaKey((k) => k + 1);
   }
+
+  async function signInWithGoogle() {
+    setError(null);
+    setGooglePending(true);
+    try {
+      document.cookie = `tbt_next=${encodeURIComponent(next)}; path=/; max-age=600; samesite=lax`;
+      const supabase = createBrowserSupabase();
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: `${window.location.origin}/auth/callback` },
+      });
+      if (oauthError) {
+        setError("Could not start Google sign in. Try again.");
+        setGooglePending(false);
+      }
+    } catch {
+      setError("Could not start Google sign in. Try again.");
+      setGooglePending(false);
+    }
+  }
+
+  const googleButton = (
+    <>
+      <button
+        type="button"
+        onClick={signInWithGoogle}
+        disabled={googlePending || pending}
+        className="mt-5 flex w-full items-center justify-center gap-2.5 rounded-full border border-cream/20 bg-white px-6 py-3.5 text-sm font-bold text-[#221809] transition hover:border-gold/60 hover:bg-[#fffdf8] disabled:opacity-60"
+      >
+        {googlePending ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
+          <GoogleMark />
+        )}
+        {googlePending ? "Opening Google…" : "Continue with Google"}
+      </button>
+      <div className="my-5 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.18em] text-sand/70">
+        <span className="h-px flex-1 bg-cream/15" />
+        or use email
+        <span className="h-px flex-1 bg-cream/15" />
+      </div>
+    </>
+  );
 
   function signIn(e: React.FormEvent) {
     e.preventDefault();
@@ -191,6 +273,7 @@ export default function LoginClient({ next }: { next: string }) {
         </form>
       ) : mode === "in" ? (
         <>
+          {googleButton}
           <form onSubmit={signIn} className="mt-5">
             <label className="block text-xs font-bold uppercase tracking-wider text-sand/85">
               Email
@@ -257,6 +340,7 @@ export default function LoginClient({ next }: { next: string }) {
         </>
       ) : (
         <>
+          {mode === "up" ? googleButton : null}
           <form onSubmit={sendCode} className="mt-5">
             <label className="block text-xs font-bold uppercase tracking-wider text-sand/85">
               Email

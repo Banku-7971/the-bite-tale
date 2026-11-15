@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { MenuItem } from "./dishes";
+import { fallbackDishBySlug } from "./dish-art";
 
 export type Review = {
   id: string;
@@ -27,7 +28,8 @@ export async function getDishBySlug(slug: string): Promise<MenuItem | null> {
     .select("*, categories(name,slug)")
     .eq("slug", slug)
     .maybeSingle();
-  if (error || !data) return null;
+  if (error) return fallbackDishBySlug(slug);
+  if (!data) return fallbackDishBySlug(slug);
   return data as MenuItem;
 }
 

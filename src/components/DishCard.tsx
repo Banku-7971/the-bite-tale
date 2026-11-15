@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { ArrowRight, Bike, Check, Minus, Plus, Star, X } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { addOnNames, formatINR, unitPrice, type MenuItem } from "@/lib/dishes";
+import { dishPhoto } from "@/lib/dish-art";
 
 const noSubscribe = () => () => {};
 
@@ -37,6 +38,7 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
 
   const available = item.is_available !== false;
   const hasAddOns = (item.add_ons?.length ?? 0) > 0;
+  const photo = dishPhoto(item);
 
   function popAdded() {
     setJustAdded(true);
@@ -59,9 +61,9 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
         }`}
         aria-label={`View ${item.name}`}
       >
-        {item.image_url && (
+        {photo && (
           <Image
-            src={item.image_url}
+            src={photo}
             alt={item.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -77,9 +79,11 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
             </span>
           )}
         </div>
-        <span className="font-display relative z-10 text-4xl font-black text-[#faf3e6]/25 transition group-hover:text-[#faf3e6]/40">
-          {item.name.charAt(0)}
-        </span>
+        {!photo && (
+          <span className="font-display relative z-10 text-4xl font-black text-[#faf3e6]/25 transition group-hover:text-[#faf3e6]/40">
+            {item.name.charAt(0)}
+          </span>
+        )}
       </Link>
 
       <div className="p-4">

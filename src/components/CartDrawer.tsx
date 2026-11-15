@@ -11,6 +11,7 @@ import {
   validAddOnIds,
   type MenuItem,
 } from "@/lib/dishes";
+import { dishPhoto } from "@/lib/dish-art";
 import type { FestivalState } from "@/lib/festivals";
 import { useEffect, useRef, useState } from "react";
 import { VegMark } from "./DishCard";
@@ -311,9 +312,9 @@ export default function CartDrawer({
                     onClick={closeCart}
                     className="relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-coal"
                   >
-                    {l.item.image_url ? (
+                    {dishPhoto(l.item) ? (
                       <Image
-                        src={l.item.image_url}
+                        src={dishPhoto(l.item)!}
                         alt={l.item.name}
                         fill
                         sizes="64px"

@@ -10,6 +10,7 @@ import DishCard from "@/components/DishCard";
 import DishDetail from "./DishDetail";
 import ReviewsSection from "./ReviewsSection";
 import { SITE_URL, canonical } from "@/lib/site";
+import { dishPhoto } from "@/lib/dish-art";
 
 export async function generateStaticParams() {
   const menu = await getMenuItems().catch(() => []);
@@ -28,7 +29,8 @@ export async function generateMetadata({
       description: "Dish details.",
     };
   }
-  const og = dish.image_url ? (dish.image_url.startsWith("http") ? dish.image_url : `${SITE_URL}${dish.image_url}`) : `${SITE_URL}/logo.jpg`;
+  const shot = dishPhoto(dish);
+  const og = shot ? (shot.startsWith("http") ? shot : `${SITE_URL}${shot}`) : `${SITE_URL}/logo.jpg`;
   return {
     title: `${dish.name} — Order Online in Kolkata`,
     description: `${dish.description} Order ${dish.name} online from The Bite Tale, Kolkata — ₹${dish.price_inr}.`,

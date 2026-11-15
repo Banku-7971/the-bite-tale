@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Check, Minus, Plus, ShoppingBag, Star } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { formatINR, unitPrice, type MenuItem } from "@/lib/dishes";
+import { dishPhoto } from "@/lib/dish-art";
 import { VegMark } from "@/components/DishCard";
 import type { RatingSummary } from "@/lib/reviews";
 
@@ -36,6 +37,7 @@ export default function DishDetail({
   const hasAddOns = addOns.length > 0;
   const lineTotal = unitPrice(dish, chosen) * qty;
   const available = dish.is_available !== false;
+  const photo = dishPhoto(dish);
 
   function toggleAddOn(id: string) {
     setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
@@ -44,9 +46,9 @@ export default function DishDetail({
   return (
     <div className="mt-6 grid gap-8 lg:grid-cols-2">
       <div className={`dish-art relative min-h-72 overflow-hidden rounded-3xl shadow-[0_30px_70px_-30px_rgba(122,90,40,0.55)] ring-1 ring-[#2b2118]/10 lg:min-h-96 ${available ? "" : "grayscale"}`}>
-        {dish.image_url && (
+        {photo && (
           <Image
-            src={dish.image_url}
+            src={photo}
             alt={dish.name}
             fill
             sizes="(max-width: 1024px) 100vw, 50vw"
@@ -68,7 +70,7 @@ export default function DishDetail({
             </span>
           )}
         </div>
-        {!dish.image_url && (
+        {!photo && (
           <span className="font-display absolute inset-0 grid place-items-center text-[10rem] font-black text-[#faf3e6]/15">
             {dish.name.charAt(0)}
           </span>

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import DishCard from "./DishCard";
 import type { Category, MenuItem } from "@/lib/dishes";
+import { categoryPhoto } from "@/lib/dish-art";
 
 function CountUp({ to }: { to: number }) {
   const [n, setN] = useState(to);
@@ -406,6 +408,16 @@ export function CategoriesStrip({ cats }: { cats: Category[] }) {
               href={`/shop?cat=${c.slug}`}
               className="dish-art group flex h-32 items-end rounded-2xl border border-cream/10 p-3 transition hover:border-gold/50"
             >
+              {categoryPhoto(c) && (
+                <Image
+                  src={categoryPhoto(c)!}
+                  alt={c.name}
+                  fill
+                  sizes="(max-width: 640px) 50vw, 16vw"
+                  className="object-cover transition duration-500 group-hover:scale-105"
+                />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-night/85 via-night/25 to-transparent" />
               <span className="relative z-10 flex items-center gap-1.5 text-sm font-bold">
                 {c.name}
                 <ArrowRight className="h-3.5 w-3.5 text-gold transition group-hover:translate-x-1" />

@@ -23,6 +23,7 @@ export type PlaceOrderInput = {
   captcha?: string | null;
   lat?: number;
   lng?: number;
+  coupon?: string | null;
 };
 
 export type PlaceOrderResult =
@@ -30,9 +31,23 @@ export type PlaceOrderResult =
       ok: true;
       orderId: string;
       total: number;
+      discount: number;
       deliveryFee: number;
       grandTotal: number;
       distanceKm: number | null;
+      couponCode: string | null;
+    }
+  | { ok: false; error: string };
+
+export type CouponPreview =
+  | {
+      ok: true;
+      code: string;
+      description: string;
+      discount: number;
+      deliveryDiscount: number;
+      deliveryFee: number;
+      grandTotal: number;
     }
   | { ok: false; error: string };
 
@@ -123,7 +138,81 @@ export async function previewDelivery(
   };
 }
 
+export async function previewCoupon(
+  code: string,
+  subtotal: number,
+  deliveryFee: number
+): Promise<CouponPreview> {
+  const c = (code ?? "").trim().toUpperCase().slice(0, 24);
+  if (!c) return { ok: false, error: "Enter a coupon code." };
+  if (!Number.isFinite(subtotal) || subtotal <= 0 || subtotal > 20000)
+    return { ok: false, error: "Order total looks wrong. Try again." };
+  if (!Number.isFinite(deliveryFee) || deliveryFee < 0 || deliveryFee > 500)
+    return { ok: false, error: "Delivery fee looks wrong. Try again." };
+
+  const ip = await clientIp();
+  if (!rateLimit(`coupon-ip:${ip}`, 60, 60 * 60 * 1000)) {
+    return { ok: false, error: "Too many coupon attempts. Try again later." };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "Please log in to use a coupon." };
+
+  const { data, error } = await supabase.rpc("coupon_preview", {
+    p_code: c,
+    p_subtotal: Math.floor(subtotal),
+    p_delivery_fee: Math.floor(deliveryFee),
+  });
+
+  if (error) return { ok: false, error: couponErrorMessage(error.message) };
+
+  const j = data as {
+    code: string;
+    description: string;
+    discount_inr: number;
+    delivery_discount_inr: number;
+    delivery_fee: number;
+    grand_total: number;
+  } | null;
+  if (!j) return { ok: false, error: "Could not apply this coupon." };
+
+  return {
+    ok: true,
+    code: j.code,
+    description: j.description,
+    discount: j.discount_inr,
+    deliveryDiscount: j.delivery_discount_inr,
+    deliveryFee: j.delivery_fee,
+    grandTotal: j.grand_total,
+  };
+}
+
+function couponErrorMessage(message: string): string {
+  if (/coupon_not_found/i.test(message)) return "Coupon code not found.";
+  if (/coupon_inactive/i.test(message)) return "This coupon is paused.";
+  if (/coupon_expired/i.test(message)) return "This coupon has expired.";
+  if (/coupon_min_order/i.test(message))
+    return "Your order is below this coupon's minimum value.";
+  if (/coupon_exhausted/i.test(message))
+    return "This coupon has been fully redeemed.";
+  if (/coupon_user_limit/i.test(message))
+    return "You have already used this coupon.";
+  if (/coupon_no_effect/i.test(message))
+    return "This coupon does not change anything on this order.";
+  if (/not_authenticated/i.test(message))
+    return "Please log in to use a coupon.";
+  if (/bad_total|bad_fee/i.test(message))
+    return "Order total looks wrong. Try again.";
+  if (/PGRST202|42883|does not exist/i.test(message))
+    return "Coupons are unavailable — the database needs the latest update.";
+  return "Could not apply this coupon.";
+}
+
 function rpcErrorMessage(message: string): string {
+  if (/coupon_/i.test(message)) return couponErrorMessage(message);
   if (/rate_limited/i.test(message))
     return "Too many orders from this number. Try again later.";
   if (/item_unavailable/i.test(message))
@@ -153,9 +242,11 @@ export async function placeOrder(
       ok: true,
       orderId: "00000000-0000-0000-0000-000000000000",
       total: 0,
+      discount: 0,
       deliveryFee: 0,
       grandTotal: 0,
       distanceKm: null,
+      couponCode: null,
     };
   }
   if (
@@ -272,9 +363,8 @@ export async function placeOrder(
   if (!delivery.ok) return { ok: false, error: delivery.error };
 
   const deliveryFee = total >= cfg.freeAt ? 0 : delivery.fee;
-  const grandTotal = total + deliveryFee;
 
-  const { data: orderId, error: orderError } = await supabase.rpc("place_order", {
+  const { data: placed, error: orderError } = await supabase.rpc("place_order", {
     p_name: name,
     p_phone: phone,
     p_address: address,
@@ -282,17 +372,29 @@ export async function placeOrder(
     p_delivery_fee: deliveryFee,
     p_distance_km: delivery.distanceKm,
     p_items: items,
+    p_coupon_code: input.coupon?.trim().toUpperCase() || null,
   });
 
-  if (orderError || !orderId)
+  const order = placed as {
+    order_id: string;
+    subtotal: number;
+    discount: number;
+    delivery_fee: number;
+    grand_total: number;
+    coupon_code: string | null;
+  } | null;
+
+  if (orderError || !order?.order_id)
     return { ok: false, error: rpcErrorMessage(orderError?.message ?? "") };
 
   return {
     ok: true,
-    orderId: orderId as string,
-    total,
-    deliveryFee,
-    grandTotal,
+    orderId: order.order_id,
+    total: order.subtotal,
+    discount: order.discount,
+    deliveryFee: order.delivery_fee,
+    grandTotal: order.grand_total,
     distanceKm: delivery.distanceKm,
+    couponCode: order.coupon_code,
   };
 }

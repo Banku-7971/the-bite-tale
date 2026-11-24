@@ -10,6 +10,8 @@ import {
   MapPin,
   Navigation,
   Smartphone,
+  Tag,
+  X,
 } from "lucide-react";
 import { useCart, keyOf } from "@/lib/cart";
 import {
@@ -21,7 +23,8 @@ import {
 } from "@/lib/dishes";
 import { createClient } from "@/lib/supabase/client";
 import Captcha from "@/components/Captcha";
-import { placeOrder, previewDelivery } from "./actions";
+import { placeOrder, previewCoupon, previewDelivery } from "./actions";
+import type { CouponPreview } from "./actions";
 
 type Coords = { lat: number; lng: number; label: string };
 
@@ -52,6 +55,16 @@ export default function CheckoutClient({
   const [session, setSession] = useState<"checking" | "in" | "out">("checking");
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaKey, setCaptchaKey] = useState(0);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<
+    Extract<CouponPreview, { ok: true }> | null
+  >(null);
+  const [appliedCode, setAppliedCode] = useState<string | null>(null);
+  const [couponMsg, setCouponMsg] = useState<{
+    ok: boolean;
+    text: string;
+  } | null>(null);
+  const [couponPending, startCouponTransition] = useTransition();
 
   useEffect(() => {
     let alive = true;
@@ -125,7 +138,33 @@ export default function CheckoutClient({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trimmedAddress, total]);
-  const grand = total + delivery;
+  const couponDelivery = appliedCoupon ? appliedCoupon.deliveryFee : delivery;
+  const couponDiscount = appliedCoupon?.discount ?? 0;
+  const payable = total - couponDiscount + couponDelivery;
+
+  // Delivery fee changes as the address resolves, and the cart can change too.
+  // Re-check the applied code against the current numbers (server re-checks
+  // again when the order is placed).
+  useEffect(() => {
+    if (!appliedCode) return;
+    let alive = true;
+    const timer = setTimeout(() => {
+      previewCoupon(appliedCode, total, delivery).then((res) => {
+        if (!alive) return;
+        if (!res.ok) {
+          setAppliedCoupon(null);
+          setAppliedCode(null);
+          setCouponMsg({ ok: false, text: res.error });
+          return;
+        }
+        setAppliedCoupon(res);
+      });
+    }, 350);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [appliedCode, total, delivery]);
 
   function detectLocation() {
     setLocNote(null);
@@ -154,6 +193,35 @@ export default function CheckoutClient({
     );
   }
 
+  function applyCoupon() {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) {
+      setCouponMsg({ ok: false, text: "Enter a coupon code." });
+      return;
+    }
+    setCouponMsg(null);
+    startCouponTransition(async () => {
+      const res = await previewCoupon(code, total, delivery);
+      if (!res.ok) {
+        setAppliedCoupon(null);
+        setAppliedCode(null);
+        setCouponMsg({ ok: false, text: res.error });
+        return;
+      }
+      setAppliedCoupon(res);
+      setAppliedCode(res.code);
+      setCouponInput(res.code);
+      setCouponMsg({ ok: true, text: `${res.code} applied.` });
+    });
+  }
+
+  function removeCoupon() {
+    setAppliedCoupon(null);
+    setAppliedCode(null);
+    setCouponInput("");
+    setCouponMsg(null);
+  }
+
   function submit() {
     setError(null);
     if (!agreed) {
@@ -179,16 +247,22 @@ export default function CheckoutClient({
         lat: coords?.lat,
         lng: coords?.lng,
         lines: valid,
+        coupon: appliedCode,
       });
       if (!res.ok) {
         setError(res.error);
         setCaptchaToken(null);
         setCaptchaKey((k) => k + 1);
+        if (/coupon/i.test(res.error)) {
+          setAppliedCoupon(null);
+          setAppliedCode(null);
+          setCouponMsg({ ok: false, text: res.error });
+        }
         return;
       }
       clear();
       router.push(
-        `/order/success?id=${res.orderId}&total=${res.grandTotal}&subtotal=${res.total}&delivery=${res.deliveryFee}&dist=${res.distanceKm ?? ""}&phone=${encodeURIComponent(form.phone.replace(/[\s-]/g, ""))}`
+        `/order/success?id=${res.orderId}&total=${res.grandTotal}&subtotal=${res.total}&discount=${res.discount}&delivery=${res.deliveryFee}&dist=${res.distanceKm ?? ""}&coupon=${encodeURIComponent(res.couponCode ?? "")}&phone=${encodeURIComponent(form.phone.replace(/[\s-]/g, ""))}`
       );
     });
   }
@@ -419,7 +493,7 @@ export default function CheckoutClient({
             ? "Placing order…"
             : !acceptingOrders
               ? "Kitchen is closed"
-              : `Place order · ${formatINR(grand)}`}
+              : `Place order · ${formatINR(payable)}`}
         </button>
         {!acceptingOrders ? (
           <p className="mt-3 rounded-xl border border-chili/40 bg-chili/10 px-4 py-3 text-center text-sm font-semibold text-chili">
@@ -455,25 +529,97 @@ export default function CheckoutClient({
             </li>
           ))}
         </ul>
+        <div className="mt-4 border-t border-cream/10 pt-4">
+          <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/85">
+            Coupon code
+          </span>
+          {appliedCoupon ? (
+            <div className="flex items-center gap-2 rounded-xl border border-leaf/40 bg-leaf/10 px-3 py-2.5">
+              <Tag className="h-4 w-4 shrink-0 text-leaf" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-black text-leaf">
+                  {appliedCoupon.code}
+                </p>
+                <p className="truncate text-[11px] text-sand/90">
+                  {appliedCoupon.description}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={removeCoupon}
+                className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-sand/85 transition hover:bg-cream/10 hover:text-cream"
+                aria-label="Remove coupon"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <input
+                className={`${inputCls} font-mono uppercase`}
+                value={couponInput}
+                onChange={(e) =>
+                  setCouponInput(
+                    e.target.value.toUpperCase().replace(/\s+/g, "")
+                  )
+                }
+                placeholder="BITE10"
+                maxLength={24}
+                autoComplete="off"
+              />
+              <button
+                type="button"
+                onClick={applyCoupon}
+                disabled={couponPending}
+                className="flex shrink-0 items-center gap-1.5 rounded-xl border border-gold/50 px-4 text-sm font-bold text-gold transition hover:bg-gold/10 disabled:opacity-60"
+              >
+                {couponPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Tag className="h-4 w-4" />
+                )}
+                Apply
+              </button>
+            </div>
+          )}
+          {couponMsg && !couponMsg.ok && (
+            <p className="mt-1.5 text-xs font-semibold text-chili">
+              {couponMsg.text}
+            </p>
+          )}
+        </div>
         <div className="mt-4 space-y-1.5 border-t border-cream/10 pt-4 text-sm">
           <div className="flex justify-between text-sand/90">
             <span>Subtotal</span>
             <span>{formatINR(total)}</span>
           </div>
+          {couponDiscount > 0 && (
+            <div className="flex justify-between text-leaf">
+              <span>Coupon {appliedCoupon?.code}</span>
+              <span>−{formatINR(couponDiscount)}</span>
+            </div>
+          )}
           <div className="flex justify-between text-sand/90">
             <span>Delivery</span>
-            <span>{delivery === 0 ? "FREE" : formatINR(delivery)}</span>
+            <span>
+              {appliedCoupon && appliedCoupon.deliveryDiscount > 0 && (
+                <span className="mr-1.5 text-sand/60 line-through">
+                  {formatINR(delivery)}
+                </span>
+              )}
+              {couponDelivery === 0 ? "FREE" : formatINR(couponDelivery)}
+            </span>
           </div>
           <div className="flex justify-between pt-1 text-base font-bold">
             <span>Total</span>
             <span className="font-display text-2xl text-gold">
-              {formatINR(grand)}
+              {formatINR(payable)}
             </span>
           </div>
         </div>
         <p className="mt-3 text-xs leading-relaxed text-sand/90">
-          Free delivery over {formatINR(freeDeliveryAt)}. Prices verified on our
-          server at checkout — what you see is what you pay.
+          Free delivery over {formatINR(freeDeliveryAt)}. One coupon per order.
+          Coupon and delivery are verified on our server at checkout.
         </p>
       </div>
     </div>

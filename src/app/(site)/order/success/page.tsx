@@ -18,8 +18,10 @@ export default async function OrderSuccessPage({
     id?: string;
     total?: string;
     subtotal?: string;
+    discount?: string;
     delivery?: string;
     dist?: string;
+    coupon?: string;
     phone?: string;
   }>;
 }) {
@@ -29,14 +31,19 @@ export default async function OrderSuccessPage({
   const phone =
     typeof sp.phone === "string" ? sp.phone.replace(/\D/g, "").slice(-10) : "";
   const subtotal = num(sp.subtotal);
+  const discount = num(sp.discount);
   const delivery = num(sp.delivery);
-  const total = num(sp.total) || subtotal + delivery;
+  const total = num(sp.total) || subtotal - discount + delivery;
+  const coupon =
+    typeof sp.coupon === "string" ? sp.coupon.slice(0, 24) : "";
 
   return (
     <SuccessView
       id={id}
       total={total}
       subtotal={subtotal}
+      discount={discount}
+      coupon={coupon}
       delivery={delivery}
       hasDelivery={sp.delivery !== undefined}
       dist={dist}

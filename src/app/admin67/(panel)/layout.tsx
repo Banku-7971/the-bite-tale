@@ -10,6 +10,7 @@ import {
   Save,
   Settings2,
   ShoppingBag,
+  TicketPercent,
   Timer,
   TrendingUp,
   UtensilsCrossed,
@@ -34,6 +35,7 @@ const TABS = [
   { href: "/admin67/menu", label: "Menu", icon: UtensilsCrossed },
   { href: "/admin67/modifiers", label: "Modifiers", icon: Menu },
   { href: "/admin67/combos", label: "Combos", icon: Save },
+  { href: "/admin67/coupons", label: "Coupons", icon: TicketPercent },
   { href: "/admin67/settings", label: "Settings", icon: Settings2 },
 ];
 

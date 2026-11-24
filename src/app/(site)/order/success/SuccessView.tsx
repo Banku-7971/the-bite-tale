@@ -6,6 +6,8 @@ export default function SuccessView({
   id,
   total,
   subtotal,
+  discount,
+  coupon,
   delivery,
   hasDelivery,
   dist,
@@ -14,6 +16,8 @@ export default function SuccessView({
   id: string;
   total: number;
   subtotal: number;
+  discount: number;
+  coupon: string;
   delivery: number;
   hasDelivery: boolean;
   dist: string | null;
@@ -51,6 +55,12 @@ export default function SuccessView({
             <div className="flex justify-between gap-8 text-sand/90">
               <dt>Subtotal</dt>
               <dd className="font-semibold text-cream">{formatINR(subtotal)}</dd>
+            </div>
+          )}
+          {discount > 0 && (
+            <div className="flex justify-between gap-8 text-leaf">
+              <dt>Coupon{coupon ? ` ${coupon}` : ""}</dt>
+              <dd className="font-semibold">−{formatINR(discount)}</dd>
             </div>
           )}
           {hasDelivery && (

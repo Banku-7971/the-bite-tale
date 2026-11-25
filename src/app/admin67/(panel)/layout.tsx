@@ -6,6 +6,7 @@ import {
   ExternalLink,
   LogOut,
   Menu,
+  QrCode,
   ReceiptText,
   Save,
   Settings2,
@@ -36,6 +37,7 @@ const TABS = [
   { href: "/admin67/modifiers", label: "Modifiers", icon: Menu },
   { href: "/admin67/combos", label: "Combos", icon: Save },
   { href: "/admin67/coupons", label: "Coupons", icon: TicketPercent },
+  { href: "/admin67/qr", label: "Website QR", icon: QrCode },
   { href: "/admin67/settings", label: "Settings", icon: Settings2 },
 ];
 

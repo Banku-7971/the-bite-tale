@@ -70,7 +70,7 @@ create policy "admins read coupon redemptions"
   on public.coupon_redemptions for select to authenticated
   using (public.is_admin());
 
-grant select, insert, update on public.coupons to authenticated;
+grant select, insert, update, delete on public.coupons to authenticated;
 grant select on public.coupon_redemptions to authenticated;
 
 -- ── 4. Coupon evaluation ───────────────────────────────────────────────────

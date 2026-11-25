@@ -236,3 +236,39 @@ export async function toggleCoupon(
   revalidatePath("/admin67/coupons");
   return { ok: true };
 }
+
+export async function deleteCoupon(id: string): Promise<Result> {
+  if (!(await getAdminUser())) return { ok: false, error: "Not allowed." };
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { ok: false, error: "Bad id." };
+
+  const supabase = await createClient();
+
+  const { count } = await supabase
+    .from("coupon_redemptions")
+    .select("id", { count: "exact", head: true })
+    .eq("coupon_id", id);
+
+  if ((count ?? 0) > 0) {
+    return {
+      ok: false,
+      error: `This coupon has ${count} redemption${
+        count === 1 ? "" : "s"
+      }. Pause it instead of deleting.`,
+    };
+  }
+
+  const { error } = await supabase.from("coupons").delete().eq("id", id);
+
+  if (error) {
+    if (error.code === "23503") {
+      return {
+        ok: false,
+        error: "This coupon is linked to orders. Pause it instead.",
+      };
+    }
+    return { ok: false, error: "Could not delete coupon." };
+  }
+
+  revalidatePath("/admin67/coupons");
+  return { ok: true };
+}

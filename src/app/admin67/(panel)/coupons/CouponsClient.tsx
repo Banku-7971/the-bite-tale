@@ -12,11 +12,13 @@ import {
   Plus,
   Power,
   TicketPercent,
+  Trash2,
   Truck,
   Wand2,
 } from "lucide-react";
 import {
   createCoupon,
+  deleteCoupon,
   listCoupons,
   toggleCoupon,
   type CouponKind,
@@ -117,6 +119,8 @@ export default function CouponsClient({
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const stats = useMemo(() => {
@@ -189,8 +193,20 @@ export default function CouponsClient({
     );
   }
 
-  async function copy(c: CouponRow) {
-    try {
+  async function remove(c: CouponRow) {
+    setDeletingId(c.id);
+    const res = await deleteCoupon(c.id);
+    setDeletingId(null);
+    setConfirmId(null);
+    if (!res.ok) {
+      setMsg({ ok: false, text: res.error ?? "Could not delete coupon." });
+      return;
+    }
+    setCoupons((prev) => prev.filter((x) => x.id !== c.id));
+    setMsg({ ok: true, text: `Coupon ${c.code} deleted.` });
+  }
+
+  async function copy(c: CouponRow) {    try {
       await navigator.clipboard.writeText(c.code);
       setCopiedId(c.id);
       window.setTimeout(() => setCopiedId(null), 1500);
@@ -475,7 +491,9 @@ export default function CouponsClient({
       <div>
         <h2 className="font-display text-xl font-bold">Your coupons</h2>
         <p className="mt-1 text-sm text-sand/85">
-          Codes can be paused any time. Usage counts exclude cancelled orders.
+          Codes can be paused any time. Unused codes can be deleted; codes with
+          redemptions must be paused instead. Usage counts exclude cancelled
+          orders.
         </p>
 
         <ul className="mt-4 space-y-2.5">
@@ -560,6 +578,43 @@ export default function CouponsClient({
                       )}
                       {c.is_active ? "Pause" : "Activate"}
                     </button>
+                    {confirmId === c.id ? (
+                      <span className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => remove(c)}
+                          disabled={deletingId === c.id}
+                          className="flex items-center gap-1.5 rounded-full bg-chili px-3.5 py-2 text-xs font-black text-white transition hover:brightness-110 disabled:opacity-60"
+                        >
+                          {deletingId === c.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-3.5 w-3.5" />
+                          )}
+                          Delete
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmId(null)}
+                          className="rounded-full bg-cream/5 px-3 py-2 text-xs font-bold text-sand/90 transition hover:bg-cream/10"
+                        >
+                          Cancel
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setConfirmId(c.id);
+                          setMsg(null);
+                        }}
+                        className="grid h-9 w-9 place-items-center rounded-full bg-cream/5 text-sand/90 transition hover:bg-chili/15 hover:text-chili"
+                        aria-label={`Delete ${c.code}`}
+                        title="Delete coupon"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
               </li>

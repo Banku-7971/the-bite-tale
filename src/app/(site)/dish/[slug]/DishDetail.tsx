@@ -1,9 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { Check, Minus, Plus, ShoppingBag, Star } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Maximize2, Minus, Plus, ShoppingBag, Star, X } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { formatINR, unitPrice, type MenuItem } from "@/lib/dishes";
 import { dishPhoto } from "@/lib/dish-art";
@@ -33,6 +32,7 @@ export default function DishDetail({
   const { add, openCart } = useCart();
   const [qty, setQty] = useState(1);
   const [chosen, setChosen] = useState<string[]>([]);
+  const [zoom, setZoom] = useState(false);
   const addOns = dish.add_ons ?? [];
   const hasAddOns = addOns.length > 0;
   const lineTotal = unitPrice(dish, chosen) * qty;
@@ -43,37 +43,71 @@ export default function DishDetail({
     setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
   }
 
+  useEffect(() => {
+    if (!zoom) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoom(false);
+    };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [zoom]);
+
+  const badges = (
+    <span className="absolute bottom-4 left-4 z-10 flex flex-wrap gap-2">
+      <VegMark veg={dish.is_veg} />
+      {dish.is_bestseller && (
+        <span className="flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-[#221809]">
+          <Star className="h-3 w-3 fill-[#221809]" /> Bestseller
+        </span>
+      )}
+      {!available && (
+        <span className="flex items-center gap-1 rounded-full bg-cream px-2.5 py-1 text-[11px] font-bold text-[#faf3e6]">
+          Not available
+        </span>
+      )}
+    </span>
+  );
+
   return (
     <div className="mt-6 grid gap-8 lg:grid-cols-2">
-      <div className={`dish-art relative min-h-72 overflow-hidden rounded-3xl shadow-[0_30px_70px_-30px_rgba(122,90,40,0.55)] ring-1 ring-[#2b2118]/10 lg:min-h-96 ${available ? "" : "grayscale"}`}>
-        {photo && (
-          <Image
-            src={photo}
-            alt={dish.name}
-            fill
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            className="object-cover"
-            priority
-          />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-night/80 via-transparent to-transparent" />
-        <div className="absolute bottom-4 left-4 z-10 flex gap-2">
-          <VegMark veg={dish.is_veg} />
-          {dish.is_bestseller && (
-            <span className="flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-[#221809]">
-              <Star className="h-3 w-3 fill-[#221809]" /> Bestseller
+      <div
+        className={`dish-art relative overflow-hidden rounded-3xl shadow-[0_30px_70px_-30px_rgba(122,90,40,0.55)] ring-1 ring-[#2b2118]/10 ${
+          available ? "" : "grayscale"
+        }`}
+      >
+        {photo ? (
+          <button
+            type="button"
+            onClick={() => setZoom(true)}
+            className="group relative block w-full cursor-zoom-in text-left"
+            aria-label={`Open the ${dish.name} photo full screen`}
+          >
+            {/* Intrinsic ratio + object-contain: the uploaded photo is never cropped. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photo}
+              alt={dish.name}
+              className="block max-h-[72vh] w-full object-contain"
+              loading="eager"
+            />
+            <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night/80 via-transparent to-transparent" />
+            <span className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-night/75 px-3 py-1.5 text-[11px] font-bold text-cream backdrop-blur transition group-hover:bg-night/95">
+              <Maximize2 className="h-3.5 w-3.5" /> Tap to enlarge
             </span>
-          )}
-          {!available && (
-            <span className="flex items-center gap-1 rounded-full bg-cream px-2.5 py-1 text-[11px] font-bold text-[#faf3e6]">
-              Not available
+            {badges}
+          </button>
+        ) : (
+          <div className="relative grid min-h-72 place-items-center lg:min-h-96">
+            <span className="font-display text-[10rem] font-black text-[#faf3e6]/15">
+              {dish.name.charAt(0)}
             </span>
-          )}
-        </div>
-        {!photo && (
-          <span className="font-display absolute inset-0 grid place-items-center text-[10rem] font-black text-[#faf3e6]/15">
-            {dish.name.charAt(0)}
-          </span>
+            {badges}
+          </div>
         )}
       </div>
 
@@ -208,6 +242,35 @@ export default function DishDetail({
           Cooked fresh after you order · Free delivery over ₹499
         </p>
       </div>
+
+      {zoom && photo && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${dish.name} photo`}
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/92 p-4 backdrop-blur-sm"
+          onClick={() => setZoom(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setZoom(false)}
+            aria-label="Close photo"
+            className="absolute right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-cream transition hover:bg-white/20"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={photo}
+            alt={dish.name}
+            className="max-h-[90vh] max-w-[95vw] rounded-2xl object-contain shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          />
+          <p className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-night/80 px-4 py-1.5 text-xs font-bold text-cream">
+            {dish.name}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

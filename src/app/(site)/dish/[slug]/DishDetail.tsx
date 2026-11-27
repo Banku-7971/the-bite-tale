@@ -92,7 +92,7 @@ export default function DishDetail({
             <img
               src={photo}
               alt={dish.name}
-              className="block max-h-[72vh] w-full object-contain"
+              className="mx-auto block h-auto max-h-[72vh] w-auto max-w-full object-contain"
               loading="eager"
             />
             <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night/80 via-transparent to-transparent" />

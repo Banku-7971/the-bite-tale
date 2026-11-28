@@ -4,10 +4,11 @@ import "./globals.css";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+// Variable font: one file covers every weight the design uses (400–900),
+// instead of downloading four separate static instances.
 const display = Fraunces({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400", "600", "700", "900"],
 });
 
 export const metadata: Metadata = {

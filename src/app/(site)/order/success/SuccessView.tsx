@@ -31,7 +31,7 @@ export default function SuccessView({
       <h1 className="font-display mt-6 text-4xl font-black sm:text-5xl">
         Order confirmed!
       </h1>
-      <p className="mt-4 text-sand/90">
+      <p className="mt-4 text-sand">
         Dhonnobad! Your food hits the flame now
         {showTotal && (
           <>
@@ -44,7 +44,7 @@ export default function SuccessView({
       </p>
 
       {id && (
-        <p className="mx-auto mt-4 w-fit rounded-full border border-cream/15 bg-card px-4 py-2 font-mono text-xs text-sand/90">
+        <p className="mx-auto mt-4 w-fit rounded-full border border-cream/15 bg-card px-4 py-2 font-mono text-xs text-sand">
           Order #{id.slice(0, 8).toUpperCase()}
         </p>
       )}
@@ -52,7 +52,7 @@ export default function SuccessView({
       {showTotal && (
         <dl className="mx-auto mt-5 w-fit space-y-1 rounded-2xl border border-cream/15 bg-card px-5 py-4 text-sm">
           {subtotal > 0 && (
-            <div className="flex justify-between gap-8 text-sand/90">
+            <div className="flex justify-between gap-8 text-sand">
               <dt>Subtotal</dt>
               <dd className="font-semibold text-cream">{formatINR(subtotal)}</dd>
             </div>
@@ -64,7 +64,7 @@ export default function SuccessView({
             </div>
           )}
           {hasDelivery && (
-            <div className="flex justify-between gap-8 text-sand/90">
+            <div className="flex justify-between gap-8 text-sand">
               <dt>Delivery</dt>
               <dd className="font-semibold text-cream">
                 {delivery === 0 ? "FREE" : formatINR(delivery)}
@@ -76,7 +76,7 @@ export default function SuccessView({
             <dd className="font-display text-lg text-gold">{formatINR(total)}</dd>
           </div>
           {dist && (
-            <div className="flex justify-between gap-8 text-xs text-sand/90">
+            <div className="flex justify-between gap-8 text-xs text-sand">
               <dt>Distance</dt>
               <dd>~{dist} km from the kitchen</dd>
             </div>
@@ -89,7 +89,7 @@ export default function SuccessView({
         on its way
       </p>
 
-      <p className="mt-4 flex items-center justify-center gap-2 text-sm text-sand/85">
+      <p className="mt-4 flex items-center justify-center gap-2 text-sm text-sand">
         <Phone className="h-4 w-4" /> Need to change something? Call us and we
         will update it before it leaves the kitchen.
       </p>

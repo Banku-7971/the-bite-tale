@@ -51,7 +51,7 @@ export default function MobileCartBar({
     <div className="mcart-bar fixed inset-x-0 bottom-0 z-40 border-t border-gold/30 bg-white/95 px-4 py-3 shadow-[0_-14px_40px_-18px_rgba(122,90,40,0.55)] backdrop-blur-md sm:hidden">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sand/85">
+          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sand">
             <ShoppingBag className="h-3.5 w-3.5 text-gold" />
             {count} {count === 1 ? "item" : "items"}
           </p>
@@ -64,7 +64,7 @@ export default function MobileCartBar({
           className={`shrink-0 rounded-full px-6 py-3 text-sm font-bold transition active:scale-95 ${
             acceptingOrders
               ? "bg-gold text-[#221809] shadow-lg shadow-gold/30"
-              : "bg-cream/10 text-sand/85"
+              : "bg-cream/10 text-sand"
           }`}
         >
           {acceptingOrders ? "View cart" : "Kitchen closed"}

@@ -12,7 +12,7 @@ function H({ children }: { children: React.ReactNode }) {
 }
 
 function P({ children }: { children: React.ReactNode }) {
-  return <p className="mt-3 text-sm leading-relaxed text-sand/90">{children}</p>;
+  return <p className="mt-3 text-sm leading-relaxed text-sand">{children}</p>;
 }
 
 export default async function TermsPage() {
@@ -30,7 +30,7 @@ export default async function TermsPage() {
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
       <p className="text-xs font-bold uppercase tracking-[0.22em] text-gold">Legal</p>
       <h1 className="font-display mt-2 text-4xl font-black">Terms of Service</h1>
-      <p className="mt-2 text-xs text-sand/90">Last updated: October 2026</p>
+      <p className="mt-2 text-xs text-sand">Last updated: October 2026</p>
 
       <P>
         The Bite Tale (&quot;we&quot;, &quot;our&quot;) is a cloud kitchen operating from

@@ -74,7 +74,7 @@ export default function AccountButton() {
             aria-label="Account"
             className="absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-cream/10 bg-coal p-3 shadow-2xl"
           >
-            <p className="truncate px-2 py-1.5 text-xs text-sand/85">{email}</p>
+            <p className="truncate px-2 py-1.5 text-xs text-sand">{email}</p>
             <Link
               href="/orders"
               role="menuitem"

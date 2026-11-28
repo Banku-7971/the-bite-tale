@@ -34,7 +34,7 @@ export default async function ShopPage({
       <h1 className="font-display mt-2 text-4xl font-black sm:text-5xl">
         Order food online in Kolkata
       </h1>
-      <p className="mt-3 max-w-xl text-sand/90">
+      <p className="mt-3 max-w-xl text-sand">
         Sandwiches, Korean maggie, creamy pasta and protein bowls — everything
         is cooked to order in Haritaki Bagan. Add to your cart and check out in
         a minute.

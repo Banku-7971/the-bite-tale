@@ -12,7 +12,7 @@ function H({ children }: { children: React.ReactNode }) {
 }
 
 function P({ children }: { children: React.ReactNode }) {
-  return <p className="mt-3 text-sm leading-relaxed text-sand/90">{children}</p>;
+  return <p className="mt-3 text-sm leading-relaxed text-sand">{children}</p>;
 }
 
 export default async function RefundsPage() {
@@ -25,7 +25,7 @@ export default async function RefundsPage() {
       <h1 className="font-display mt-2 text-4xl font-black">
         Refunds &amp; Cancellations
       </h1>
-      <p className="mt-2 text-xs text-sand/90">Last updated: October 2026</p>
+      <p className="mt-2 text-xs text-sand">Last updated: October 2026</p>
 
       <P>
         Our food is cooked fresh to order and perishable, so as a rule we do

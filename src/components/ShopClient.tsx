@@ -179,7 +179,7 @@ export default function ShopClient({
       <div className="flex flex-col gap-3 sm:flex-row">
         <div ref={boxRef} className="relative flex-1">
           <label className="flex w-full items-center gap-2.5 rounded-full border border-cream/15 bg-card px-5 py-3">
-            <Search className="h-4 w-4 shrink-0 text-sand/90" />
+            <Search className="h-4 w-4 shrink-0 text-sand" />
             <span className="sr-only">Search the menu</span>
             <input
               value={query}
@@ -189,7 +189,7 @@ export default function ShopClient({
                 if (e.key === "Escape" || e.key === "Enter") setSuggestOpen(false);
               }}
               placeholder="Search bowls, sandwiches, pasta, maggie…"
-              className="no-focus-ring w-full bg-transparent text-sm outline-none placeholder:text-sand/65"
+              className="no-focus-ring w-full bg-transparent text-sm outline-none placeholder:text-sand/80"
               maxLength={60}
               type="search"
               aria-label="Search the menu"
@@ -203,7 +203,7 @@ export default function ShopClient({
                   setSuggestOpen(false);
                 }}
                 aria-label="Clear search"
-                className="shrink-0 rounded-full p-1 text-sand/80 transition hover:bg-cream/10 hover:text-cream"
+                className="shrink-0 rounded-full p-1 text-sand/90 transition hover:bg-cream/10 hover:text-cream"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -225,13 +225,13 @@ export default function ShopClient({
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
                       {s.kind === "dish" ? (
-                        <Search className="h-3.5 w-3.5 shrink-0 text-sand/70" />
+                        <Search className="h-3.5 w-3.5 shrink-0 text-sand/85" />
                       ) : (
                         <Sparkles className="h-3.5 w-3.5 shrink-0 text-gold" />
                       )}
                       <span className="truncate font-medium text-cream">{s.label}</span>
                     </span>
-                    <span className="shrink-0 text-xs font-semibold text-sand/75">
+                    <span className="shrink-0 text-xs font-semibold text-sand/90">
                       {s.hint}
                     </span>
                   </button>
@@ -248,7 +248,7 @@ export default function ShopClient({
             className={`flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-bold transition ${
               vegOnly
                 ? "border-leaf bg-leaf/20 text-cream"
-                : "border-cream/15 bg-card text-sand/90 hover:border-leaf/60"
+                : "border-cream/15 bg-card text-sand hover:border-leaf/60"
             }`}
           >
             <Leaf className="h-4 w-4" /> Veg
@@ -259,7 +259,7 @@ export default function ShopClient({
             className={`flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-bold transition ${
               bestOnly
                 ? "border-gold bg-gold/15 text-gold"
-                : "border-cream/15 bg-card text-sand/90 hover:border-gold/50"
+                : "border-cream/15 bg-card text-sand hover:border-gold/50"
             }`}
           >
             <Star className="h-4 w-4" /> Specials
@@ -270,7 +270,7 @@ export default function ShopClient({
             className={`rounded-full border px-4 py-3 text-sm font-bold transition ${
               maxPrice !== null
                 ? "border-gold bg-gold/15 text-gold"
-                : "border-cream/15 bg-card text-sand/90 hover:border-gold/50"
+                : "border-cream/15 bg-card text-sand hover:border-gold/50"
             }`}
           >
             Under ₹{priceCap}
@@ -282,7 +282,7 @@ export default function ShopClient({
               className={`rounded-full border px-4 py-3 text-sm font-bold transition ${
                 availableOnly
                   ? "border-chili bg-chili/15 text-chili"
-                  : "border-cream/15 bg-card text-sand/90 hover:border-chili/50"
+                  : "border-cream/15 bg-card text-sand hover:border-chili/50"
               }`}
             >
               Available only ({notAvailableCount} off)
@@ -303,7 +303,7 @@ export default function ShopClient({
               className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold transition ${
                 active
                   ? "bg-gold text-[#221809] shadow-lg shadow-gold/25"
-                  : "border border-cream/15 bg-card text-sand/90 hover:border-gold/50 hover:text-cream"
+                  : "border border-cream/15 bg-card text-sand hover:border-gold/50 hover:text-cream"
               }`}
             >
               {c.name}
@@ -312,7 +312,7 @@ export default function ShopClient({
         })}
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-sand/90">
+      <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-sand">
         <p aria-live="polite">
           {searching && !res.hasDirect ? (
             shown.length > 0 ? (
@@ -334,7 +334,7 @@ export default function ShopClient({
         {filtersActive && (
           <button
             onClick={clearFilters}
-            className="flex items-center gap-1 rounded-full border border-cream/15 px-3 py-1 text-xs font-bold text-sand/90 transition hover:border-chili/60 hover:text-chili"
+            className="flex items-center gap-1 rounded-full border border-cream/15 px-3 py-1 text-xs font-bold text-sand transition hover:border-chili/60 hover:text-chili"
           >
             <X className="h-3 w-3" /> Clear filters
           </button>
@@ -396,7 +396,7 @@ export default function ShopClient({
           <p className="mt-3 font-display text-2xl">
             We don’t have “{query.trim()}” (yet)
           </p>
-          <p className="mx-auto mt-2 max-w-md text-sm text-sand/85">
+          <p className="mx-auto mt-2 max-w-md text-sm font-medium text-sand">
             No worries — here’s what everyone’s ordering right now. Or jump
             straight to a category.
           </p>
@@ -408,7 +408,7 @@ export default function ShopClient({
                   setQuery("");
                   setCat(c.slug);
                 }}
-                className="rounded-full border border-cream/15 bg-card px-4 py-2 text-sm font-semibold text-sand/90 transition hover:border-gold/50 hover:text-cream"
+                className="rounded-full border border-cream/15 bg-card px-4 py-2 text-sm font-semibold text-sand transition hover:border-gold/50 hover:text-cream"
               >
                 {c.name}
               </button>

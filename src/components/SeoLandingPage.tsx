@@ -47,9 +47,9 @@ export default function SeoLandingPage({
       <h1 className="font-display mt-2 text-4xl font-black leading-tight sm:text-5xl">
         {h1}
       </h1>
-      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-sand/90">{intro}</p>
+      <p className="mt-4 max-w-2xl text-lg font-medium leading-relaxed text-sand">{intro}</p>
 
-      <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-sand/85">
+      <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-sand">
         <span className="rounded-full border border-cream/15 bg-white/60 px-3 py-1">Cooked to order</span>
         <span className="rounded-full border border-cream/15 bg-white/60 px-3 py-1">Free over ₹499</span>
         <span className="rounded-full border border-cream/15 bg-white/60 px-3 py-1">COD · UPI</span>
@@ -60,7 +60,7 @@ export default function SeoLandingPage({
         On the menu tonight
       </h2>
       {available.length === 0 ? (
-        <p className="mt-4 text-sm text-sand/85">
+        <p className="mt-4 text-sm font-medium text-sand">
           This counter is between batches — full menu{" "}
           <Link href="/shop" className="font-bold text-gold underline">
             here
@@ -83,7 +83,7 @@ export default function SeoLandingPage({
         {faqs.map((f) => (
           <div key={f.q} className="premium-card p-5">
             <dt className="font-bold text-[#221809]">{f.q}</dt>
-            <dd className="mt-2 text-sm leading-relaxed text-sand/90">{f.a}</dd>
+            <dd className="mt-2 text-sm font-medium leading-relaxed text-sand">{f.a}</dd>
           </div>
         ))}
       </dl>
@@ -93,7 +93,7 @@ export default function SeoLandingPage({
           <p className="flex items-center gap-2 text-sm font-bold text-gold">
             <Flame className="h-4 w-4" /> From the kitchen
           </p>
-          <p className="mt-1.5 text-sm leading-relaxed text-sand/90">{whatsNewText}</p>
+          <p className="mt-1.5 text-sm leading-relaxed text-sand">{whatsNewText}</p>
         </div>
       )}
 

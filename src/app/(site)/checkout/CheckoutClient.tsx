@@ -271,7 +271,7 @@ export default function CheckoutClient({
     return (
       <div className="rounded-2xl border border-dashed border-cream/15 p-12 text-center">
         <p className="font-display text-2xl">Your cart is empty</p>
-        <p className="mt-2 text-sm text-sand/85">
+        <p className="mt-2 text-sm text-sand">
           Add something delicious from the shop first.
         </p>
         <a
@@ -285,7 +285,7 @@ export default function CheckoutClient({
   }
 
   const inputCls =
-    "w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm outline-none transition placeholder:text-sand/65 focus:border-gold/70";
+    "w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm outline-none transition placeholder:text-sand/80 focus:border-gold/70";
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
@@ -309,7 +309,7 @@ export default function CheckoutClient({
         </div>
         <div className="mt-5 space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/85">
+            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand">
               Name
             </label>
             <input
@@ -322,7 +322,7 @@ export default function CheckoutClient({
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/85">
+            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand">
               Mobile (10-digit)
             </label>
             <input
@@ -338,7 +338,7 @@ export default function CheckoutClient({
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/85">
+            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand">
               Full address (Kolkata)
             </label>
             <textarea
@@ -352,7 +352,7 @@ export default function CheckoutClient({
             />
             <p
               id="address-help"
-              className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-sand/90"
+              className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-sand"
             >
               <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               {quoteLoading ? (
@@ -380,7 +380,7 @@ export default function CheckoutClient({
             )}
           </div>
           <div>
-            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/85">
+            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand">
               Delivery location
             </span>
             <button
@@ -400,7 +400,7 @@ export default function CheckoutClient({
                   ? "Location locked — tap to re-detect"
                   : "Use my location (optional)"}
             </button>
-            <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-sand/90">
+            <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-sand">
               <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               {coords
                 ? `GPS pin captured (${coords.label}). Delivery is priced from your written address.`
@@ -411,7 +411,7 @@ export default function CheckoutClient({
             )}
           </div>
           <div>
-            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/85">
+            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand">
               Pay with
             </span>
             <div className="grid grid-cols-2 gap-3">
@@ -429,7 +429,7 @@ export default function CheckoutClient({
                   className={`flex items-center gap-2.5 rounded-xl border px-4 py-3.5 text-sm font-semibold transition ${
                     form.payment === o.v
                       ? "border-gold bg-gold/10 text-gold"
-                      : "border-cream/15 text-sand/90 hover:border-cream/30"
+                      : "border-cream/15 text-sand hover:border-cream/30"
                   }`}
                 >
                   <o.icon className="h-4.5 w-4.5" /> {o.label}
@@ -443,7 +443,7 @@ export default function CheckoutClient({
             {error}
           </p>
         )}
-        <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-sm text-sand/90">
+        <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-sm text-sand">
           <input
             type="checkbox"
             checked={agreed}
@@ -472,7 +472,7 @@ export default function CheckoutClient({
         {session === "out" && (
           <div className="mt-4 rounded-2xl border border-gold/40 bg-gold/5 p-4 text-center">
             <p className="text-sm font-bold">Log in to place your order</p>
-            <p className="mt-1 text-xs text-sand/85">
+            <p className="mt-1 text-xs text-sand">
               Your cart is saved — log in and pick up right where you left off.
             </p>
             <Link
@@ -501,7 +501,7 @@ export default function CheckoutClient({
             {closedNote ? ` — ${closedNote}` : "."}
           </p>
         ) : (
-          <p className="mt-3 text-center text-[11px] text-sand/90">
+          <p className="mt-3 text-center text-[11px] text-sand">
             Prices and delivery are verified on our server at checkout — what you
             see is what you pay.
           </p>
@@ -514,7 +514,7 @@ export default function CheckoutClient({
         <ul className="mt-4 space-y-3">
           {detailed.map((l) => (
             <li key={keyOf(l)} className="flex justify-between gap-3 text-sm">
-              <span className="text-sand/90">
+              <span className="text-sand">
                 <span className="font-bold text-cream">{l.qty}×</span>{" "}
                 {l.item.name}
                 {l.addons.length > 0 && (
@@ -530,7 +530,7 @@ export default function CheckoutClient({
           ))}
         </ul>
         <div className="mt-4 border-t border-cream/10 pt-4">
-          <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand/85">
+          <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-sand">
             Coupon code
           </span>
           {appliedCoupon ? (
@@ -540,14 +540,14 @@ export default function CheckoutClient({
                 <p className="text-sm font-black text-leaf">
                   {appliedCoupon.code}
                 </p>
-                <p className="truncate text-[11px] text-sand/90">
+                <p className="truncate text-[11px] text-sand">
                   {appliedCoupon.description}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={removeCoupon}
-                className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-sand/85 transition hover:bg-cream/10 hover:text-cream"
+                className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-sand transition hover:bg-cream/10 hover:text-cream"
                 aria-label="Remove coupon"
               >
                 <X className="h-3.5 w-3.5" />
@@ -589,7 +589,7 @@ export default function CheckoutClient({
           )}
         </div>
         <div className="mt-4 space-y-1.5 border-t border-cream/10 pt-4 text-sm">
-          <div className="flex justify-between text-sand/90">
+          <div className="flex justify-between text-sand">
             <span>Subtotal</span>
             <span>{formatINR(total)}</span>
           </div>
@@ -599,7 +599,7 @@ export default function CheckoutClient({
               <span>−{formatINR(couponDiscount)}</span>
             </div>
           )}
-          <div className="flex justify-between text-sand/90">
+          <div className="flex justify-between text-sand">
             <span>Delivery</span>
             <span>
               {appliedCoupon && appliedCoupon.deliveryDiscount > 0 && (
@@ -617,7 +617,7 @@ export default function CheckoutClient({
             </span>
           </div>
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-sand/90">
+        <p className="mt-3 text-xs leading-relaxed text-sand">
           Free delivery over {formatINR(freeDeliveryAt)}. One coupon per order.
           Coupon and delivery are verified on our server at checkout.
         </p>

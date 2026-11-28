@@ -193,7 +193,7 @@ export default function CartDrawer({
                 {visibleCount}
               </span>
             </h2>
-            <p className="mt-0.5 text-xs text-sand/90">
+            <p className="mt-0.5 text-xs text-sand">
               {visibleCount === 0 ? "ekhono khali — fix that below" : "pet pujo loading…"}
             </p>
           </div>
@@ -266,7 +266,7 @@ export default function CartDrawer({
               >
                 <Shuffle className="h-3.5 w-3.5" /> Surprise me — pick for me
               </button>
-              <div className="mt-3 flex w-full items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-sand/85">
+              <div className="mt-3 flex w-full items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-sand">
                 <span className="h-px flex-1 bg-cream/10" />
                 Or start with
                 <span className="h-px flex-1 bg-cream/10" />
@@ -275,26 +275,26 @@ export default function CartDrawer({
                 <Link
                   href="/shop?best=1"
                   onClick={closeCart}
-                  className="rounded-full border border-cream/15 px-4 py-2 text-xs font-bold text-sand/90 transition hover:border-gold/60 hover:text-gold"
+                  className="rounded-full border border-cream/15 px-4 py-2 text-xs font-bold text-sand transition hover:border-gold/60 hover:text-gold"
                 >
                   House specials
                 </Link>
                 <Link
                   href="/shop?veg=1"
                   onClick={closeCart}
-                  className="rounded-full border border-cream/15 px-4 py-2 text-xs font-bold text-sand/90 transition hover:border-gold/60 hover:text-gold"
+                  className="rounded-full border border-cream/15 px-4 py-2 text-xs font-bold text-sand transition hover:border-gold/60 hover:text-gold"
                 >
                   Veg picks
                 </Link>
                 <Link
                   href="/shop?max=200"
                   onClick={closeCart}
-                  className="rounded-full border border-cream/15 px-4 py-2 text-xs font-bold text-sand/90 transition hover:border-gold/60 hover:text-gold"
+                  className="rounded-full border border-cream/15 px-4 py-2 text-xs font-bold text-sand transition hover:border-gold/60 hover:text-gold"
                 >
                   Under ₹200
                 </Link>
               </div>
-              <p className="mt-1 text-[10px] font-bold uppercase leading-relaxed tracking-[0.14em] text-sand/85">
+              <p className="mt-1 text-[10px] font-bold uppercase leading-relaxed tracking-[0.14em] text-sand">
                 Delivering across Kolkata
                 <br />
                 Hot from Haritaki Bagan
@@ -340,7 +340,7 @@ export default function CartDrawer({
                       </p>
                       <button
                         onClick={() => remove(l.key)}
-                        className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-sand/85 transition hover:bg-chili/20 hover:text-chili"
+                        className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-sand transition hover:bg-chili/20 hover:text-chili"
                         aria-label={`Remove ${l.item.name} from your cart`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -371,7 +371,7 @@ export default function CartDrawer({
                       </div>
                       <p className="text-sm font-black">
                         {l.item.is_available === false ? (
-                          <span className="text-sand/85 line-through">
+                          <span className="text-sand line-through">
                             {formatINR(l.unit * l.qty)}
                           </span>
                         ) : (
@@ -422,14 +422,14 @@ export default function CartDrawer({
               );
             })()}
             <div className="mb-1 flex items-center justify-between text-sm">
-              <span className="text-sand/90">
+              <span className="text-sand">
                 Subtotal · {visibleCount} item{visibleCount === 1 ? "" : "s"}
               </span>
               <span className="font-display text-2xl font-black text-gold">
                 {formatINR(total)}
               </span>
             </div>
-            <p className="mb-3 text-[11px] text-sand/90">
+            <p className="mb-3 text-[11px] text-sand">
               + {total >= freeDeliveryAt ? "FREE" : formatINR(deliveryFee)} delivery ·
               pay on arrival
             </p>
@@ -439,7 +439,7 @@ export default function CartDrawer({
                   {unavailable.length} item{unavailable.length === 1 ? "" : "s"} no
                   longer available
                 </p>
-                <p className="mt-1 text-xs text-sand/90">
+                <p className="mt-1 text-xs text-sand">
                   Remove {unavailable.length === 1 ? "it" : "them"} to check out.
                 </p>
               </div>
@@ -457,7 +457,7 @@ export default function CartDrawer({
                   We are not taking orders right now
                 </p>
                 {closedNote && (
-                  <p className="mt-1 text-xs text-sand/90">{closedNote}</p>
+                  <p className="mt-1 text-xs text-sand">{closedNote}</p>
                 )}
               </div>
             )}

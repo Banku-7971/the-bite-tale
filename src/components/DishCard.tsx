@@ -97,13 +97,13 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
             {formatINR(item.price_inr)}
           </p>
         </div>
-        <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-sand/85">
+        <p className="mt-1.5 line-clamp-2 text-sm font-medium leading-relaxed text-sand">
           {item.description}
         </p>
         {(item.tags ?? []).length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1.5">
             {(item.tags ?? []).slice(0, 3).map((t) => (
-              <span key={t} className="rounded-full bg-cream/10 px-2.5 py-0.5 text-[11px] font-semibold text-sand/90">
+              <span key={t} className="rounded-full bg-cream/10 px-2.5 py-0.5 text-[11px] font-semibold text-sand">
                 {t}
               </span>
             ))}
@@ -117,7 +117,7 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
         <div className="mt-3 flex items-center justify-between gap-2">
           <Link
             href={`/dish/${item.slug}`}
-            className="flex min-w-0 items-center gap-2 text-xs font-bold text-sand/90 transition hover:text-gold"
+            className="flex min-w-0 items-center gap-2 text-xs font-bold text-sand transition hover:text-gold"
           >
             <span className="shrink-0 text-[11px] font-black uppercase tracking-[0.2em] text-gold/80">
               {typeof index === "number" ? `N°${String(index + 1).padStart(2, "0")}` : "TBT"}
@@ -129,7 +129,7 @@ export default function DishCard({ item, index }: { item: MenuItem; index?: numb
             </span>
           </Link>
           {!available ? (
-            <span className="shrink-0 rounded-full bg-cream/10 px-4 py-1.5 text-sm font-bold text-sand/85">
+            <span className="shrink-0 rounded-full bg-cream/10 px-4 py-1.5 text-sm font-bold text-sand">
               Not available
             </span>
           ) : hasAddOns ? (
@@ -320,7 +320,7 @@ export function AddOnSheet({
             <VegMark veg={item.is_veg} />
             <div className="min-w-0">
               <p className="truncate text-sm font-bold">{item.name}</p>
-              <p className="text-xs text-sand/90">
+              <p className="text-xs text-sand">
                 Base {formatINR(item.price_inr)} · made once you order
               </p>
             </div>
@@ -365,7 +365,7 @@ export function AddOnSheet({
                   </span>
                   <span className="flex-1 text-sm font-bold">{a.name}</span>
                   <span
-                    className={`font-display text-sm font-black ${on ? "text-gold" : "text-sand/85"}`}
+                    className={`font-display text-sm font-black ${on ? "text-gold" : "text-sand"}`}
                   >
                     +{formatINR(a.price)}
                   </span>
@@ -399,12 +399,12 @@ export function AddOnSheet({
 
           {inCart.length > 0 && (
             <div className="mt-4 rounded-2xl border border-cream/10 bg-night/40 px-4 py-3">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-sand/90">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-sand">
                 Already in your cart
               </p>
               <ul className="mt-1.5 space-y-1">
                 {inCart.map((l) => (
-                  <li key={l.addons.join("+") || "plain"} className="text-xs text-sand/90">
+                  <li key={l.addons.join("+") || "plain"} className="text-xs text-sand">
                     <span className="font-bold text-cream">{l.qty}×</span>{" "}
                     {addOnNames(item, l.addons) || "Plain"}
                   </li>
@@ -421,7 +421,7 @@ export function AddOnSheet({
           >
             Add {qty > 1 ? `${qty} ` : ""}to cart · {formatINR(total)}
           </button>
-          <p className="mt-2 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-sand/85">
+          <p className="mt-2 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-sand">
             Prices verified on our server at checkout
           </p>
         </div>

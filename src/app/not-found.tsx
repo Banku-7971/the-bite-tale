@@ -106,7 +106,7 @@ export default function NotFound() {
           </span>
         </h1>
 
-        <p className="mx-auto mt-5 max-w-sm text-base leading-relaxed text-sand/90">
+        <p className="mx-auto mt-5 max-w-sm text-base leading-relaxed text-sand">
           The page you ordered never made it to the table. Maybe it got eaten —
           or maybe the URL has a typo. Let&rsquo;s get you something hot instead.
         </p>

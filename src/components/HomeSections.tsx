@@ -90,19 +90,26 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
           className="pointer-events-none absolute -right-4 top-[56%] hidden -translate-y-1/2 xl:block"
         >
           <div className="relative h-[30rem] w-[30rem] 2xl:h-[36rem] 2xl:w-[36rem] min-[1800px]:h-[40rem] min-[1800px]:w-[40rem]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src="/hero-food-1.webp"
               alt=""
+              width={720}
+              height={720}
+              preload
+              fetchPriority="high"
+              sizes="(min-width: 1800px) 512px, (min-width: 1536px) 448px, (min-width: 1024px) 384px, (min-width: 640px) 288px, 256px"
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}
               className="animate-float absolute right-0 top-0 h-[24rem] w-[24rem] 2xl:h-[28rem] 2xl:w-[28rem] min-[1800px]:h-[32rem] min-[1800px]:w-[32rem] drop-shadow-2xl drop-shadow-black/45"
             />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src="/hero-food-2.webp"
               alt=""
+              width={720}
+              height={720}
+              loading="lazy"
+              sizes="(min-width: 1800px) 384px, (min-width: 1536px) 352px, (min-width: 1024px) 320px, (min-width: 640px) 224px, 208px"
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}
@@ -148,7 +155,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
               </span>
             </span>
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-sand/90">
+          <p className="mt-6 max-w-xl text-lg font-medium leading-relaxed text-sand">
             Protein bowls, grilled sandwiches, creamy pasta and
             Korean-spicy maggie — from our cloud kitchen to your door.
           </p>
@@ -166,7 +173,7 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
               Our story
             </Link>
           </div>
-          <div className="mt-6 flex flex-wrap gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-sand/90">
+          <div className="mt-6 flex flex-wrap gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-sand">
             {["COD · UPI", "Free delivery ₹499+", "Cooked to order"].map((t) => (
               <span key={t} className="rounded-full border border-cream/15 bg-white/60 px-3.5 py-1.5">
                 {t}
@@ -178,19 +185,25 @@ export function Hero({ dishCount, catCount }: { dishCount: number; catCount: num
 }
           <div aria-hidden="true" className="mt-6 flex justify-center lg:justify-end xl:hidden">
             <div className="relative h-[22rem] w-[20rem] sm:h-[24rem] sm:w-[22rem] lg:h-[26rem] lg:w-[24rem]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src="/hero-food-1.webp"
                 alt=""
+                width={720}
+                height={720}
+                fetchPriority="high"
+                sizes="(min-width: 1800px) 512px, (min-width: 1536px) 448px, (min-width: 1024px) 384px, (min-width: 640px) 288px, 256px"
                 onError={(e) => {
                   e.currentTarget.style.display = "none";
                 }}
                 className="animate-float absolute right-0 top-0 h-[16rem] w-[16rem] drop-shadow-[0_20px_30px_rgba(52,34,14,0.28)] sm:h-[18rem] sm:w-[18rem] lg:h-[20rem] lg:w-[20rem]"
               />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src="/hero-food-2.webp"
                 alt=""
+                width={720}
+                height={720}
+                loading="lazy"
+                sizes="(min-width: 1800px) 384px, (min-width: 1536px) 352px, (min-width: 1024px) 320px, (min-width: 640px) 224px, 208px"
                 onError={(e) => {
                   e.currentTarget.style.display = "none";
                 }}
@@ -214,7 +227,7 @@ function Stat({ value, label }: { value: React.ReactNode; label: string }) {
   return (
     <div className="px-5 first:pl-0">
       <dt className="font-display text-3xl font-black text-[#221809]">{value}</dt>
-      <dd className="mt-1 text-xs uppercase tracking-wider text-sand/85">{label}</dd>
+      <dd className="mt-1 text-xs uppercase tracking-wider text-sand">{label}</dd>
     </div>
   );
 }
@@ -247,7 +260,12 @@ export function Marquee({ items }: { items: string[] }) {
       prevT = now;
     };
     let raf = 0;
+    let inView = true;
     const tick = (now: number) => {
+      if (!inView) {
+        raf = 0;
+        return;
+      }
       const dt = Math.min(50, now - last) / 1000;
       last = now;
       const extra = Math.max(-380, Math.min(380, v * 0.55));
@@ -258,11 +276,25 @@ export function Marquee({ items }: { items: string[] }) {
       el.style.transform = `translate3d(${x.toFixed(2)}px,0,0) skewX(${skew.toFixed(2)}deg)`;
       raf = requestAnimationFrame(tick);
     };
+    // Only run the rAF loop while the strip is actually on screen — otherwise
+    // it burns a frame callback (and battery) for the whole visit.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView && !raf) {
+          last = performance.now();
+          raf = requestAnimationFrame(tick);
+        }
+      },
+      { rootMargin: "200px" }
+    );
+    io.observe(el);
     raf = requestAnimationFrame(tick);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      io.disconnect();
       window.removeEventListener("scroll", onScroll);
     };
   }, [prefersReduced]);
@@ -376,7 +408,7 @@ export function WhyUs() {
             <h3 className="font-display mt-4 text-xl font-semibold">
               {c.title}
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-sand/85">
+            <p className="mt-2 text-sm font-medium leading-relaxed text-sand">
               {c.body}
             </p>
           </div>
@@ -438,7 +470,7 @@ export function CtaBanner() {
         <h2 className="font-display mx-auto mt-4 max-w-xl text-3xl font-black sm:text-4xl">
           Hungry now? Free delivery over ₹499
         </h2>
-        <p className="mx-auto mt-3 max-w-md text-sm text-sand/90">
+        <p className="mx-auto mt-3 max-w-md text-sm text-sand">
           Cash on delivery & UPI accepted. Hot box, sealed pack, zero
           spill — bhodrolok guarantee.
         </p>

@@ -117,7 +117,7 @@ export default function LoginClient({
         )}
         {googlePending ? "Opening Google…" : "Continue with Google"}
       </button>
-      <div className="my-5 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.18em] text-sand/70">
+      <div className="my-5 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.18em] text-sand/85">
         <span className="h-px flex-1 bg-cream/15" />
         or use email
         <span className="h-px flex-1 bg-cream/15" />
@@ -189,7 +189,7 @@ export default function LoginClient({
   }
 
   const inputCls =
-    "mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm outline-none transition placeholder:text-sand/65 focus:border-gold/70";
+    "mt-1.5 w-full rounded-xl border border-cream/15 bg-night px-4 py-3 text-sm outline-none transition placeholder:text-sand/80 focus:border-gold/70";
 
   return (
     <div className="w-full max-w-sm rounded-3xl border premium-card p-8">
@@ -205,7 +205,7 @@ export default function LoginClient({
               ? "Join the adda"
               : "Reset password"}
       </h1>
-      <p className="mt-1 text-center text-sm text-sand/85">
+      <p className="mt-1 text-center text-sm text-sand">
         {otpFor
           ? otpFor.purpose === "reset"
             ? `If that address has an account, we've sent a 6-digit code to ${otpFor.email}`
@@ -219,7 +219,7 @@ export default function LoginClient({
 
       {otpFor ? (
         <form onSubmit={verify} className="mt-5">
-          <label className="block text-xs font-bold uppercase tracking-wider text-sand/85">
+          <label className="block text-xs font-bold uppercase tracking-wider text-sand">
             6-digit code
             <input
               inputMode="numeric"
@@ -257,7 +257,7 @@ export default function LoginClient({
                 setCode("");
                 setError(null);
               }}
-              className="font-semibold text-sand/85 transition hover:text-cream"
+              className="font-semibold text-sand transition hover:text-cream"
             >
               ← Back
             </button>
@@ -275,7 +275,7 @@ export default function LoginClient({
         <>
           {googleButton}
           <form onSubmit={signIn} className="mt-5">
-            <label className="block text-xs font-bold uppercase tracking-wider text-sand/85">
+            <label className="block text-xs font-bold uppercase tracking-wider text-sand">
               Email
               <input
                 type="email"
@@ -288,7 +288,7 @@ export default function LoginClient({
                 className={inputCls}
               />
             </label>
-            <label className="mt-4 block text-xs font-bold uppercase tracking-wider text-sand/85">
+            <label className="mt-4 block text-xs font-bold uppercase tracking-wider text-sand">
               Password
               <input
                 type="password"
@@ -325,14 +325,14 @@ export default function LoginClient({
             <button
               type="button"
               onClick={() => switchMode("up")}
-              className="font-semibold text-sand/85 transition hover:text-gold"
+              className="font-semibold text-sand transition hover:text-gold"
             >
               New here? Sign up
             </button>
             <button
               type="button"
               onClick={() => switchMode("reset")}
-              className="font-semibold text-sand/85 transition hover:text-gold"
+              className="font-semibold text-sand transition hover:text-gold"
             >
               Forgot password?
             </button>
@@ -342,7 +342,7 @@ export default function LoginClient({
         <>
           {mode === "up" ? googleButton : null}
           <form onSubmit={sendCode} className="mt-5">
-            <label className="block text-xs font-bold uppercase tracking-wider text-sand/85">
+            <label className="block text-xs font-bold uppercase tracking-wider text-sand">
               Email
               <input
                 type="email"
@@ -356,7 +356,7 @@ export default function LoginClient({
               />
             </label>
             {mode === "up" && (
-              <label className="mt-4 block text-xs font-bold uppercase tracking-wider text-sand/85">
+              <label className="mt-4 block text-xs font-bold uppercase tracking-wider text-sand">
                 Choose a password (min 8 characters)
                 <input
                   type="password"
@@ -371,7 +371,7 @@ export default function LoginClient({
               </label>
             )}
             {mode === "reset" && (
-              <label className="mt-4 block text-xs font-bold uppercase tracking-wider text-sand/85">
+              <label className="mt-4 block text-xs font-bold uppercase tracking-wider text-sand">
                 New password (min 8 characters)
                 <input
                   type="password"
@@ -410,7 +410,7 @@ export default function LoginClient({
             <button
               type="button"
               onClick={() => switchMode("in")}
-              className="font-semibold text-sand/85 transition hover:text-gold"
+              className="font-semibold text-sand transition hover:text-gold"
             >
               ← Back to log in
             </button>

@@ -17,7 +17,7 @@ export default function AboutPage() {
       <h1 className="font-display mt-2 text-4xl font-black sm:text-5xl">
         Born in a Haritaki Bagan kitchen, raised by Kolkata&apos;s hunger.
       </h1>
-      <div className="mt-8 space-y-5 leading-relaxed text-sand/90">
+      <div className="mt-8 space-y-5 leading-relaxed text-sand">
         <p>
           The Bite Tale started with one loaded bowl and a stubborn belief:
           Kolkata deserves cloud-kitchen food that tastes like someone&apos;s
@@ -46,7 +46,7 @@ export default function AboutPage() {
           >
             <c.icon className="h-5 w-5 text-gold" />
             <p className="font-display mt-3 font-semibold">{c.t}</p>
-            <p className="mt-1 text-sm text-sand/85">{c.d}</p>
+            <p className="mt-1 text-sm text-sand">{c.d}</p>
           </div>
         ))}
       </div>

@@ -116,26 +116,26 @@ export default function ReviewsSection({
             <div className="mt-2">
               <Stars value={summary.avg} />
             </div>
-            <p className="mt-1 text-sm text-sand/85">
+            <p className="mt-1 text-sm text-sand">
               {summary.count} verified order{summary.count === 1 ? "" : "s"}
             </p>
             <ul className="mt-4 space-y-2">
               {summary.dist.map((n, i) => (
                 <li key={i} className="flex items-center gap-2 text-xs">
-                  <span className="w-6 font-bold text-sand/85">{5 - i}★</span>
+                  <span className="w-6 font-bold text-sand">{5 - i}★</span>
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-night">
                     <div
                       className="h-full rounded-full bg-gold"
                       style={{ width: `${(n / Math.max(1, summary.count)) * 100}%` }}
                     />
                   </div>
-                  <span className="w-6 text-right text-sand/85">{n}</span>
+                  <span className="w-6 text-right text-sand">{n}</span>
                 </li>
               ))}
             </ul>
           </>
         ) : (
-          <p className="mt-3 text-sm text-sand/85">
+          <p className="mt-3 text-sm text-sand">
             No reviews yet. Ordered this dish? Tell Kolkata how it was.
           </p>
         )}
@@ -148,9 +148,9 @@ export default function ReviewsSection({
             <PenLine className="h-4 w-4 text-gold" /> Write a review
           </h3>
           {!checked ? (
-            <p className="mt-3 text-sm text-sand/85">Checking login…</p>
+            <p className="mt-3 text-sm text-sand">Checking login…</p>
           ) : !email ? (
-            <p className="mt-3 text-sm text-sand/90">
+            <p className="mt-3 text-sm text-sand">
               <Link
                 href={`/login?next=/dish/${slug}`}
                 className="font-bold text-gold hover:underline"
@@ -171,7 +171,7 @@ export default function ReviewsSection({
                     className="transition hover:scale-110"
                   >
                     <Star
-                      className={`h-7 w-7 ${i <= rating ? "fill-gold text-gold" : "text-sand/85"}`}
+                      className={`h-7 w-7 ${i <= rating ? "fill-gold text-gold" : "text-sand"}`}
                     />
                   </button>
                 ))}
@@ -181,7 +181,7 @@ export default function ReviewsSection({
                 maxLength={80}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Headline (optional)"
-                className="w-full rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/65 focus:border-gold/70"
+                className="w-full rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/80 focus:border-gold/70"
               />
               <textarea
                 value={body}
@@ -191,7 +191,7 @@ export default function ReviewsSection({
                 rows={3}
                 onChange={(e) => setBody(e.target.value)}
                 placeholder="How was it? Spice, portion, delivery…"
-                className="w-full resize-y rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/65 focus:border-gold/70"
+                className="w-full resize-y rounded-xl border border-cream/15 bg-night px-4 py-2.5 text-sm outline-none transition placeholder:text-sand/80 focus:border-gold/70"
               />
               {msg && (
                 <p className={`rounded-xl border px-4 py-2.5 text-sm ${msg.ok ? "border-lime-500/50 bg-lime-500/10 text-lime-700" : "border-chili/50 bg-chili/10 text-chili"}`}>
@@ -215,7 +215,7 @@ export default function ReviewsSection({
             <li key={r.id} className="premium-card p-5">
               <div className="flex items-center justify-between gap-2">
                 <Stars value={r.rating} className="h-3.5 w-3.5" />
-                <span className="text-xs text-sand/85">
+                <span className="text-xs text-sand">
                   {new Date(r.created_at).toLocaleDateString("en-IN", {
                     day: "numeric",
                     month: "short",
@@ -224,11 +224,11 @@ export default function ReviewsSection({
                 </span>
               </div>
               {r.title && <p className="mt-2 font-bold">{r.title}</p>}
-              <p className="mt-1 text-sm leading-relaxed text-sand/90">{r.body}</p>
+              <p className="mt-1 text-sm leading-relaxed text-sand">{r.body}</p>
               {email && ownId === r.id && (
                 <button
                   onClick={() => remove(r.id)}
-                  className="mt-2 flex items-center gap-1 text-xs font-semibold text-sand/85 transition hover:text-chili"
+                  className="mt-2 flex items-center gap-1 text-xs font-semibold text-sand transition hover:text-chili"
                 >
                   <Trash2 className="h-3 w-3" /> Delete my review
                 </button>
@@ -236,7 +236,7 @@ export default function ReviewsSection({
             </li>
           ))}
           {initialReviews.length === 0 && (
-            <li className="rounded-2xl border border-dashed border-cream/15 p-8 text-center text-sm text-sand/90">
+            <li className="rounded-2xl border border-dashed border-cream/15 p-8 text-center text-sm text-sand">
               Nothing here yet.
             </li>
           )}

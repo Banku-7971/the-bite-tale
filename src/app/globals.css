@@ -305,7 +305,7 @@ body::before {
   align-content: center;
   gap: 14px;
   background: #131009;
-  animation: boot-hide 0.3s ease 0.45s forwards;
+  animation: boot-hide 0.5s ease 1.6s forwards;
 }
 .boot-loader img {
   width: 88px;
@@ -589,7 +589,7 @@ body::before {
   100% { opacity: 1; transform: translateY(0); }
 }
 .page-enter {
-  animation: page-enter-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: page-enter-in 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.65s forwards;
   opacity: 0;
 }
 .page-progress {
@@ -702,7 +702,7 @@ html[data-boot="off"] .boot-loader {
   display: none !important;
 }
 .boot-loader {
-  animation: boot-hide 0.3s ease 0.45s forwards;
+  animation: boot-hide 0.35s ease 0.9s forwards;
 }
 @keyframes boot-hide {
   to { opacity: 0; visibility: hidden; }

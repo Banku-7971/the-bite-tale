@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { LogOut, PackageOpen, User } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { signOut } from "@/app/(site)/login/actions";
 
 export default function AccountButton() {
@@ -15,16 +14,32 @@ export default function AccountButton() {
 
   useEffect(() => {
     let alive = true;
-    const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => {
-      if (alive) setEmail(data.user?.email ?? null);
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
-      setEmail(session?.user?.email ?? null);
-    });
+    let unsubscribe: (() => void) | undefined;
+
+    // The Supabase auth bundle is ~253 KB. Only visitors who actually have a
+    // session cookie need it, so logged-out visitors never download it.
+    const hasSession = document.cookie
+      .split(";")
+      .some((c) => c.trim().startsWith("sb-") && c.includes("-auth-token"));
+    if (!hasSession) return;
+
+    // Load it after first paint so it stays off the critical path.
+    import("@/lib/supabase/client")
+      .then(({ createClient }) => {
+        if (!alive) return;
+        const supabase = createClient();
+        unsubscribe = supabase.auth.onAuthStateChange((_e, session) => {
+          setEmail(session?.user?.email ?? null);
+        }).data.subscription.unsubscribe;
+        supabase.auth.getUser().then(({ data }) => {
+          if (alive) setEmail(data.user?.email ?? null);
+        });
+      })
+      .catch(() => {});
+
     return () => {
       alive = false;
-      sub.subscription.unsubscribe();
+      unsubscribe?.();
     };
   }, []);
 

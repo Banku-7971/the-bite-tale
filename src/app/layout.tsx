@@ -14,7 +14,7 @@ const display = Fraunces({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `Kolkata's Best Food Shop — The Bite Tale | Order Food Online`,
+    default: `The Bite Tale — Kolkata's Best Food Shop | Order Food Online`,
     template: `%s — ${SITE_NAME}`,
   },
   description:
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: `Kolkata's Best Food Shop — The Bite Tale`,
+    title: `The Bite Tale — Kolkata's Best Food Shop`,
     description:
       "Kolkata's best food shop — healthy bowls, grilled sandwiches, creamy pasta & maggie, cooked fresh on Beadon Street and delivered hot across Kolkata.",
     images: [{ url: "/og-social.png", width: 1200, height: 630, alt: "The Bite Tale — Kolkata Cloud Kitchen" }],

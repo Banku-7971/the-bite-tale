@@ -12,7 +12,7 @@ import { canonical } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Kolkata's Best Food Shop — The Bite Tale | Order Food Online",
+    absolute: "The Bite Tale — Kolkata's Best Food Shop | Order Food Online",
   },
   description:
     "Kolkata's best food shop: The Bite Tale, a Beadon Street cloud kitchen. Order healthy protein bowls, grilled sandwiches, creamy pasta and maggie online.",
